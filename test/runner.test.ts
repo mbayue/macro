@@ -597,8 +597,8 @@ describe('Sandbox create body', () => {
     const result = await runStage(h);
     const stageDir = stageDirOf(RUN_ID, 2);
     expect(h.fs.writes).toEqual([{ path: `${stageDir}/stage.js`, data: '// fixed test script', mode: 0o444 }]);
-    expect(h.fs.mkdirs).toContainEqual([`${stageDir}/out`, 0o700]);
-    expect(h.fs.chowns.some(([p, uid]) => p === `${stageDir}/out` && uid === 65534)).toBe(true);
+    expect(h.fs.mkdirs).toContainEqual([`${stageDir}/out`, 0o770]);
+    expect(h.fs.chowns.some(([p, uid, gid]) => p === `${stageDir}/out` && uid === 65534 && gid === 0)).toBe(true);
     expect(h.fs.removed).toContain(stageDir);
     expect(result).toMatchObject({ status: 'done', summaryJson: '{"ok":true}', oomKilled: false, killed: false });
   });
@@ -655,7 +655,7 @@ describe('Egress_Proxy create body and Run network (6.5, 6.15)', () => {
       proxyUrl: 'http://10.99.0.2:3128',
       runDir: RUN_DIR,
     });
-    expect(h.fs.dirs.get(`${RUN_DIR}/proxy`)).toBe(0o700);
+    expect(h.fs.dirs.get(`${RUN_DIR}/proxy`)).toBe(0o770);
   });
 
   test.each(['', 'a b', '../x', 'x/y', '-lead', 'a'.repeat(65), 'run;rm -rf /', 'run\n1', '日本'])(

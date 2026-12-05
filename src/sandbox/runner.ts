@@ -517,8 +517,8 @@ export class SandboxRunner {
     let networkId: string | undefined;
     let proxyId: string | undefined;
     try {
-      await this.fs.mkdir(proxyDir, 0o700);
-      if (!(await this.fs.chownBestEffort(proxyDir, SANDBOX_UID, SANDBOX_UID))) await this.fs.chmod(proxyDir, 0o777);
+      await this.fs.mkdir(proxyDir, 0o770);
+      if (!(await this.fs.chownBestEffort(proxyDir, SANDBOX_UID, 0))) await this.fs.chmod(proxyDir, 0o777);
 
       networkId = (
         await this.docker.networkCreate({
@@ -721,8 +721,8 @@ export class SandboxRunner {
     // --- create (Requirement 6.16: any failure here starts no k6 process)
     try {
       await this.fs.mkdir(stageDir, 0o755);
-      await this.fs.mkdir(outDir, 0o700);
-      if (!(await this.fs.chownBestEffort(outDir, SANDBOX_UID, SANDBOX_UID))) await this.fs.chmod(outDir, 0o777);
+      await this.fs.mkdir(outDir, 0o770);
+      if (!(await this.fs.chownBestEffort(outDir, SANDBOX_UID, 0))) await this.fs.chmod(outDir, 0o777);
       await this.fs.writeFile(scriptPath, spec.script, 0o444);
       const body = buildSandboxCreateBody({
         image: this.config.sandbox.k6Image,

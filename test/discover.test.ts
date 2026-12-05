@@ -31,6 +31,19 @@ describe('extractDocumentRefs', () => {
     expect(refs.scripts).toEqual(['/assets/app.js']);
     expect(refs.styles).toEqual(['/assets/app.css']);
   });
+
+  test('drops executable URL schemes case-insensitively', () => {
+    const html = [
+      '<script src=" JaVaScRiPt:alert(1)"></script>',
+      '<link rel="stylesheet" href="VBScript:msgbox(1)">',
+      '<a href="  DATA:text/html,hi">data</a>',
+      '<a href="/safe">safe</a>',
+    ].join('');
+    const refs = extractDocumentRefs(html, ORIGIN);
+    expect(refs.scripts).toEqual([]);
+    expect(refs.styles).toEqual([]);
+    expect(refs.pages).toEqual(['/safe']);
+  });
 });
 
 describe('extractAssetPaths', () => {

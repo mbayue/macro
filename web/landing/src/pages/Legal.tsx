@@ -171,7 +171,10 @@ const PRIVACY_SECTIONS: Section[] = [
       <>
         <ul>
           <li>
-            <strong>Vultr</strong> hosts Macro's servers and database in Singapore and runs the AI models.
+            <strong>Amazon Web Services (AWS)</strong> hosts Macro's servers and database on Lightsail in Singapore.
+          </li>
+          <li>
+            <strong>Vultr</strong> runs the server-side AI models via serverless LLM inference.
           </li>
           <li>
             <strong>Cloudflare</strong> sits in front of the site for security and delivery, runs Turnstile (the check that you are a

@@ -22,7 +22,16 @@ param(
   [switch] $SkipPurge
 )
 $ErrorActionPreference = 'Stop'
-$Vm = 'root@139.180.219.252'
+$vmIp = $env:MACRO_VM_IP
+if (-not $vmIp) {
+  $envFile = Join-Path (Split-Path $PSScriptRoot -Parent) '.env'
+  if (Test-Path $envFile) {
+    $line = Get-Content $envFile | Where-Object { $_ -match '^\s*MACRO_VM_IP\s*=' } | Select-Object -First 1
+    if ($line) { $vmIp = (($line -replace '^\s*MACRO_VM_IP\s*=\s*', '').Trim() -replace '^["'']|["'']$', '') }
+  }
+}
+if (-not $vmIp) { Write-Host 'FAILED: set MACRO_VM_IP in environment or .env' -ForegroundColor Red; exit 1 }
+$Vm = "root@$vmIp"
 $Key = Join-Path $env:USERPROFILE '.ssh\id_ed25519'
 $Zone = '484e7c4c286d02411f56c6a808bd5257'
 $Compose = 'docker compose -f deploy/macro/docker-compose.yml'

@@ -11,7 +11,7 @@ export const K6_IMAGE_DEFAULT = 'grafana/k6@sha256:3e4186aea62e11a45560bfc51e19e
 export const DEFAULTS = {
   targetOrigins: 'https://yue.macro.my.id,https://api.yue.macro.my.id',
   sandboxRuntime: 'runsc',
-  macroVmIp: '139.180.219.252',
+  macroVmIp: '203.0.113.10',
   port: 3000,
   dataDir: '/var/lib/macro',
 } as const;

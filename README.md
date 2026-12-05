@@ -140,10 +140,10 @@ npx -y firebase-tools@latest deploy --only firestore:rules
 
 | Layer | Role |
 | --- | --- |
-| API & sandbox host | Bun API/UI, Caddy, socket proxy, egress proxy, gVisor sandboxes |
-| Demo target | YUE shop at `yue.macro.my.id` ([`deploy/yue-demo/`](deploy/yue-demo/)) |
+| API & sandbox host | Bun API/UI, Caddy, socket proxy, egress proxy, gVisor sandboxes on AWS Lightsail (Singapore) |
+| Demo target | YUE shop at `yue.macro.my.id` on a separate AWS Lightsail VM ([`deploy/yue-demo/`](deploy/yue-demo/)) |
 | Serverless inference | Planner / Supervisor / Report Writer with forced tools; model, latency, and tokens shown in the UI |
-| Edge | Cloudflare; host firewall accepts only Cloudflare IPs on 80/443 ([`deploy/macro/vultr-firewall.sh`](deploy/macro/vultr-firewall.sh)) |
+| Edge | Cloudflare; Lightsail firewall accepts only Cloudflare IPs on 80/443 ([`deploy/macro/lightsail-firewall.sh`](deploy/macro/lightsail-firewall.sh)) |
 
 ## Setup
 
@@ -154,7 +154,7 @@ git clone https://github.com/mbayue/macro.git /opt/macro && cd /opt/macro
 sudo bash deploy/macro/install-gvisor.sh
 cp .env.example .env && chmod 600 .env   # fill secrets
 # Cloudflare Origin CA cert/key → /etc/macro/tls/origin.pem and origin.key
-deploy/macro/vultr-firewall.sh --dry-run # optional
+deploy/macro/lightsail-firewall.sh --dry-run # optional
 docker compose -f deploy/macro/docker-compose.yml up -d --build
 curl https://macro.my.id/healthz         # {"ok":true}
 ```

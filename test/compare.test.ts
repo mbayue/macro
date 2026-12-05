@@ -19,7 +19,7 @@ type Kind = 'p95' | 'err' | 'rps';
 
 /** Displayed text → integer in display units (whole ms, or tenths). */
 function units(display: string): number {
-  return Number(display.replace('%', '').replace('.', ''));
+  return Number(display.replace(/%/g, '').replace(/\./g, ''));
 }
 
 function unitText(u: number, kind: Kind): string {

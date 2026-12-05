@@ -58,7 +58,8 @@ export function acceptPath(path: string): boolean {
 
 function pathFromUrl(value: string, origin: string): string | null {
   const raw = value.trim();
-  if (raw === '' || raw.startsWith('data:') || raw.startsWith('javascript:') || raw.startsWith('//')) return null;
+  const lower = raw.toLowerCase();
+  if (raw === '' || lower.startsWith('data:') || lower.startsWith('javascript:') || lower.startsWith('vbscript:') || raw.startsWith('//')) return null;
   let url: URL;
   try {
     url = new URL(raw, `${origin}/`);

@@ -76,7 +76,7 @@ export interface AppDeps {
   resolveNs?: ResolveNs;
   /** Injectable fetch for well-known origin checks (defaults to global fetch). */
   fetchImpl?: FetchLike;
-  /** Optional TigerData 30-day demo baseline reader (`GET /api/trends/demo`). */
+  /** 30-day demo baseline reader (`GET /api/trends/demo`). Omitted in tests that do not seed samples. */
   getDemoTrends?: () => Promise<DemoTrendsResponse>;
 }
 

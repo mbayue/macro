@@ -10,9 +10,8 @@
 import { InferenceClient } from './agents/inference.ts';
 import { writeReport } from './agents/reporter.ts';
 import { makeSupervisor } from './agents/supervisor.ts';
-import { SQL } from 'bun';
 import { loadConfigOrExit, redactedConfig } from './config.ts';
-import { createTigerMirror, createTigerTrendsReader, formatDemoBaselineContext } from './metrics/tiger.ts';
+import { formatDemoBaselineContext } from './metrics/demo-baseline.ts';
 import type { Config } from './config.ts';
 import type { CapacityReport } from './report/build.ts';
 import { RunController } from './run/controller.ts';
@@ -136,17 +135,7 @@ async function main(): Promise<void> {
   const client = new InferenceClient({ config: effective.inference, store });
   const supervise = makeSupervisor({ client });
 
-  // Optional TigerData mirror of public-run samples. Unset TIGERDATA_URL
-  // disables it; Bun connects lazily, so startup never waits on the service.
-  const tigerSql = effective.tigerDataUrl !== undefined ? new SQL(effective.tigerDataUrl) : undefined;
-  const tigerMirror =
-    effective.tigerDataUrl !== undefined && tigerSql !== undefined
-      ? createTigerMirror({ url: effective.tigerDataUrl, client: tigerSql })
-      : undefined;
-  const getDemoTrends =
-    effective.tigerDataUrl !== undefined && tigerSql !== undefined
-      ? createTigerTrendsReader({ url: effective.tigerDataUrl, client: tigerSql })
-      : undefined;
+  const getDemoTrends = (): ReturnType<Store['readDemoTrends']> => store.readDemoTrends(Date.now());
 
   /** Adds the AI section to a stored report and announces it. Never throws. */
   const onRunEnded = async (runId: string): Promise<void> => {
@@ -156,7 +145,7 @@ async function main(): Promise<void> {
       const run = store.getRun(runId);
       const target = run?.planHash == null ? null : store.getPlanTarget(run.planHash);
       let baselineNote: string | undefined;
-      if (run?.visibility === 'public' && getDemoTrends !== undefined) {
+      if (run?.visibility === 'public') {
         const trends = await Promise.race([
           getDemoTrends(),
           new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
@@ -185,7 +174,6 @@ async function main(): Promise<void> {
     executor,
     supervise,
     onRunEnded,
-    ...(tigerMirror !== undefined ? { mirrorStageSamples: tigerMirror } : {}),
     log: (m) => logWarn('run_controller', m),
   });
   const probeController = new ProbeController({
@@ -204,7 +192,7 @@ async function main(): Promise<void> {
     probeController,
     resolveTxt,
     fetchImpl: fetch,
-    ...(getDemoTrends !== undefined ? { getDemoTrends } : {}),
+    getDemoTrends: () => Promise.resolve(getDemoTrends()),
     ...(effective.auth !== undefined
       ? {
           mailer: createResendMailer({

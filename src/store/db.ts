@@ -4,6 +4,7 @@
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import type { DemoTrendsResponse } from '../api-types.ts';
 import type {
   AccountDraftRow,
   PendingOriginVerificationRow,
@@ -300,6 +301,11 @@ export class Store {
   /** One stage's samples ordered by second then route. Empty for stages without samples. */
   readStageSamples(runId: string, stageIdx: number): StageSample[] {
     return this.runs.readStageSamples(runId, stageIdx);
+  }
+
+  /** 30-day public demo baseline from stage samples already in this database. */
+  readDemoTrends(nowMs: number): DemoTrendsResponse {
+    return this.runs.readDemoTrends(nowMs);
   }
 
   // --------------------------------------------------------------- decisions

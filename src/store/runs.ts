@@ -1,4 +1,6 @@
 import type { Database } from 'bun:sqlite';
+import type { DemoTrendsResponse } from '../api-types.ts';
+import { DEMO_TREND_WINDOW_MS, demoTrendsFromAggregates } from '../metrics/demo-baseline.ts';
 import type {
   DecisionSource,
   DecisionValue,
@@ -598,6 +600,43 @@ export class RunsStore {
         latencySumMs: r.latency_sum_ms,
         latencyMaxMs: r.latency_max_ms,
       }));
+  }
+
+  /**
+   * 30-day public demo baseline. Private runs and probes are excluded.
+   * The window is `COALESCE(stage.started_at, run.started_at)`.
+   */
+  readDemoTrends(nowMs: number): DemoTrendsResponse {
+    const rows = this.db
+      .prepare<
+        { route: string; requests: number; errors: number; latency_sum_ms: number; max_ms: number },
+        [number]
+      >(
+        `SELECT s.route AS route,
+                SUM(s.requests) AS requests,
+                SUM(s.errors) AS errors,
+                SUM(s.latency_sum_ms) AS latency_sum_ms,
+                MAX(s.latency_max_ms) AS max_ms
+         FROM stage_samples s
+         JOIN stages st ON st.run_id = s.run_id AND st.idx = s.stage_idx
+         JOIN runs r ON r.id = s.run_id
+         WHERE r.visibility = 'public'
+           AND r.kind = 'run'
+           AND COALESCE(st.started_at, r.started_at) >= ?
+         GROUP BY s.route
+         ORDER BY SUM(s.requests) DESC
+         LIMIT 12`,
+      )
+      .all(nowMs - DEMO_TREND_WINDOW_MS);
+    return demoTrendsFromAggregates(
+      rows.map((row) => ({
+        route: row.route,
+        requests: Number(row.requests),
+        errors: Number(row.errors),
+        latencySumMs: Number(row.latency_sum_ms),
+        maxMs: Number(row.max_ms),
+      })),
+    );
   }
 
   // --------------------------------------------------------------- decisions

@@ -1,5 +1,5 @@
 // Stage samples storage: per-second, per-route rows are the source of truth
-// behind the report chart. SQLite only; the TigerData mirror is tested apart.
+// behind the report chart and the 30-day demo baseline.
 import { describe, expect, test } from 'bun:test';
 import type { StageSample } from '../src/types.ts';
 import { Store } from '../src/store/db.ts';

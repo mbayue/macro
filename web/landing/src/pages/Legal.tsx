@@ -3,7 +3,7 @@ import { SiteFooter } from '../components/SiteFooter.tsx';
 import { SiteHeader } from '../components/SiteHeader.tsx';
 import { StageBand } from '../components/StageBand.tsx';
 
-const UPDATED = '21 November 2026';
+const UPDATED = '5 December 2026';
 const CONTACT = 'hello@macro.my.id';
 
 type Section = { id: string; title: string; body: ReactNode };
@@ -188,10 +188,6 @@ const PRIVACY_SECTIONS: Section[] = [
           </li>
           <li>
             <strong>GitHub</strong> handles OAuth sign-in if you choose to sign in with GitHub.
-          </li>
-          <li>
-            <strong>Tiger Cloud</strong> receives public demo-run per-second metrics when configured; private own-site runs are not
-            sent there.
           </li>
         </ul>
         <p>Each processes data under its own privacy policy and only to provide its part of the service.</p>

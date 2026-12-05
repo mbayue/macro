@@ -171,7 +171,6 @@ Full list: [`.env.example`](.env.example), [`src/config.ts`](src/config.ts).
 | `TARGET_ORIGINS` | Allowed demo web + API origins |
 | `SANDBOX_RUNTIME` | `runsc` (default) or `runc` |
 | `K6_IMAGE` | Must be pinned with `@sha256:` |
-| `TIGERDATA_URL` | Optional. Postgres mirror for public-run samples; SQLite stays source of truth |
 | Auth block | `SESSION_SECRET`, `PUBLIC_BASE_URL`, `RESEND_*` enable accounts / magic link |
 | GitHub / Google OAuth | Optional; requires auth block |
 

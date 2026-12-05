@@ -15,7 +15,7 @@ import type {
   RunSnapshot,
   StopResponse,
 } from '../../api-types.ts';
-import { formatDemoBaselineContext } from '../../metrics/tiger.ts';
+import { formatDemoBaselineContext } from '../../metrics/demo-baseline.ts';
 import { ROUTE_CATALOG } from '../../plan/catalog.ts';
 import { discoverOwnSite, type DiscoveredRoute } from '../../plan/discover.ts';
 import { parsePlan } from '../../plan/parser.ts';

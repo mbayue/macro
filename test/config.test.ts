@@ -69,7 +69,6 @@ describe('required settings', () => {
     'INFERENCE_API_KEY',
     'INFERENCE_BASE_URL',
     'INFERENCE_MODEL',
-    'INFERENCE_FALLBACK_MODEL',
     'TURNSTILE_SECRET_KEY',
     'TURNSTILE_SITE_KEY',
     'FIREBASE_API_KEY',
@@ -84,7 +83,6 @@ describe('required settings', () => {
     'INFERENCE_API_KEY',
     'INFERENCE_BASE_URL',
     'INFERENCE_MODEL',
-    'INFERENCE_FALLBACK_MODEL',
     'TURNSTILE_SECRET_KEY',
     'TURNSTILE_SITE_KEY',
     'FIREBASE_API_KEY',
@@ -95,6 +93,13 @@ describe('required settings', () => {
     expect(settingsOf(parseConfig(env({ [name]: '   \t ' })))).toEqual([name]);
   });
 
+  test('an unset or empty INFERENCE_FALLBACK_MODEL is optional and yields an empty fallback', () => {
+    for (const value of [undefined, '', '   \t ']) {
+      const c = ok(parseConfig(env({ INFERENCE_FALLBACK_MODEL: value })));
+      expect(c.inference.fallbackModel).toBe('');
+    }
+  });
+
   test('every missing secret is reported, not only the first', () => {
     expect(settingsOf(parseConfig({})).sort()).toEqual(
       [
@@ -103,7 +108,6 @@ describe('required settings', () => {
         'FIREBASE_PROJECT_ID',
         'INFERENCE_API_KEY',
         'INFERENCE_BASE_URL',
-        'INFERENCE_FALLBACK_MODEL',
         'INFERENCE_MODEL',
         'TURNSTILE_SECRET_KEY',
         'TURNSTILE_SITE_KEY',

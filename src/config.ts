@@ -250,11 +250,10 @@ export function parseConfig(env: Env): ConfigResult {
     fail('INFERENCE_MODEL', 'is required and must not be empty (alias: VULTR_INFERENCE_MODEL)');
   }
 
+  // Optional: an unset or empty fallback disables the second model attempt
+  // (src/agents/inference.ts skips an empty fallback).
   const fallbackModelRaw =
     read(env, 'INFERENCE_FALLBACK_MODEL') ?? read(env, 'VULTR_INFERENCE_FALLBACK_MODEL');
-  if (fallbackModelRaw === undefined) {
-    fail('INFERENCE_FALLBACK_MODEL', 'is required and must not be empty (alias: VULTR_INFERENCE_FALLBACK_MODEL)');
-  }
 
   const baseUrl = baseUrlRaw ?? '';
   const model = modelRaw ?? '';
@@ -379,7 +378,6 @@ export function parseConfig(env: Env): ConfigResult {
     baseUrlRaw === undefined ||
     !isHttpUrl(baseUrlRaw) ||
     modelRaw === undefined ||
-    fallbackModelRaw === undefined ||
     turnstileSecret === undefined ||
     turnstileSite === undefined ||
     origins === undefined ||

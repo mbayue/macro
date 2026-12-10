@@ -165,7 +165,8 @@ Full list: [`.env.example`](.env.example), [`src/config.ts`](src/config.ts).
 
 | Setting | Notes |
 | --- | --- |
-| `INFERENCE_API_KEY`, `INFERENCE_BASE_URL`, `INFERENCE_MODEL`, `INFERENCE_FALLBACK_MODEL` | Required. OpenAI-compatible serverless inference (`VULTR_*` / `AI_API_KEY` aliases still work) |
+| `INFERENCE_API_KEY`, `INFERENCE_BASE_URL`, `INFERENCE_MODEL` | Required. OpenAI-compatible serverless inference (`VULTR_*` / `AI_API_KEY` aliases still work) |
+| `INFERENCE_FALLBACK_MODEL` | Optional second model attempt; empty disables it |
 | `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID` | Required for client Hybrid AI |
 | `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY` | Required (Cloudflare test keys work locally) |
 | `TARGET_ORIGINS` | Allowed demo web + API origins |

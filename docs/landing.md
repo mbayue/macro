@@ -4,7 +4,7 @@ The prerendered pages under `web/landing/src/` outside `app/`: home, privacy, te
 
 ## Design
 
-The home page follows the **Atmospheric Telemetry** direction (`#22`): Bayer-dithered Sanok bridge photography on warm cream (`#fdfff5`) in light mode and on deep evergreen (`#001e2b`) in dark mode (the hero uses a dark grade of the trucks plate; the closing section uses a dithered green horizon), paired with an interactive embedded Macro Workbench and the **stage band** motif (four filled segments sized 1 : 2 : 4 : 8 for the four Stages: 25, 50, 100, 200 VUs). Legal and 404 pages stay clean editorial pages sharing the typography, color tokens, header, and compact single-row footer without full-bleed dithered backdrops.
+The home page follows the **Atmospheric Telemetry** direction (`#22`): Bayer-dithered Sanok bridge photography on warm cream (`#fdfff5`) in light mode and on deep evergreen (`#001e2b`) in dark mode (the hero and the closing section use dark grades of their plates), paired with an interactive embedded Macro Workbench and the **stage band** motif (four filled segments sized 1 : 2 : 4 : 8 for the four Stages: 25, 50, 100, 200 VUs). Legal and 404 pages stay clean editorial pages sharing the typography, color tokens, header, and compact single-row footer without full-bleed dithered backdrops.
 
 House rules, checked in review (the mechanical ones also by `validateWebSource`, see Checks):
 
@@ -13,7 +13,7 @@ House rules, checked in review (the mechanical ones also by `validateWebSource`,
 - **Two-tier radius & glass cap:** `--radius` (`6px`, plain `rounded`) for controls, KPI tiles, subpanels, and tags; `--radius-frame` (`12px`) for the legal-page header, workbench shell, and editorial plates. Frosted glass (`backdrop-filter: blur`) is capped at 2 elements: the legal-page header and the workbench frame.
 - **Theme colour utilities only:** `bg surface surface-2 ink muted bar accent accent-ink accent-text accent-hover accent-ink-soft warn bad ui-bg ui-line ui-field white refusal forest`. New fixed colours become named tokens in `landing.css`.
 - **Honest copy & evidence:** Product names follow `GLOSSARY.md` exactly (Test Studio, Policy Gate, Approved Plan, Stage, Supervisor, Safe Capacity, Breaking Point, Capacity Report, Number Guard, Containment Probe, Demo Target, Own Site, Hybrid Inference, On-Device Model, Cloud Fallback, Scenario Assistant, Report Q&A). Every figure comes from real measured `run d28cacd6` on `yue.macro.my.id`. No em dash characters in copy.
-- **Sanok bridge analogy:** All four Wikimedia Commons CC BY-SA 4.0 photos by Marsilar (`trucks`, `span`, `static`, `workers`) ship as lossless Bayer-dithered WebPs under `public/landing/img/dither/` (`src/sanok.ts`) and are credited in `SiteFooter`; the hero also credits its photo in place. `sanok-trucks-dark.webp` is the hero's dark-mode grade, made by `scripts/dither-dark-hero.py`.
+- **Sanok bridge analogy:** All four Wikimedia Commons CC BY-SA 4.0 photos by Marsilar (`trucks`, `span`, `static`, `workers`) ship as lossless Bayer-dithered WebPs under `public/landing/img/dither/` (`src/sanok.ts`) and are credited in `SiteFooter`; the hero also credits its photo in place. `sanok-trucks-dark.webp` and `sanok-workers-dark.webp` are the dark-mode grades for the hero and the closing section, made by `scripts/dither-dark-plates.py`.
 
 ## Building blocks
 

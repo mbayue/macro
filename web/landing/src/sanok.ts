@@ -63,7 +63,6 @@ export const sanokSrcSet = (name: SanokName): string => WIDTHS.map((w) => `${san
 /** Lossless 8x8 Bayer-dithered WebP plates for the landing page. */
 export const sanokDitherSrc = (name: SanokName): string => `/landing/img/dither/sanok-${name}.webp`;
 
-/** Dark-mode grade of the trucks plate for the hero (scripts/dither-dark-hero.py). */
+/** Dark-mode grades of the hero and closing plates (scripts/dither-dark-plates.py). */
 export const TRUCKS_DARK_SRC = '/landing/img/dither/sanok-trucks-dark.webp';
-
-export const DARK_HORIZON_SRC = '/landing/img/dither/dark-horizon.webp';
+export const WORKERS_DARK_SRC = '/landing/img/dither/sanok-workers-dark.webp';

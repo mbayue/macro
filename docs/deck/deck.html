@@ -655,22 +655,22 @@
   <section class="slide">
     <div class="slide-content">
       <div class="kicker">05 &middot; MEASURED RESULT &middot; RUN D28CACD6</div>
-      <h2>Run d28cacd6 holds steady at 100 VUs and breaks at 200 VUs.</h2>
+      <h2>Run d28cacd6 holds 200 VUs before the Supervisor stops it.</h2>
       <div class="kpi-grid">
         <div class="panel-live">
           <div class="kicker" style="margin-bottom: 8px;">SAFE CAPACITY</div>
-          <div class="figure" style="font-size: 96px;">100 VUs</div>
-          <div class="stat-label" style="font-family: 'Geist Mono', monospace; font-size: 21px;">from Stage 3 &middot; all routes under 1,500 ms</div>
+          <div class="figure" style="font-size: 96px;">200 VUs</div>
+          <div class="stat-label" style="font-family: 'Geist Mono', monospace; font-size: 21px;">from Stage 4 &middot; overall p95 1,044 ms, limit 1,500 ms</div>
         </div>
         <div class="panel">
           <div class="kicker" style="margin-bottom: 8px;">BREAKING POINT</div>
-          <div class="figure bad" style="font-size: 96px;">200 VUs</div>
-          <div class="stat-source">from Stage 4 &middot; p95 exceeded 1,500 ms limit</div>
+          <div class="figure" style="font-size: 62px; padding-top: 18px;">Not reached</div>
+          <div class="stat-source" style="margin-top: 24px;">Supervisor stopped the run before Stage 5 (300 VUs)</div>
         </div>
         <div class="panel">
           <div class="kicker" style="margin-bottom: 8px;">FIRST DEGRADED ROUTE</div>
           <div class="figure mono warn" style="font-size: 62px; padding-top: 18px;">store_home</div>
-          <div class="stat-source" style="margin-top: 24px;">1,611 ms p95 &middot; total run 4 min 28 s</div>
+          <div class="stat-source" style="margin-top: 24px;">1,611 ms p95 at Stage 4 &middot; 4 Stages in 4 min 28 s</div>
         </div>
       </div>
       <table>
@@ -679,8 +679,8 @@
             <th>Stage</th>
             <th class="num-cell">Virtual users</th>
             <th>Observed verdict</th>
+            <th class="num-cell">Overall p95</th>
             <th class="num-cell">store_home p95</th>
-            <th class="num-cell">Stop limit</th>
           </tr>
         </thead>
         <tbody>
@@ -688,15 +688,15 @@
             <td class="mono">Stage 1 &ndash; 3</td>
             <td class="num-cell">25 &rarr; 50 &rarr; 100 VUs</td>
             <td><span class="badge badge-live">Passed</span></td>
-            <td class="num-cell">&le; 1,500 ms</td>
-            <td class="num-cell">1,500 ms</td>
+            <td class="num-cell">163 &rarr; 130 &rarr; 348 ms</td>
+            <td class="num-cell">575 &rarr; 292 &rarr; 910 ms</td>
           </tr>
           <tr>
             <td class="mono">Stage 4</td>
             <td class="num-cell">200 VUs</td>
-            <td><span class="badge badge-bad">Halted</span></td>
-            <td class="num-cell bad">1,611 ms</td>
-            <td class="num-cell">1,500 ms</td>
+            <td><span class="badge badge-live">Passed</span></td>
+            <td class="num-cell">1,044 ms</td>
+            <td class="num-cell warn">1,611 ms</td>
           </tr>
         </tbody>
       </table>

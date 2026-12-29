@@ -245,26 +245,26 @@ html, body {
       <div class="stage-labels">
         <span>Stage 1 · 25 VUs</span>
         <span>Stage 2 · 50 VUs</span>
-        <span style="color: #00684a; font-weight: 600;">Stage 3 · 100 VUs (Safe Capacity)</span>
-        <span style="color: #dc2626;">Stage 4 · 200 VUs (Breaking Point)</span>
+        <span>Stage 3 · 100 VUs</span>
+        <span style="color: #00684a; font-weight: 600;">Stage 4 · 200 VUs (Safe Capacity)</span>
       </div>
     </div>
 
     <div class="telemetry-grid">
       <div class="telemetry-tile accent">
         <div class="tile-label">Safe Capacity</div>
-        <div class="tile-val" style="color: #00684a;">100 VUs</div>
-        <div class="tile-sub" style="color: #00684a;">p95 842ms · 0% errors</div>
+        <div class="tile-val" style="color: #00684a;">200 VUs</div>
+        <div class="tile-sub" style="color: #00684a;">p95 1,044ms · 0% errors</div>
       </div>
-      <div class="telemetry-tile danger">
+      <div class="telemetry-tile">
         <div class="tile-label">Breaking Point</div>
-        <div class="tile-val" style="color: #dc2626;">200 VUs</div>
-        <div class="tile-sub" style="color: #dc2626;">p95 1,611ms limit</div>
+        <div class="tile-val" style="font-size: 21px; margin-top: 8px; color: #001e2b;">Not reached</div>
+        <div class="tile-sub" style="color: #5c7782;">stopped before 300 VUs</div>
       </div>
       <div class="telemetry-tile">
         <div class="tile-label">First Degraded</div>
         <div class="tile-val" style="font-size: 21px; margin-top: 8px; color: #001e2b;">store_home</div>
-        <div class="tile-sub" style="color: #5c7782;">from stage 4</div>
+        <div class="tile-sub" style="color: #5c7782;">p95 1,611ms at stage 4</div>
       </div>
       <div class="telemetry-tile accent">
         <div class="tile-label">Containment Probe</div>

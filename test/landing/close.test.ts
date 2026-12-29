@@ -9,7 +9,7 @@ describe('home page closing CTA', () => {
     const light = await select(home, 'main > section.lp-atmo img.lp-atmo-bg-light');
     const dark = await select(home, 'main > section.lp-atmo img.lp-atmo-bg-dark');
     expect(light.map((i) => i.attrs.get('src'))).toEqual(['/landing/img/dither/sanok-workers.webp']);
-    expect(dark.map((i) => i.attrs.get('src'))).toEqual(['/landing/img/dither/dark-horizon.webp']);
+    expect(dark.map((i) => i.attrs.get('src'))).toEqual(['/landing/img/dither/sanok-workers-dark.webp']);
 
     const links = (await select(home, 'main > section.lp-atmo a')).map((a) => [a.text, href(a)]);
     expect(links).toEqual([

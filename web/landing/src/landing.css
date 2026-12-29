@@ -78,9 +78,10 @@
     --glass-bg: rgba(253, 255, 245, 0.86);
     --glass-border: rgba(0, 30, 43, 0.14);
     --frame-shadow: 0 24px 64px -20px rgba(0, 30, 43, 0.28);
+    /* Near-solid behind the centred closing text, clear at the sides. */
     --scrim:
-      radial-gradient(ellipse 56% 36% at 50% 24%, rgba(253, 255, 245, 0.94) 0%, rgba(253, 255, 245, 0.72) 54%, rgba(253, 255, 245, 0.08) 100%),
-      linear-gradient(180deg, rgba(253, 255, 245, 0.28) 0%, rgba(253, 255, 245, 0.14) 72%, var(--bg) 100%);
+      radial-gradient(ellipse 560px 74% at 50% 50%, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 60%, transparent 100%),
+      linear-gradient(180deg, transparent 72%, var(--bg) 100%);
     --line: rgba(0, 30, 43, 0.14);
     --line-strong: rgba(0, 30, 43, 0.24);
     --warn-bg: rgba(179, 38, 30, 0.08);
@@ -95,9 +96,6 @@
     --glass-bg: rgba(6, 22, 33, 0.84);
     --glass-border: rgba(255, 255, 255, 0.14);
     --frame-shadow: 0 28px 72px -20px rgba(0, 0, 0, 0.65);
-    --scrim:
-      radial-gradient(ellipse 74% 40% at 50% 24%, rgba(0, 30, 43, 0.94) 0%, rgba(0, 30, 43, 0.76) 58%, rgba(0, 30, 43, 0.12) 100%),
-      linear-gradient(180deg, rgba(0, 30, 43, 0.22) 0%, rgba(0, 30, 43, 0.28) 74%, var(--bg) 100%);
     --line: rgba(255, 255, 255, 0.12);
     --line-strong: rgba(255, 255, 255, 0.22);
     --warn-bg: rgba(255, 138, 128, 0.12);

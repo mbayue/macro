@@ -211,6 +211,8 @@
   .lp-hero-own { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
   @media (hover: hover) and (pointer: fine) { .lp-hero-own:hover { text-decoration-thickness: 2px; } }
   .lp-hero-caption { position: relative; margin-top: auto; background: var(--hero-caption-bg); color: var(--hero-caption-ink); font-size: 0.875rem; }
+  /* In dark mode the bar matches the page colour, so a hairline marks where the photo credit starts. */
+  :root[data-theme="dark"] .lp-hero-caption { border-top: 1px solid var(--line-strong); }
   .lp-hero-caption a { text-decoration: underline; text-decoration-thickness: 1px; }
   .lp-hero-caption a:focus-visible { outline-color: var(--accent); }
   @media (hover: hover) and (pointer: fine) { .lp-hero-caption a:hover { text-decoration-thickness: 2px; } }

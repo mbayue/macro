@@ -1,15 +1,17 @@
 /**
  * The interactive parts of the home page. The page is prerendered whole (pages/Home.tsx),
- * but only these three islands are hydrated, each into its own root (entry-home.tsx),
- * so static sections (LimitsFaq, Close, SiteFooter) never ship as JavaScript.
+ * but only these islands are hydrated, each into its own root (entry-home.tsx),
+ * so static sections (Hero, LimitsFaq, Close, SiteFooter) never ship as JavaScript.
  */
 import type { ReactNode } from 'react';
-import { HeroWorkbench } from './components/HeroWorkbench.tsx';
 import { Pipeline } from './components/Pipeline.tsx';
 import { SanokProof } from './components/SanokProof.tsx';
+import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { Workbench } from './components/Workbench.tsx';
 
 export const ISLANDS = {
-  hero: () => <HeroWorkbench />,
+  theme: () => <ThemeToggle />,
+  workbench: () => <Workbench />,
   pipeline: () => <Pipeline />,
   proof: () => <SanokProof />,
 } as const satisfies Record<string, () => ReactNode>;

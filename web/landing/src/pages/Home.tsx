@@ -1,11 +1,12 @@
 import { Close } from '../components/Close.tsx';
+import { Hero } from '../components/Hero.tsx';
 import { LimitsFaq } from '../components/LimitsFaq.tsx';
 import { SiteFooter } from '../components/SiteFooter.tsx';
 import { Island } from '../islands.tsx';
 
 /**
- * The home page, prerendered at build time. Beats 1-3 (HeroWorkbench, Pipeline, SanokProof)
- * hydrate as islands (islands.tsx); Beats 4-5 (LimitsFaq, Close) and SiteFooter stay static HTML.
+ * The home page, prerendered at build time. Workbench, Pipeline and SanokProof
+ * hydrate as islands (islands.tsx); Hero, LimitsFaq, Close and SiteFooter stay static HTML.
  */
 export function Home() {
   return (
@@ -14,7 +15,8 @@ export function Home() {
         Skip to content
       </a>
       <main id="top">
-        <Island name="hero" />
+        <Hero />
+        <Island name="workbench" />
         <Island name="pipeline" />
         <Island name="proof" />
         <LimitsFaq />

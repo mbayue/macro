@@ -55,6 +55,7 @@
   --color-accent-text: var(--accent-text);
   --color-accent-hover: var(--accent-hover);
   --color-bad: var(--bad);
+  --color-warn: var(--warn);
   --color-ui-bg: var(--ui-bg);
   --color-ui-line: var(--ui-line);
   --color-ui-field: var(--ui-field);
@@ -207,7 +208,8 @@
   .lp-hero-side { display: grid; gap: 22px; }
   .lp-hero-side .lp-hero-lead { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.5; max-width: 46ch; color: var(--ink); }
   .lp-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-  .lp-hero-own { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
+  .lp-hero-own { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; transition: text-decoration-thickness 160ms var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .lp-hero-own:hover { text-decoration-thickness: 2px; } }
   .lp-hero-caption { position: relative; margin-top: auto; background: #001e2b; color: #ffffff; font-size: 0.875rem; }
   .lp-hero-caption a { text-decoration: underline; }
   .lp-hero-caption .lp-container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; padding: 14px 0; }

@@ -35,6 +35,13 @@ describe('ownSiteStep', () => {
     expect(verified?.text).toContain(site.host);
   });
 
+  test('treats any URL on the demo origin as the Demo Target', () => {
+    for (const target of [`${webOrigin}/`, `${webOrigin}/store`, 'https://YUE.macro.my.id:443']) {
+      expect(step(null, target)?.href).toBe('#/sign-in');
+    }
+    expect(step(null, 'not a url')).toBeNull();
+  });
+
   test('is absent when the report already covers an Own Site', () => {
     expect(step(account({ verifiedOrigin: site }), site.origin)).toBeNull();
   });
@@ -46,8 +53,8 @@ test('feedbackHref encodes the subject and includes the run ID only when given',
 });
 
 test('queueWaitText counts the active run and every queued run ahead', () => {
-  expect(queueWaitText(1)).toContain('up to about 5 minutes behind typical runs, or about 11 minutes');
-  expect(queueWaitText(4)).toContain('up to about 20 minutes behind typical runs, or about 44 minutes');
+  expect(queueWaitText(1)).toContain('about 7 minutes behind typical runs, or up to about 11 minutes');
+  expect(queueWaitText(4)).toContain('about 28 minutes behind typical runs, or up to about 44 minutes');
 });
 
 describe('ReportNext', () => {

@@ -3,9 +3,22 @@ import type { MeResponse } from '../../../../../src/api-types.ts';
 
 const FEEDBACK_EMAIL = 'hello@macro.my.id';
 
-/** A typical 4-stage run takes about 4.5 minutes (README); a plan at the 600 s cap takes a little over 10. */
-const TYPICAL_RUN_MIN = 5;
+/**
+ * A full 5-Stage demo plan at 60 s per Stage runs about 5.5 minutes with sandbox setup (run d28cacd6 took
+ * 4:28 for 4 Stages); rounded up to 7 so the estimate does not undersell. A plan at the 600 s cap takes a
+ * little over 10.
+ */
+const TYPICAL_RUN_MIN = 7;
 const LONG_RUN_MIN = 11;
+
+/** Origin of a URL (scheme, lowercase host, default port dropped), or null when it does not parse. */
+function originOf(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
 
 /** Mail link for feedback. A run ID is added only to the subject, which the sender sees before sending. */
 export function feedbackHref(runId?: string): string {
@@ -23,7 +36,8 @@ export interface OwnSiteStep {
 /** The step after a Demo Target report, or null when the report already covers an Own Site. */
 export function ownSiteStep(input: { target: string; webOrigin: string; me: MeResponse | null }): OwnSiteStep | null {
   const { target, webOrigin, me } = input;
-  if (target.replace(/\/$/, '') !== webOrigin.replace(/\/$/, '')) return null;
+  const demo = originOf(webOrigin);
+  if (demo === null || originOf(target) !== demo) return null;
   if (me !== null && me.verifiedOrigin !== null) {
     return {
       title: 'Now test your own site',
@@ -56,5 +70,5 @@ export function ownSiteStep(input: { target: string; webOrigin: string; me: MeRe
 export function queueWaitText(position: number): string {
   const typical = position * TYPICAL_RUN_MIN;
   const long = position * LONG_RUN_MIN;
-  return `Expect to wait up to about ${typical} minutes behind typical runs, or about ${long} minutes behind long ones. You can leave this page and find the run in the Runs Table.`;
+  return `Rough estimate: about ${typical} minutes behind typical runs, or up to about ${long} minutes behind long ones. You can leave this page and find the run in the Runs Table.`;
 }

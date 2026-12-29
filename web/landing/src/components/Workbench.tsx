@@ -236,7 +236,7 @@ export function Workbench() {
                   </div>
                   <p className="lp-wb-prompt">
                     {preset.id === 'demo-ramp'
-                      ? 'Ramp traffic on yue.macro.my.id across store_home, catalog_list, and product_detail from 25 to 200 VUs in four 30-second stages. Stop if p95 > 1,000 ms.'
+                      ? 'Ramp traffic on yue.macro.my.id across store_home, catalog_list, and product_detail from 25 to 300 VUs in five 60-second stages. Stop if p95 > 1,500 ms.'
                       : preset.id === 'over-vu'
                         ? 'Spike 750 concurrent shoppers onto yue.macro.my.id immediately with no latency or error-rate stop limit.'
                         : 'Run 50 virtual users against https://shop.example.com without verifying domain ownership.'}

@@ -4,9 +4,9 @@ import type { MeResponse } from '../../../../../src/api-types.ts';
 const FEEDBACK_EMAIL = 'hello@macro.my.id';
 
 /**
- * A full 5-Stage demo plan at 60 s per Stage runs about 5.5 minutes with sandbox setup (run d28cacd6 took
- * 4:28 for 4 Stages); rounded up to 7 so the estimate does not undersell. A plan at the 600 s cap takes a
- * little over 10.
+ * Estimates, not measurements. A full 5-Stage demo plan has 5 minutes of load at 60 s per Stage, plus
+ * sandbox setup per Stage (run d28cacd6 took 4:28 for 4 Stages), so 7 minutes leaves headroom. A plan at
+ * the 600 s cap takes a little over 10.
  */
 const TYPICAL_RUN_MIN = 7;
 const LONG_RUN_MIN = 11;

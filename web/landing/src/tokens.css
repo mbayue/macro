@@ -34,6 +34,7 @@
   --field-1-soft: #404f54;
   --field-2: #00ed64;
   --ok: #00684a;
+  --warn: #7a4e00;
   --bad: #b3261e;
   --placeholder: #616c6d;
   --thumb-edge: #001e2b;
@@ -68,6 +69,7 @@
   --bar-accent: #00ed64;
   --bar-accent-ink: #001e2b;
   --ok: #00ed64;
+  --warn: #f2c46d;
   --bad: #ff8a80;
   --placeholder: #9ea2a1;
   --thumb-edge: transparent;

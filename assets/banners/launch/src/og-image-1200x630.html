@@ -208,6 +208,11 @@
   .metric-val.break {
     color: #001e2b;
   }
+  /* A word, not a figure: smaller so it stays on one line. */
+  .metric-val.word {
+    font-size: 24px;
+    line-height: 1.4;
+  }
   .metric-unit {
     font-family: "Geist Mono", monospace;
     font-size: 12px;
@@ -276,33 +281,33 @@
       <div class="card">
         <div class="card-head">
           <span>Capacity Report</span>
-          <span class="badge">4 / 4 CONTAINED</span>
+          <span class="badge">RUN D28CACD6</span>
         </div>
         <div class="metrics">
           <div class="metric-box">
             <div class="metric-label">SAFE CAPACITY</div>
-            <div class="metric-val">150 <span class="metric-unit">VUs</span></div>
+            <div class="metric-val">200 <span class="metric-unit">VUs</span></div>
           </div>
           <div class="metric-box">
             <div class="metric-label">BREAKING POINT</div>
-            <div class="metric-val break">300 <span class="metric-unit">VUs</span></div>
+            <div class="metric-val break word">Not reached</div>
           </div>
         </div>
         <div class="stages">
           <div class="stage-row">
-            <span class="stage-name">Stage 1 · 50 VUs</span>
-            <span class="stage-lat">p95 118ms · 0.0% err</span>
+            <span class="stage-name">Stage 3 · 100 VUs</span>
+            <span class="stage-lat">p95 348ms · 0.0% err</span>
             <span class="pill-ok">PASS</span>
           </div>
           <div class="stage-row">
-            <span class="stage-name">Stage 2 · 150 VUs</span>
-            <span class="stage-lat">p95 242ms · 0.1% err</span>
+            <span class="stage-name">Stage 4 · 200 VUs</span>
+            <span class="stage-lat">p95 1,044ms · 0.0% err</span>
             <span class="pill-ok">PASS</span>
           </div>
           <div class="stage-row">
-            <span class="stage-name">Stage 3 · 300 VUs</span>
-            <span class="stage-lat">p95 940ms · 4.2% err</span>
-            <span class="pill-break">STOPPED</span>
+            <span class="stage-name">Stage 5 · 300 VUs</span>
+            <span class="stage-lat">Supervisor stopped first</span>
+            <span class="pill-break">NOT RUN</span>
           </div>
         </div>
       </div>

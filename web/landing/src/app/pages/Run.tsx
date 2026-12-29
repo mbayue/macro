@@ -304,13 +304,13 @@ export function RunPage({ id }: { id: string }) {
                     <h2 id="queue-wait-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
                       Waiting in queue
                     </h2>
-                    <p className="m-0 text-sm text-muted-foreground">
+                    <p className="m-0 text-sm text-muted-foreground" aria-live="polite">
                       {queuePos !== null
                         ? `Position #${queuePos} in line. This run will start automatically as soon as the active run finishes.`
                         : 'This run is queued and will start automatically as soon as the active run finishes.'}
                     </p>
                     {queuePos !== null ? (
-                      <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">{queueWaitText(queuePos)}</p>
+                      <p className="m-0 max-w-[72ch] text-sm text-muted-foreground" aria-live="polite">{queueWaitText(queuePos)}</p>
                     ) : null}
                   </TelemetryPanel>
                 ) : (

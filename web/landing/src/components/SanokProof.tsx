@@ -109,7 +109,7 @@ export function SanokProof() {
               {stage.routes.map((r) => (
                 <li key={r.name}>
                   <span>{r.name}</span>
-                  <strong className={r.p95Ms > 1500 ? 'text-bad' : ''}>{r.p95Ms.toLocaleString()} ms</strong>
+                  <strong className={r.p95Ms > 1500 ? 'text-warn' : ''}>{r.p95Ms.toLocaleString()} ms</strong>
                 </li>
               ))}
             </ul>

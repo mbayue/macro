@@ -148,8 +148,8 @@ export const POLICY_PRESETS: readonly PolicyPreset[] = [
     verdict: 'approved',
     checks: [
       { rule: 'Target allowlist', detail: 'yue.macro.my.id is the allowlisted Demo Target', pass: true },
-      { rule: 'VU & stage bounds', detail: '4 stages, peak 200 VUs (limit: 1 to 6 stages, 1 to 500 VUs)', pass: true },
-      { rule: 'Stop thresholds', detail: 'p95 <= 1,000 ms, error rate <= 2.0%, 30 to 180 s per stage', pass: true },
+      { rule: 'VU & stage bounds', detail: '5 stages, peak 300 VUs (limit: 1 to 6 stages, 1 to 500 VUs)', pass: true },
+      { rule: 'Stop thresholds', detail: 'p95 <= 1,500 ms, error rate <= 2.0%, 60 s per stage (limit: 30 to 180 s)', pass: true },
     ],
   },
   {

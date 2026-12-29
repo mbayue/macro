@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { feedbackHref } from '../lib/visitor-guidance.ts';
 import type { Route } from '../router.ts';
 import { DesktopRail, MobileTopBar } from './shell/Rail.tsx';
 import { ShellProvider, useShell } from './shell/ShellContext.tsx';
@@ -115,11 +116,19 @@ function ShellLayout({
               data-slot="app-footer"
               className="mx-auto mt-auto w-full max-w-[1440px] pt-12 pb-5 text-xs text-muted-foreground print:hidden"
             >
-              <p className="border-t border-border pt-3.5">
-                {me?.verifiedOrigin
-                  ? `You can load-test ${typeof me.verifiedOrigin === 'string' ? me.verifiedOrigin : me.verifiedOrigin.host} (verified) or the public demo shop.`
-                  : 'Demo Target tests work signed out. Own-site tests need a signed-in account and a verified origin.'}
-              </p>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-border pt-3.5">
+                <p className="m-0">
+                  {me?.verifiedOrigin
+                    ? `You can load-test ${typeof me.verifiedOrigin === 'string' ? me.verifiedOrigin : me.verifiedOrigin.host} (verified) or the public demo shop.`
+                    : 'Demo Target tests work signed out. Own-site tests need a signed-in account and a verified origin.'}
+                </p>
+                <a
+                  href={feedbackHref()}
+                  className="rounded-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring"
+                >
+                  Send feedback
+                </a>
+              </div>
             </footer>
           </main>
         </div>

@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchCdp } from './lib/cdp.ts';
@@ -14,10 +14,17 @@ await cdp.send('Emulation.setDeviceMetricsOverride', {
   mobile: false,
 });
 
-const template = 'scripts/og-template-light.html';
+// The OG image is the launch banner at 1200x630; edit that source, then run this script.
+const template = 'assets/banners/launch/src/og-image-1200x630.html';
 const fileUrl = pathToFileURL(resolve(template)).href;
 await cdp.send('Page.navigate', { url: fileUrl });
-await Bun.sleep(1200);
+await Bun.sleep(800);
+// The banner loads web fonts and the dithered backdrop: wait for both before the screenshot.
+await cdp.send('Runtime.evaluate', {
+  expression: 'Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])',
+  awaitPromise: true,
+});
+await Bun.sleep(300);
 
 const shot = await cdp.send('Page.captureScreenshot', {
   format: 'png',
@@ -25,8 +32,9 @@ const shot = await cdp.send('Page.captureScreenshot', {
 });
 await cdp.close();
 
+const png = Buffer.from(shot.data, 'base64');
 const out1 = resolve('web/landing/public/og-image.png');
-const out2 = resolve('web/dist/og-image.png');
-writeFileSync(out1, Buffer.from(shot.data, 'base64'));
-writeFileSync(out2, Buffer.from(shot.data, 'base64'));
+writeFileSync(out1, png);
 console.log('Generated OG image at:', out1);
+// Also refresh an existing build, so it does not have to be rebuilt to pick the image up.
+if (existsSync(resolve('web/dist'))) writeFileSync(resolve('web/dist/og-image.png'), png);

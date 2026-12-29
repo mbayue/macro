@@ -3,8 +3,9 @@ import type { MeResponse } from '../../../../../src/api-types.ts';
 
 const FEEDBACK_EMAIL = 'hello@macro.my.id';
 
-/** A typical 4-stage run takes about 4.5 minutes (README), rounded up. */
+/** A typical 4-stage run takes about 4.5 minutes (README); a plan at the 600 s cap takes a little over 10. */
 const TYPICAL_RUN_MIN = 5;
+const LONG_RUN_MIN = 11;
 
 /** Mail link for feedback. A run ID is added only to the subject, which the sender sees before sending. */
 export function feedbackHref(runId?: string): string {
@@ -53,5 +54,7 @@ export function ownSiteStep(input: { target: string; webOrigin: string; me: MeRe
 
 /** Rough wait for a queued run: every run ahead, including the active one, at a typical length. */
 export function queueWaitText(position: number): string {
-  return `A typical run takes about ${TYPICAL_RUN_MIN} minutes, so expect to wait up to about ${position * TYPICAL_RUN_MIN} minutes, or more if longer plans are ahead. You can leave this page and find the run in the Runs Table.`;
+  const typical = position * TYPICAL_RUN_MIN;
+  const long = position * LONG_RUN_MIN;
+  return `Expect to wait up to about ${typical} minutes behind typical runs, or about ${long} minutes behind long ones. You can leave this page and find the run in the Runs Table.`;
 }

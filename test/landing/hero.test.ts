@@ -25,6 +25,8 @@ describe('home page hero & interactive workbench', () => {
       ['Try the Demo Target', '/app/'],
       ['Run 5/5 Containment Probe', '/app/#/probe'],
     ]);
+    const own = (await select(home, '#hero-content p a')).map((a) => [a.text, href(a)]);
+    expect(own).toEqual([['Verify one HTTPS site', '/app/#/domains']]);
   });
 
   test('renders both light (Sanok trucks WebP) and dark (horizon WebP) hero backdrops for zero-flash switching', async () => {

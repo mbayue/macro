@@ -74,6 +74,9 @@ export function HeroWorkbench() {
             <a className="lp-btn lp-btn-primary" href="/app/">Try the Demo Target</a>
             <a className="lp-btn lp-btn-secondary" href="/app/#/probe">Run 5/5 Containment Probe</a>
           </div>
+          <p className="lp-hero-own">
+            Ready for your own site? <a href="/app/#/domains">Verify one HTTPS site</a> and test it free in early access.
+          </p>
         </div>
 
         <div className="lp-window" aria-label="Interactive Macro workbench">

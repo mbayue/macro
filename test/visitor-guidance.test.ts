@@ -46,8 +46,8 @@ test('feedbackHref encodes the subject and includes the run ID only when given',
 });
 
 test('queueWaitText counts the active run and every queued run ahead', () => {
-  expect(queueWaitText(1)).toContain('up to about 5 minutes');
-  expect(queueWaitText(4)).toContain('up to about 20 minutes');
+  expect(queueWaitText(1)).toContain('up to about 5 minutes behind typical runs, or about 11 minutes');
+  expect(queueWaitText(4)).toContain('up to about 20 minutes behind typical runs, or about 44 minutes');
 });
 
 describe('ReportNext', () => {

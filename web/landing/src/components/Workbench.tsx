@@ -1,12 +1,10 @@
 /**
- * Beat 1: Atmospheric Hero + Interactive 3-Tab Macro Workbench (hydrated island).
- * Both light (Bayer-dithered Sanok trucks) and dark (dithered horizon) backdrops render in HTML
- * and toggle via CSS (`lp-atmo-bg-light` / `lp-atmo-bg-dark`) so light mode never flashes before hydration.
+ * Beat 2: Interactive 3-Tab Macro Workbench (hydrated island): the Capacity Report of run d28cacd6,
+ * the Policy Gate and the Containment Probe.
  */
 import { useRef, useState } from 'react';
 import { CONTAINMENT_CHECKS, getPolicyPreset, getStage, POLICY_PRESETS, SAMPLE_STAGES } from '../data.ts';
-import { DARK_HORIZON_SRC, sanokDitherSrc } from '../sanok.ts';
-import { ThemeToggle } from './ThemeToggle.tsx';
+import { sanokDitherSrc } from '../sanok.ts';
 
 type HeroTab = 'report' | 'gate' | 'probe';
 const HERO_TABS: readonly { id: HeroTab; label: string }[] = [
@@ -15,7 +13,7 @@ const HERO_TABS: readonly { id: HeroTab; label: string }[] = [
   { id: 'probe', label: 'Containment 5/5' },
 ];
 
-export function HeroWorkbench() {
+export function Workbench() {
   const [heroTab, setHeroTab] = useState<HeroTab>('report');
   const [stageIdx, setStageIdx] = useState(3);
   const [presetIdx, setPresetIdx] = useState(0);
@@ -37,45 +35,12 @@ export function HeroWorkbench() {
   }
 
   return (
-    <section className="lp-atmo">
-      <img className="lp-atmo-bg lp-atmo-bg-light" src={sanokDitherSrc('trucks')} width={1920} height={1280} fetchPriority="high" alt="" aria-hidden="true" />
-      <img className="lp-atmo-bg lp-atmo-bg-dark" src={DARK_HORIZON_SRC} width={1920} height={1280} fetchPriority="high" alt="" aria-hidden="true" />
-      <div className="lp-scrim" aria-hidden="true" />
-
-      <div className="lp-container lp-hero-stack">
-        <header className="lp-nav" aria-label="Site">
-          <a className="lp-brand" href="#top">
-            <img className="lp-mark-svg" src="/landing/img/datum-m.svg" width={28} height={28} alt="" aria-hidden="true" />
-            <span>Macro</span>
-          </a>
-          <nav className="lp-nav-links" aria-label="Primary">
-            <a href="#vd-pipeline">Pipeline</a>
-            <a href="#vd-proof">Proof</a>
-            <a href="#vd-limits">Limits</a>
-            <a href="#vd-faq">FAQ</a>
-          </nav>
-          <div className="lp-row">
-            <ThemeToggle />
-            <a className="lp-btn lp-btn-ink lp-btn-compact" href="/app/">
-              Open Studio
-            </a>
-          </div>
-        </header>
-
-        <div className="lp-hero-copy" id="hero-content" tabIndex={-1}>
-          <div className="lp-stage-band" aria-hidden="true">
-            <span /><span /><span /><span />
-          </div>
-          <h1 className="lp-display">Find your breaking point</h1>
-          <p className="lp-lead lp-hero-lead">
-            Describe traffic in plain English. Fixed code gates the plan, gVisor isolates each Stage, and Number Guard checks every figure.
-          </p>
-          <div className="lp-cta-row">
-            <a className="lp-btn lp-btn-primary" href="/app/">Try the Demo Target</a>
-            <a className="lp-btn lp-btn-secondary" href="/app/#/probe">Run 5/5 Containment Probe</a>
-          </div>
-          <p className="lp-hero-own">
-            Ready for your own site? <a href="/app/#/domains">Verify one HTTPS site</a> and test it free in early access.
+    <section className="lp-sec" id="vd-workbench">
+      <div className="lp-container">
+        <div className="mb-7" data-reveal>
+          <h2 className="lp-h2">See what a finished test tells you</h2>
+          <p className="lp-lead mt-3">
+            This is a real run on the demo shop. Switch tabs to see how the plan was checked and how the load stays contained.
           </p>
         </div>
 

@@ -1,39 +1,46 @@
 import { describe, expect, test } from 'bun:test';
 import { home, href, select } from './helpers.ts';
 
-describe('home page hero & interactive workbench', () => {
-  test('renders the floating site header with Pipeline, Proof, Limits, FAQ links, theme toggle, and Open Studio', async () => {
+describe('home page hero & workbench', () => {
+  test('renders the site header with section links, theme toggle, and Open Test Studio', async () => {
     const header = await select(home, 'header[aria-label="Site"]');
     expect(header.length).toBe(1);
     const navAnchors = (await select(home, 'header nav[aria-label="Primary"] a')).map((a) => [a.text, href(a)]);
     expect(navAnchors).toEqual([
-      ['Pipeline', '#vd-pipeline'],
+      ['How it works', '#vd-pipeline'],
       ['Proof', '#vd-proof'],
       ['Limits', '#vd-limits'],
       ['FAQ', '#vd-faq'],
     ]);
     expect((await select(home, 'header button[aria-label="Dark mode"][data-theme-toggle]')).length).toBe(1);
     const studio = (await select(home, 'header a')).find((a) => href(a) === '/app/');
-    expect(studio?.text).toBe('Open Studio');
+    expect(studio?.text).toBe('Open Test Studio');
   });
 
-  test('renders the H1, balanced hero copy, and primary + probe CTAs', async () => {
+  test('renders the H1 with the demo and own-site actions', async () => {
     const h1 = await select(home, 'h1');
-    expect(h1.map((h) => h.text)).toEqual(['Find your breaking point']);
-    const ctas = (await select(home, '.lp-cta-row a')).map((a) => [a.text, href(a)]);
-    expect(ctas.slice(0, 2)).toEqual([
-      ['Try the Demo Target', '/app/'],
-      ['Run 5/5 Containment Probe', '/app/#/probe'],
+    expect(h1.map((h) => h.text)).toEqual(['Test the load before launch day']);
+    const actions = (await select(home, '#hero-content a')).map((a) => [a.text, href(a)]);
+    expect(actions).toEqual([
+      ['Try the demo shop', '/app/'],
+      ['Test your own site', '/app/#/domains'],
     ]);
-    const own = (await select(home, '#hero-content p a')).map((a) => [a.text, href(a)]);
-    expect(own).toEqual([['Verify one HTTPS site', '/app/#/domains']]);
   });
 
-  test('renders both light (Sanok trucks WebP) and dark (horizon WebP) hero backdrops for zero-flash switching', async () => {
-    const light = await select(home, '#island-hero img.lp-atmo-bg-light');
-    const dark = await select(home, '#island-hero img.lp-atmo-bg-dark');
-    expect(light.map((i) => i.attrs.get('src'))).toEqual(['/landing/img/dither/sanok-trucks.webp']);
-    expect(dark.map((i) => i.attrs.get('src'))).toEqual(['/landing/img/dither/dark-horizon.webp']);
+  test('renders the dithered trucks plate for both themes, described and credited in place', async () => {
+    for (const [theme, src] of [
+      ['light', '/landing/img/dither/sanok-trucks.webp'],
+      ['dark', '/landing/img/dither/sanok-trucks-dark.webp'],
+    ] as const) {
+      const plate = await select(home, `.lp-hero img.lp-atmo-bg-${theme}`);
+      expect(plate.map((i) => i.attrs.get('src'))).toEqual([src]);
+      expect(plate[0]?.attrs.get('alt')).toContain('bridge in Sanok');
+    }
+    const caption = await select(home, '.lp-hero-caption');
+    expect(caption[0]?.text).toContain('Marsilar');
+    const links = (await select(home, '.lp-hero-caption a')).map(href);
+    expect(links).toContain('https://commons.wikimedia.org/w/index.php?curid=192922595');
+    expect(links).toContain('https://creativecommons.org/licenses/by-sa/4.0/');
   });
 
   test('renders the 3-tab workbench with clickable rail buttons and real d28cacd6 Safe Capacity data', async () => {

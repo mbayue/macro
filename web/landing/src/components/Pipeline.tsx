@@ -9,7 +9,7 @@ export function Pipeline() {
   const activeNode = PIPELINE_NODES[nodeIdx] ?? PIPELINE_NODES[1];
 
   return (
-    <section className="lp-sec" id="vd-pipeline">
+    <section className="lp-sec lp-sec-bordered" id="vd-pipeline">
       <div className="lp-container">
         <div className="lp-head-row" data-reveal>
           <div>

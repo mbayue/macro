@@ -75,14 +75,13 @@ export function SanokProof() {
 
           <div className="lp-quote-box mt-5">
             <p>
-              On Demo Target run <span className="lp-num-chip">d28cacd6</span>, Safe Capacity held at{' '}
-              <span className="lp-num-chip">100 VUs</span> with <span className="lp-num-chip">910 ms</span> on{' '}
-              <span className="lp-num-chip">store_home</span> and <span className="lp-num-chip">138 ms</span> on{' '}
-              <span className="lp-num-chip">product_detail</span>. Stage 4 (<span className="lp-num-chip">200 VUs</span>) hit Breaking Point at{' '}
-              <span className="lp-num-chip">1,611 ms</span> against the <span className="lp-num-chip">1,000 ms</span> stop limit.
+              On Demo Target run <span className="lp-num-chip">d28cacd6</span>, Safe Capacity was <span className="lp-num-chip">200 VUs</span>: overall p95 was{' '}
+              <span className="lp-num-chip">1,044 ms</span> against the <span className="lp-num-chip">1,500 ms</span> stop limit. The first route to slow down was{' '}
+              <span className="lp-num-chip">store_home</span>, at <span className="lp-num-chip">1,611 ms</span>. The Supervisor stopped the run before 300 VUs,
+              so no Breaking Point was reached.
             </p>
             <div className="mt-3">
-              <span className="lp-tag lp-tag-ok">Number Guard: 6/6 figures verified against run d28cacd6</span>
+              <span className="lp-tag lp-tag-ok">Figures from the run d28cacd6 Capacity Report</span>
             </div>
           </div>
 
@@ -110,7 +109,7 @@ export function SanokProof() {
               {stage.routes.map((r) => (
                 <li key={r.name}>
                   <span>{r.name}</span>
-                  <strong className={r.p95Ms > 1000 ? 'text-bad' : ''}>{r.p95Ms.toLocaleString()} ms</strong>
+                  <strong className={r.p95Ms > 1500 ? 'text-bad' : ''}>{r.p95Ms.toLocaleString()} ms</strong>
                 </li>
               ))}
             </ul>

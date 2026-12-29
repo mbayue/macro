@@ -56,19 +56,23 @@ export interface StageSample {
   routes: readonly RouteSample[];
 }
 
-/** Real measured stage & route p95 latencies from run d28cacd6 on yue.macro.my.id. */
+/**
+ * Measured results of run d28cacd6 (8 Nov 2026) on yue.macro.my.id, copied from its Capacity Report.
+ * `p95Ms` is the overall p95, which decides the Stage verdict (stop limit 1,500 ms). All four Stages
+ * passed; the Supervisor stopped the run before Stage 5 (300 VUs), so no Breaking Point was reached.
+ */
 export const SAMPLE_STAGES: readonly StageSample[] = [
   {
     id: 1,
     vus: 25,
-    duration: '30s',
-    p95Ms: 575,
+    duration: '60s',
+    p95Ms: 163,
     errorRate: '0.0%',
     status: 'pass',
     verdictLabel: 'Within Safe Capacity',
-    route: 'store_home (run d28cacd6)',
-    barPct: 36,
-    supervisorNote: 'Continue to Stage 2 (50 VUs). All three routes stayed under the 1,000 ms stop limit.',
+    route: 'all routes (run d28cacd6)',
+    barPct: 16,
+    supervisorNote: 'Overall p95 163 ms, under the 1,500 ms stop limit. The run continued to Stage 2 (50 VUs).',
     routes: [
       { name: 'store_home', p95Ms: 575 },
       { name: 'catalog_list', p95Ms: 77 },
@@ -78,14 +82,14 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
   {
     id: 2,
     vus: 50,
-    duration: '30s',
-    p95Ms: 292,
+    duration: '60s',
+    p95Ms: 130,
     errorRate: '0.0%',
     status: 'pass',
     verdictLabel: 'Within Safe Capacity',
-    route: 'store_home (run d28cacd6)',
-    barPct: 48,
-    supervisorNote: 'Continue to Stage 3 (100 VUs). Warmed caches held store_home at 292 ms p95.',
+    route: 'all routes (run d28cacd6)',
+    barPct: 12,
+    supervisorNote: 'Overall p95 130 ms, under the 1,500 ms stop limit. The run continued to Stage 3 (100 VUs).',
     routes: [
       { name: 'store_home', p95Ms: 292 },
       { name: 'catalog_list', p95Ms: 128 },
@@ -95,14 +99,14 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
   {
     id: 3,
     vus: 100,
-    duration: '30s',
-    p95Ms: 910,
+    duration: '60s',
+    p95Ms: 348,
     errorRate: '0.0%',
     status: 'pass',
-    verdictLabel: 'Safe Capacity',
-    route: 'store_home (run d28cacd6)',
-    barPct: 70,
-    supervisorNote: 'Highest passing Stage. Continue to Stage 4 (200 VUs) to test the upper bound.',
+    verdictLabel: 'Within Safe Capacity',
+    route: 'all routes (run d28cacd6)',
+    barPct: 33,
+    supervisorNote: 'Overall p95 348 ms, under the 1,500 ms stop limit. The run continued to Stage 4 (200 VUs).',
     routes: [
       { name: 'store_home', p95Ms: 910 },
       { name: 'catalog_list', p95Ms: 226 },
@@ -112,14 +116,14 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
   {
     id: 4,
     vus: 200,
-    duration: '30s',
-    p95Ms: 1611,
+    duration: '60s',
+    p95Ms: 1044,
     errorRate: '0.0%',
     status: 'stop',
-    verdictLabel: 'Breaking Point',
-    route: 'store_home (run d28cacd6)',
+    verdictLabel: 'Safe Capacity',
+    route: 'all routes (run d28cacd6)',
     barPct: 100,
-    supervisorNote: 'Halt run. store_home reached 1,611 ms p95, breaching the 1,000 ms stop threshold.',
+    supervisorNote: 'Stage passed. The Supervisor stopped the run because overall p95 rose from 348 ms to 1,044 ms, close to the 1,500 ms limit. Stage 5 (300 VUs) did not run.',
     routes: [
       { name: 'store_home', p95Ms: 1611 },
       { name: 'catalog_list', p95Ms: 618 },

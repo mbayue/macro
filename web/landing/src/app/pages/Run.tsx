@@ -17,6 +17,7 @@ import { AuditLog } from '../components/run/AuditLog.tsx';
 import { KpiStrip, SignatureTiles } from '../components/run/KpiStrip.tsx';
 import { AiSection, ReportExport, ReportMeta, ReportNotices, ReportStages, RunsPanel } from '../components/run/Report.tsx';
 const LazyReportQa = lazy(() => import('../components/run/ReportQa.tsx').then((m) => ({ default: m.ReportQa })));
+import { ReportNext } from '../components/run/ReportNext.tsx';
 import { RouteChart } from '../components/run/RouteChart.tsx';
 import { SecondChart } from '../components/run/SecondChart.tsx';
 import {
@@ -38,6 +39,7 @@ import { useApp } from '../context.tsx';
 import { useRun } from '../hooks/useRun.ts';
 import { reportNotices } from '../lib/report-view.ts';
 import { elapsedMs, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
+import { queueWaitText } from '../lib/visitor-guidance.ts';
 import { runHref, type RunTab, useRunTab } from '../router.ts';
 
 export { plainReason, verdictLine };
@@ -307,6 +309,9 @@ export function RunPage({ id }: { id: string }) {
                         ? `Position #${queuePos} in line. This run will start automatically as soon as the active run finishes.`
                         : 'This run is queued and will start automatically as soon as the active run finishes.'}
                     </p>
+                    {queuePos !== null ? (
+                      <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">{queueWaitText(queuePos)}</p>
+                    ) : null}
                   </TelemetryPanel>
                 ) : (
                   <>
@@ -358,6 +363,7 @@ export function RunPage({ id }: { id: string }) {
                       <ReportMeta report={report} />
                     </div>
                     <ReportExport report={report} />
+                    <ReportNext report={report} />
                     <RunsPanel report={report} />
                   </div>
                 ) : (

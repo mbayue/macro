@@ -17,7 +17,7 @@ const HERO_TABS: readonly { id: HeroTab; label: string }[] = [
 
 export function HeroWorkbench() {
   const [heroTab, setHeroTab] = useState<HeroTab>('report');
-  const [stageIdx, setStageIdx] = useState(2);
+  const [stageIdx, setStageIdx] = useState(3);
   const [presetIdx, setPresetIdx] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -159,7 +159,7 @@ export function HeroWorkbench() {
               <div className="lp-row">
                 <span className="lp-tag">yue.macro.my.id</span>
                 <span className="lp-tag">Demo</span>
-                <span className="lp-tag lp-tag-ok">run d28cacd6</span>
+                {heroTab === 'report' ? <span className="lp-tag lp-tag-ok">run d28cacd6</span> : null}
               </div>
             </div>
 
@@ -168,30 +168,30 @@ export function HeroWorkbench() {
                 <div className="lp-kpi-row">
                   <div className="lp-kpi lp-kpi-live">
                     <div className="lp-kpi-label">Safe Capacity (VUs)</div>
-                    <div className="lp-kpi-val">100 VUs</div>
-                    <div className="lp-kpi-note">Stage 3 · p95 910 ms</div>
-                  </div>
-                  <div className="lp-kpi lp-kpi-bad">
-                    <div className="lp-kpi-label">Breaking Point (VUs)</div>
                     <div className="lp-kpi-val">200 VUs</div>
-                    <div className="lp-kpi-note">Stage 4 · 1,611 ms p95</div>
+                    <div className="lp-kpi-note">Stage 4 · overall p95 1,044 ms</div>
+                  </div>
+                  <div className="lp-kpi">
+                    <div className="lp-kpi-label">Breaking Point (VUs)</div>
+                    <div className="lp-kpi-val">Not reached</div>
+                    <div className="lp-kpi-note">Stop limit 1,500 ms p95</div>
                   </div>
                   <div className="lp-kpi lp-kpi-warn">
                     <div className="lp-kpi-label">First degraded route</div>
                     <div className="lp-kpi-val">store_home</div>
-                    <div className="lp-kpi-note">Stop limit 1,000 ms</div>
+                    <div className="lp-kpi-note">Stage 4 · p95 1,611 ms</div>
                   </div>
                   <div className="lp-kpi">
                     <div className="lp-kpi-label">Tested up to</div>
                     <div className="lp-kpi-val">200 VUs</div>
-                    <div className="lp-kpi-note">4 of 4 Stages · 2:00</div>
+                    <div className="lp-kpi-note">4 of 5 Stages · 4:28</div>
                   </div>
                 </div>
                 <div className="lp-window-split">
                   <div className="lp-subpanel">
                     <div className="lp-subpanel-head">
                       <span>Stage {stage.id} ({stage.vus} VUs · {stage.p95Ms.toLocaleString()} ms p95)</span>
-                      <span className={`lp-tag ${stage.status === 'pass' ? 'lp-tag-ok' : 'lp-tag-bad'}`}>
+                      <span className={`lp-tag ${stage.status === 'pass' ? 'lp-tag-ok' : ''}`}>
                         {stage.status === 'pass' ? 'Supervisor: Continue' : 'Supervisor: Halt'}
                       </span>
                     </div>
@@ -205,7 +205,7 @@ export function HeroWorkbench() {
                           onClick={() => setStageIdx(idx)}
                         >
                           <span
-                            className={`lp-bar-fill ${s.status === 'stop' ? 'lp-bar-fill-stop' : ''}`}
+                            className="lp-bar-fill"
                             data-bar={s.barPct}
                           />
                           <span className="lp-mono lp-bar-label">{s.vus} VUs</span>
@@ -224,23 +224,23 @@ export function HeroWorkbench() {
                       <li>
                         <div className="lp-event-row">
                           <strong>Stop after Stage 4</strong>
-                          <span className="lp-tag lp-tag-bad">stop</span>
+                          <span className="lp-tag">stop</span>
                         </div>
-                        <span className="lp-event-detail">store_home p95 1,611 ms exceeded 1,000 ms limit.</span>
+                        <span className="lp-event-detail">Overall p95 rose from 348 ms to 1,044 ms, close to the 1,500 ms limit.</span>
                       </li>
                       <li>
                         <div className="lp-event-row">
-                          <strong>Stage 3 of 4 finished</strong>
+                          <strong>Stage 4 of 5 finished</strong>
                           <span className="lp-tag lp-tag-ok">pass</span>
                         </div>
-                        <span className="lp-event-detail">100 VUs · p95 910 ms · errors 0.0%.</span>
+                        <span className="lp-event-detail">200 VUs · overall p95 1,044 ms · errors 0.0%.</span>
                       </li>
                       <li>
                         <div className="lp-event-row">
                           <strong>Sandbox removed</strong>
                           <span className="lp-tag">Containment</span>
                         </div>
-                        <span className="lp-event-detail">Number Guard: 6/6 figures matched to run d28cacd6.</span>
+                        <span className="lp-event-detail">Each Stage runs in its own sandbox, removed when it ends.</span>
                       </li>
                     </ul>
                   </div>

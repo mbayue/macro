@@ -59,7 +59,7 @@ A run, step by step:
 4. Read the report, then **Re-run** the same plan to compare runs side by side.
 
 > [!NOTE]
-> Example from the live deployment: safe capacity was 100 VUs; at 200 VUs, `store_home` was the first route to slow down, at p95 1,611 ms (limit 1,500 ms).
+> Example from the live deployment: safe capacity was 200 VUs, with an overall p95 of 1,044 ms (limit 1,500 ms). `store_home` was the first route to slow down, at p95 1,611 ms. The Supervisor stopped the run before 300 VUs, so the breaking point was not reached.
 
 ### Containment probe
 

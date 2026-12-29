@@ -36,7 +36,7 @@ describe('home page hero & interactive workbench', () => {
     expect(dark.map((i) => i.attrs.get('src'))).toEqual(['/landing/img/dither/dark-horizon.webp']);
   });
 
-  test('renders the 3-tab workbench with clickable rail buttons and real d28cacd6 Stage 3 Safe Capacity data', async () => {
+  test('renders the 3-tab workbench with clickable rail buttons and real d28cacd6 Safe Capacity data', async () => {
     const tabs = (await select(home, '[role="tablist"] [role="tab"]')).map((t) => [
       t.text,
       t.attrs.get('aria-selected'),
@@ -54,9 +54,11 @@ describe('home page hero & interactive workbench', () => {
 
     const workbench = (await select(home, '[aria-label="Interactive Macro workbench"]'))[0]?.text ?? '';
     expect(workbench).toContain('run d28cacd6');
-    expect(workbench).toContain('100 VUs');
-    expect(workbench).toContain('910 ms');
-    expect(workbench).toContain('Stop limit 1,000 ms');
+    expect(workbench).toMatch(/Safe Capacity \(VUs\)\s*200 VUs/);
+    expect(workbench).toContain('overall p95 1,044 ms');
+    expect(workbench).toMatch(/Breaking Point \(VUs\)\s*Not reached/);
+    expect(workbench).toContain('Stop limit 1,500 ms');
+    expect(workbench).toContain('4 of 5 Stages');
   });
 
   test('keeps a skip link bypassing the nav header to #hero-content inside main', async () => {

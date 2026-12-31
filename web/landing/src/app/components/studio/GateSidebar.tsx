@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { PlanResponse } from '../../../../../../src/api-types.ts';
 import type { TestPlan } from '../../../../../../src/types.ts';
 import { Badge } from '@/components/ui/badge';
@@ -6,9 +6,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { cn, reducedMotion } from '@/lib/utils';
 import { useApp } from '../../context.tsx';
 import { type ApiError, postApprove, VERIFICATION_ERROR } from '../../lib/api.ts';
-import type { FeaturedRunItem } from '../../lib/scenario-templates.ts';
 import { GateRules } from '../GateRules.tsx';
 import { fmtGrouped } from '../../lib/format.ts';
+import { formatElapsed } from '../../lib/run-view.ts';
 import { TurnstileBox, useTurnstile } from '../Turnstile.tsx';
 import { AlertRegion, Busy, ConfirmButton } from '../ui.tsx';
 import {
@@ -28,8 +28,6 @@ export interface GateSidebarProps {
   activeOrigin: string;
   targetMode: TargetMode;
   verifiedOrigin: { origin: string; host: string } | null;
-  sampleRunId: string | null | undefined;
-  featuredRuns?: readonly FeaturedRunItem[] | undefined;
   busy: StudioBusy;
   reviewSeq: number;
   pendingRouteIds: string[] | null;
@@ -40,19 +38,19 @@ export interface GateSidebarProps {
   onRevisePlan: (routeIds: string[]) => void;
   onStarted: (runId: string) => void;
   onInViewChange: (inView: boolean) => void;
+  /** Shown under the rules until a plan is drafted. */
+  children?: ReactNode;
 }
 
 /**
  * Sticky right column (>= 1180px) stacking last below 1180px:
- * the spring-green Approve & Run gate with Turnstile, the Policy Gate verdict, then the rules. The plan's stages live in the Draft plan, not here.
+ * the rules a plan must pass, then, once one is drafted, the verdict with what will run and Approve & Run.
  */
 export function GateSidebar({
   review,
   activeOrigin,
   targetMode,
   verifiedOrigin,
-  sampleRunId,
-  featuredRuns,
   busy,
   reviewSeq,
   pendingRouteIds,
@@ -63,6 +61,7 @@ export function GateSidebar({
   onRevisePlan,
   onStarted,
   onInViewChange,
+  children,
 }: GateSidebarProps) {
   const approvable = review !== null && isApprovable(review);
   const gateStatus = resolveGateStatus(review);
@@ -70,7 +69,7 @@ export function GateSidebar({
 
   return (
     <aside
-      className="flex min-w-0 flex-col gap-4 min-[1180px]:sticky min-[1180px]:top-20"
+      className={cn('flex min-w-0 flex-col gap-4', review !== null && 'min-[1180px]:sticky min-[1180px]:top-20')}
       aria-label={approvable && review?.plan ? 'Policy Gate Verdict and Approve & Run' : 'Policy Gate rules'}
     >
       {review !== null ? (
@@ -93,58 +92,15 @@ export function GateSidebar({
           pendingRouteIds={pendingRouteIds}
         />
       ) : (
-        <GateRules
-          folded={false}
-          targetOrigin={activeOrigin}
-          banner={
-            <DitherBanner
-              src="/landing/img/dither/sanok-span.webp"
-              label="Policy Gate & Stage Preview"
-              meta="Ready"
-            />
-          }
-        />
+        <>
+          <GateRules
+            targetOrigin={activeOrigin}
+            unverified={targetMode === 'own' && verifiedOrigin === null}
+            banner={<DitherBanner src="/landing/img/dither/sanok-span.webp" label="Policy Gate" meta="Fixed code, not AI" />}
+          />
+          {children}
+        </>
       )}
-
-      {review === null && targetMode === 'demo' && featuredRuns && featuredRuns.length > 0 ? (
-        <TelemetryPanel ticks="bar" aria-labelledby="sample-report-heading">
-          <h2 id="sample-report-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
-            {featuredRuns.length > 1 ? 'Sample reports' : 'Sample report'}
-          </h2>
-          {featuredRuns.length === 1 ? (
-            <>
-              <p className="text-sm text-muted-foreground">{featuredRuns[0]!.summary}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  render={<a href={`#/run/${featuredRuns[0]!.runId}`} />}
-                  nativeButton={false}
-                  variant="secondary"
-                >
-                  {featuredRuns[0]!.label}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {featuredRuns.map((item) => (
-                <div key={item.runId} className="flex flex-col gap-1.5">
-                  <p className="m-0 text-sm text-muted-foreground">{item.summary}</p>
-                  <div>
-                    <Button
-                      render={<a href={`#/run/${item.runId}`} />}
-                      nativeButton={false}
-                      variant="secondary"
-                      size="sm"
-                    >
-                      {item.label}
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </TelemetryPanel>
-      ) : null}
     </aside>
   );
 }
@@ -195,11 +151,6 @@ function VerdictAndApprovePanel({
   const needsRevise = pendingRouteIds !== null;
 
   const rejectedCount = review.gate?.status === 'rejected' ? review.gate.violations.length : 0;
-  const bannerMeta = canApprove
-    ? '3/3 rules PASS'
-    : rejectedCount > 0
-      ? `${rejectedCount} ${rejectedCount === 1 ? 'rule' : 'rules'} BLOCKED`
-      : gateStatus.label;
 
   async function approve() {
     if (!canApprove || !idle || needsRevise) return;
@@ -269,12 +220,6 @@ function VerdictAndApprovePanel({
       aria-labelledby="sidebar-gate-verdict"
       className="gap-4"
     >
-      <DitherBanner
-        src="/landing/img/dither/sanok-span.webp"
-        label="Policy Gate"
-        meta={bannerMeta}
-      />
-
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="sidebar-gate-verdict"
@@ -282,24 +227,22 @@ function VerdictAndApprovePanel({
           tabIndex={-1}
           className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground"
         >
-          Policy Gate Verdict
+          {canApprove ? 'Ready for your approval' : 'Policy Gate Verdict'}
         </h2>
         <Badge variant={verdictTone} className={TAG_CLASS}>
-          {canApprove ? 'Approved Plan' : gateStatus.label}
+          {canApprove ? 'Passed' : rejectedCount > 0 ? 'Rejected' : gateStatus.label}
         </Badge>
       </div>
 
       <p className="m-0 text-sm text-muted-foreground">
         {canApprove
-          ? 'Fixed code verified the allowlist, VU/duration bounds, and stop thresholds. Nothing reaches the target until you approve.'
-          : gateStatus.summary}
+          ? 'The policy gate checked every rule and this plan passed. Nothing has been sent yet: the load starts when you approve.'
+          : rejectedCount > 0
+            ? `The plan breaks ${rejectedCount} fixed ${rejectedCount === 1 ? 'rule' : 'rules'}, so it cannot be approved. Change the description and draft again.`
+            : gateStatus.summary}
       </p>
 
-      {rejectedCount > 0 ? (
-        <p className="m-0 font-mono text-xs text-bad tabular-nums">
-          {rejectedCount} rule {rejectedCount === 1 ? 'violation' : 'violations'} — revise the plan before running.
-        </p>
-      ) : null}
+      {canApprove ? <WhatWillRun plan={plan} /> : null}
 
       {canApprove ? (
         <>
@@ -348,8 +291,8 @@ function VerdictAndApprovePanel({
         </>
       ) : null}
 
-      <div className="border-t border-border pt-3.5">
-        <h3 className="m-0 text-xs font-medium text-muted-foreground">What the policy gate allows</h3>
+      <div className={cn(!canApprove && 'border-t border-border pt-3.5')}>
+        <h3 className="m-0 font-sans text-xs font-medium tracking-normal text-muted-foreground">What the policy gate allows</h3>
         <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 font-mono text-xs">
           <li className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <span className="font-sans text-muted-foreground">Stages</span>
@@ -372,6 +315,27 @@ function VerdictAndApprovePanel({
         </ul>
       </div>
     </TelemetryPanel>
+  );
+}
+
+/** The facts to check before approving, beside the button, so nobody approves from memory. */
+function WhatWillRun({ plan }: { plan: TestPlan }) {
+  const { maxVus, totalSec } = planSize(plan);
+  const rows: readonly [string, string][] = [
+    ['Site', plan.target.replace(/^https?:\/\//, '')],
+    ['Most users at once', `${fmt(maxVus)} VUs`],
+    ['Load time', `${formatElapsed(totalSec * 1000)} in ${plan.stages.length} ${plan.stages.length === 1 ? 'stage' : 'stages'}`],
+    ['Stops early if', `p95 > ${plan.stopThresholds.p95Ms} ms or errors > ${plan.stopThresholds.errorRatePct}%`],
+  ];
+  return (
+    <dl className="m-0 grid gap-2 border-y border-border py-3.5 text-xs">
+      {rows.map(([term, value]) => (
+        <div key={term} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+          <dt className="text-muted-foreground">{term}</dt>
+          <dd className="m-0 min-w-0 text-right font-mono break-words text-foreground tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -401,8 +365,8 @@ export function ApproveBar({
       aria-label={needsRevise ? 'Revise the plan' : 'Approve & Run'}
     >
       <p className="m-0 text-sm text-primary-foreground">
-        <span className="font-mono font-medium tabular-nums">{fmt(maxVus)}</span> VUs at most,{' '}
-        <span className="font-mono font-medium tabular-nums">{fmt(totalSec)}</span> s in total
+        Up to <span className="font-mono tabular-nums">{fmt(maxVus)}</span> VUs for{' '}
+        <span className="font-mono tabular-nums">{formatElapsed(totalSec * 1000)}</span>
       </p>
       <Button
         type="button"

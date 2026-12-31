@@ -147,10 +147,12 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   const where = firstRoute
     ? ran.map((s) => ({ s, r: s.routes.find((r) => r.route === firstRoute && r.exceedsThresholds) })).find((x) => x.r)
     : undefined;
+  // Own-site routes have generated ids, so the note names the path the person knows.
+  const routePath = model.routes.find((r) => r.id === firstRoute)?.path ?? 'this route';
   const routeNote = where?.r
     ? where.r.raw.p95 > th.p95Ms
-      ? `this route alone: p95 ${where.r.display.p95} ms from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} VUs), limit ${fmtCount(th.p95Ms)} ms`
-      : `this route alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} VUs), limit ${th.errorRatePct}%`
+      ? `${routePath} alone: p95 ${where.r.display.p95} ms from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} VUs), limit ${fmtCount(th.p95Ms)} ms`
+      : `${routePath} alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} VUs), limit ${th.errorRatePct}%`
     : firstRoute !== null
       ? `exceeded stop thresholds (${fmtCount(th.p95Ms)} ms p95 / ${th.errorRatePct}% errors)`
       : 'no single route went over a limit';
@@ -222,10 +224,16 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
   const stageNote = cur
     ? stageSec !== null && top
       ? `from stage ${cur.position} · ${Math.min(stageSec, top.durationSec)} s of ${top.durationSec} s`
-      : `from stage ${cur.position}`
+      : `from stage ${cur.position}${running && top?.status === 'done' ? ' · finished' : ''}`
     : 'preparing the first sandbox';
-  const progress =
-    stageSec !== null && top ? Math.min(1, stageSec / Math.max(1, top.durationSec)) : undefined;
+  // Between two stages the bar stays, full, and the note says why, so the tiles also keep their height.
+  const progress = !running
+    ? undefined
+    : stageSec !== null && top
+      ? Math.min(1, stageSec / Math.max(1, top.durationSec))
+      : cur
+        ? 1
+        : 0;
 
   const p95Note = done
     ? `from stage ${done.index + 1}${limit ? ` · limit ${fmtMs(limit.p95Ms)} ms` : ''}`
@@ -287,7 +295,8 @@ export function plainReason(text: string): string {
     .replace(/Stop_Thresholds?/g, 'stop thresholds')
     .replace(/Stage_Verdicts?/g, 'stage verdict')
     .replace(/\b([A-Z][a-z]+)_([A-Z][a-z]+)\b/g, (_m, a: string, b: string) => `${a.toLowerCase()} ${b.toLowerCase()}`)
-    .replace(/\bStage (\d)/g, 'stage $1');
+    // Lower case inside a sentence only: "Stopped after stage 2", but "Stage 5 failed" at the start.
+    .replace(/(?<=[^\s.!?:] )Stage (\d)/g, 'stage $1');
 }
 
 /**

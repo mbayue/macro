@@ -101,8 +101,12 @@ The `Ctrl/Cmd+K` menu that jumps to app routes and recent runs and runs a few gl
 _Avoid_: Command palette, search, spotlight
 
 **Top Context Bar**:
-The sticky workspace header displaying the active target host and `Demo` / `Verified` badge, desktop `/api/quota` counters, Quick Jump trigger, theme toggle, and account menu.
+The sticky desktop bar displaying the screen name, the next test's target host and `Demo` / `Verified` badge, `/api/quota` counters, Quick Jump trigger, theme toggle, and account link.
 _Avoid_: Navbar, toolbar
+
+**Load Deck**:
+The drawing of a plan or run as a bridge load test: each stage's virtual users stand as blocks on a deck that sinks by the measured p95 latency, against the dashed stop limit.
+_Avoid_: Stage chart, bar chart, bridge graph
 
 **KPI Strip**:
 The compact single-line telemetry summary anchored above tabs when scrolling past the full Capacity Report signature tiles or viewing secondary tabs, preserving source stage and limit notes.

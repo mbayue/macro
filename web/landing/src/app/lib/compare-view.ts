@@ -18,9 +18,12 @@ import {
   type RouteComparison,
   type RunSummary,
   type StageComparison,
+  NOT_AVAILABLE,
   type ValueComparison,
 } from '../../../../../src/report/compare.ts';
 import type { RouteId } from '../../../../../src/types.ts';
+import type { DeckStage } from './deck.ts';
+import { fmtGrouped } from './format.ts';
 
 // ----------------------------------------------------------- parsing ----
 
@@ -164,3 +167,58 @@ export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): Hea
   ];
 }
 
+type OkComparison = Extract<Comparison, { kind: 'ok' }>;
+
+/** A displayed value back to its number; `not run` and `n/a` have none. */
+function shownNumber(text: string): number | null {
+  const m = /^-?\d+(?:\.\d+)?(?=%?$)/.exec(text);
+  return m === null ? null : Number(m[0]);
+}
+
+/**
+ * Both runs as one Load Deck: the later run is the deck, the baseline its dashed outline. A run stops at
+ * the stage that fails, so that stage is the one at the run's Breaking Point.
+ */
+export function comparisonDeck(c: OkComparison): { stages: DeckStage[]; ghostP95: (number | null)[] } {
+  return {
+    stages: c.stages.map((s) => {
+      const p95Ms = shownNumber(s.overall.p95Ms.later);
+      return {
+        position: s.displayIndex,
+        vus: s.vus,
+        durationSec: 0,
+        state: p95Ms === null ? 'skipped' : s.vus === c.later.breakingPoint ? 'fail' : 'pass',
+        p95Ms,
+        errorRatePct: shownNumber(s.overall.errorRatePct.later),
+      };
+    }),
+    ghostP95: c.stages.map((s) => shownNumber(s.overall.p95Ms.baseline)),
+  };
+}
+
+/** The comparison in one or two sentences, from the displayed values only. */
+export function compareVerdict(c: OkComparison): string {
+  const a = c.baseline.safeCapacity;
+  const b = c.later.safeCapacity;
+  const n = fmtGrouped;
+  const held =
+    a === null && b === null
+      ? 'Neither run found a safe capacity.'
+      : a === null
+        ? `The later run held ${n(b!)} VUs. The baseline held none.`
+        : b === null
+          ? `The later run held no stage. The baseline held ${n(a)} VUs.`
+          : a === b
+            ? `Both runs held ${n(a)} VUs.`
+            : `The later run held ${n(b)} VUs, ${b > a ? 'up' : 'down'} from ${n(a)}.`;
+
+  const shared = c.stages.filter((s) => shownNumber(s.overall.p95Ms.baseline) !== null && shownNumber(s.overall.p95Ms.later) !== null);
+  const top = shared.reduce<StageComparison | null>((best, s) => (best === null || s.vus > best.vus ? s : best), null);
+  if (top === null) return held;
+  const before = shownNumber(top.overall.p95Ms.baseline)!;
+  const after = shownNumber(top.overall.p95Ms.later)!;
+  if (before === after) return `${held} At ${n(top.vus)} VUs both measured a p95 of ${n(before)} ms.`;
+  const change = top.overall.p95Ms.percentChange;
+  const by = change === null || change === NOT_AVAILABLE ? '' : ` (${change})`;
+  return `${held} At ${n(top.vus)} VUs, the heaviest stage both ran, p95 latency ${after < before ? 'fell' : 'rose'} from ${n(before)} to ${n(after)} ms${by}.`;
+}

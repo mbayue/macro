@@ -113,11 +113,14 @@ export function PageSkeleton({
   );
 }
 
-/** Horizontal scroll region for wide tables, reachable by keyboard. */
+/**
+ * Horizontal scroll region for wide tables, reachable by keyboard, with a soft edge where more columns are.
+ * Its name ends in "table" so it never repeats the name of the section around it.
+ */
 export function TableWrap({ label, children }: { label: string; children: ReactNode }) {
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <div className="overflow-x-auto rounded-sm print:overflow-visible" role="region" aria-label={label} tabIndex={0}>
+    <div className="table-scroll rounded-sm print:overflow-visible" role="region" aria-label={`${label} table`} tabIndex={0}>
       {children}
     </div>
   );
@@ -141,23 +144,27 @@ export function KeyValues({ items }: { items: readonly (readonly [string, ReactN
 export function ViolationsTable({ violations }: { violations: readonly PolicyViolationView[] }) {
   return (
     <TableWrap label="Policy violations">
-      <table className="data-table">
-        <caption>Policy violations</caption>
-        <thead>
-          <tr>
-            <th scope="col">Rule</th>
-            <th scope="col">Field</th>
-            <th scope="col">Problem</th>
+      <table className="data-table data-table--stack" role="table">
+        <caption className="sr-only">Policy violations</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Problem</th>
+            <th scope="col" role="columnheader">Field</th>
+            <th scope="col" role="columnheader">Rule</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {violations.map((v, i) => (
-            <tr key={`${v.rule}-${v.path}-${i}`}>
-              <th scope="row" className="idx font-mono tabular-nums">
-                {v.rule}
+            <tr key={`${v.rule}-${v.path}-${i}`} role="row">
+              <th scope="row" role="rowheader" className="font-medium">
+                {v.message}
               </th>
-              <td className="font-mono text-xs break-all">{v.path === '' ? '(whole plan)' : v.path}</td>
-              <td>{v.message}</td>
+              <td role="cell" data-label="Field" className="font-mono text-xs break-all">
+                {v.path === '' ? '(whole plan)' : v.path}
+              </td>
+              <td role="cell" data-label="Rule" className="font-mono text-xs tabular-nums">
+                {v.rule}
+              </td>
             </tr>
           ))}
         </tbody>

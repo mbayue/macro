@@ -8,7 +8,15 @@ import { cn } from '@/lib/utils';
 import type { StageView } from '../../../../../../src/api-types.ts';
 import { fmtMs } from '../../../../../../src/run/format.ts';
 import type { TestPlan } from '../../../../../../src/types.ts';
-import { groupLatencySeries, LatencyLineChart } from './LatencyLineChart.tsx';
+import { groupLatencySeries, LatencyLineChart, type LatencySeries } from './LatencyLineChart.tsx';
+
+/** p95 per route at every finished stage; x is the stage index. */
+export function stageRouteSeries(stages: readonly StageView[]): LatencySeries[] {
+  const points = stages
+    .filter((s) => s.status === 'done' && s.metrics !== null)
+    .flatMap((s) => Object.entries(s.metrics!.routes).map(([route, m]) => (m ? { route, x: s.index, y: m.p95 } : null)));
+  return groupLatencySeries(points, (pt) => pt);
+}
 
 export const RouteChart = memo(function RouteChart({
   stages,
@@ -22,12 +30,7 @@ export const RouteChart = memo(function RouteChart({
   routes?: readonly { id: string; path: string }[];
 }) {
   const total = Math.max(plan?.stages.length ?? 0, ...stages.map((s) => s.index + 1), 1);
-  const done = stages.filter((s) => s.status === 'done' && s.metrics !== null);
-
-  const stageRoutePoints = done.flatMap((s) =>
-    Object.entries(s.metrics!.routes).map(([route, m]) => (m ? { route, x: s.index, y: m.p95 } : null)),
-  );
-  const series = groupLatencySeries(stageRoutePoints, (pt) => pt);
+  const series = stageRouteSeries(stages);
 
   const desc =
     series.length === 0
@@ -45,7 +48,7 @@ export const RouteChart = memo(function RouteChart({
   return (
     <LatencyLineChart
       series={series}
-      height={300}
+      height={344}
       topMargin={24}
       yFloor={limitMs}
       xPosition={(stage, pw, left) => left + (total === 1 ? pw / 2 : (pw * stage) / (total - 1))}

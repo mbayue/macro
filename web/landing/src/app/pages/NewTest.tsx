@@ -17,6 +17,7 @@ import { useApp } from '../context.tsx';
 import { DemoBaselinePanel } from '../components/studio/DemoBaselinePanel.tsx';
 import { ApproveBar, GateSidebar } from '../components/studio/GateSidebar.tsx';
 import { PlanBrief, PlanReview } from '../components/studio/PlanReview.tsx';
+import { SampleReport } from '../components/studio/SampleReport.tsx';
 import { TargetPicker } from '../components/studio/TargetPicker.tsx';
 import { StageBand } from '../components/studio/TelemetryFrame.tsx';
 import { TrafficComposer } from '../components/studio/TrafficComposer.tsx';
@@ -311,8 +312,8 @@ export function NewTest() {
             />
           ) : busy === null && !ownNeedsVerify ? (
             <>
+              {targetMode === 'demo' && featuredRuns.length > 0 ? <SampleReport runs={featuredRuns} /> : null}
               <NextUp />
-              {targetMode === 'demo' ? <DemoBaselinePanel demoTrends={demoTrends} /> : null}
             </>
           ) : null}
         </div>
@@ -322,8 +323,6 @@ export function NewTest() {
           activeOrigin={activeOrigin}
           targetMode={targetMode}
           verifiedOrigin={verifiedOrigin}
-          sampleRunId={config.sampleRunId}
-          featuredRuns={featuredRuns}
           busy={busy}
           reviewSeq={reviewSeq}
           pendingRouteIds={pendingRouteIds}
@@ -334,7 +333,9 @@ export function NewTest() {
           onRevisePlan={(ids) => lastSubmitted !== null && void startPlanning(lastSubmitted, ids)}
           onStarted={onStarted}
           onInViewChange={setPanelInView}
-        />
+        >
+          {targetMode === 'demo' ? <DemoBaselinePanel demoTrends={demoTrends} /> : null}
+        </GateSidebar>
       </div>
 
       {review !== null ? <ModelCalls calls={review.modelCalls} /> : null}

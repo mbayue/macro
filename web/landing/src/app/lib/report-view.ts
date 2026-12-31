@@ -20,6 +20,8 @@ import { fmtUtc } from './format.ts';
 // ------------------------------------------------------ fixed wording ----
 
 export const AI_WITHHELD_NOTE = 'AI explanation withheld: unverified number';
+/** The server reports a removed suggestion with the same note as a withheld explanation; say which it was. */
+export const AI_SUGGESTION_REMOVED_NOTE = 'Number Guard removed a suggestion that used a number this run did not measure.';
 export const AI_UNAVAILABLE_NOTE = 'AI explanation unavailable';
 export const AI_PENDING_NOTE = 'AI explanation pending';
 export const AI_NO_METRICS_NOTE = 'No AI explanation was requested because no Stage produced metrics.';
@@ -88,16 +90,6 @@ export function headlineItems(report: CapacityReport): HeadlineItem[] {
   ];
 }
 
-/** The fixed sentences the report carries for the 10.3, 10.4, 10.11, 10.12 states. */
-export function reportNotices(report: CapacityReport): string[] {
-  const out: string[] = [];
-  if (report.noStageMetrics) out.push(report.noStageMetrics.text);
-  if (report.noSafeCapacity) out.push(report.noSafeCapacity.text);
-  if (report.breakingPointNotReached) out.push(report.breakingPointNotReached.text);
-  if (report.noRouteExceeded) out.push(report.noRouteExceeded.text);
-  return out;
-}
-
 const EVENT_LABELS: Record<ContainmentType, string> = {
   sandbox_created: 'Sandbox created',
   egress_blocked: 'Egress blocked',
@@ -134,6 +126,8 @@ export function eventScope(ev: ReportEvent): string {
 }
 
 export interface AiModel {
+  /** Number Guard replaced the AI explanation; `explanation` is then written by fixed code, not by the AI. */
+  withheld: boolean;
   /** `ai` is undefined: the report event has not carried the AI part yet. */
   pending: boolean;
   /** Fixed notes, in order, without duplicates. */
@@ -151,20 +145,26 @@ export function aiModel(report: Pick<CapacityReport, 'ai' | 'noStageMetrics'>): 
   const ai: AiSection | undefined = report.ai;
   if (ai === undefined) {
     return {
+      withheld: false,
       pending: report.noStageMetrics === null,
       notes: report.noStageMetrics === null ? [AI_PENDING_NOTE] : [AI_NO_METRICS_NOTE],
       explanation: null,
       suggestions: [],
     };
   }
+  // A withheld explanation has its own message, so its note is only for suggestions that were removed.
+  const withheld = ai.status === 'withheld';
   const notes: string[] = [];
   const add = (n: string): void => {
     if (!notes.includes(n)) notes.push(n);
   };
-  if (ai.status === 'withheld') add(AI_WITHHELD_NOTE);
   if (ai.status === 'unavailable') add(AI_UNAVAILABLE_NOTE);
-  for (const n of ai.notes ?? []) add(n);
+  for (const n of ai.notes ?? []) {
+    if (n !== AI_WITHHELD_NOTE) add(n);
+    else if (!withheld) add(AI_SUGGESTION_REMOVED_NOTE);
+  }
   return {
+    withheld,
     pending: false,
     notes,
     explanation: ai.explanation !== undefined && ai.explanation !== '' ? ai.explanation : null,

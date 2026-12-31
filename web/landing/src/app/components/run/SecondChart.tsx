@@ -12,11 +12,14 @@ export const SecondChart = memo(function SecondChart({
   stage,
   displayIndex,
   routes = [],
+  leadRoute,
 }: {
   stage: StageView;
   /** 1-based stage number for the drawing and the a11y text. */
   displayIndex: number;
   routes?: readonly { id: string; path: string }[];
+  /** Route drawn in the accent, so it keeps its colour across the run's charts. */
+  leadRoute?: string | undefined;
 }) {
   const samples = stage.samples ?? [];
   const series = groupLatencySeries(samples, (s) => ({ route: s.route, x: s.second, y: s.avgMs }));
@@ -50,6 +53,7 @@ export const SecondChart = memo(function SecondChart({
       xTicks={xTicks}
       xAxisLabel="Second of the stage"
       routes={routes}
+      leadRoute={leadRoute}
       titleId={`second-chart-title-${displayIndex}`}
       descId={`second-chart-desc-${displayIndex}`}
       title={`Average latency per second, stage ${displayIndex}`}

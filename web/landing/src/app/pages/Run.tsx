@@ -15,11 +15,12 @@ import { fmtCount, fmtMs, fmtPct, fmtRps } from '../../../../../src/run/format.t
 import { Feed } from '../components/run/Feed.tsx';
 import { AuditLog } from '../components/run/AuditLog.tsx';
 import { KpiStrip, SignatureTiles } from '../components/run/KpiStrip.tsx';
-import { AiSection, ReportExport, ReportMeta, ReportNotices, ReportStages, RunsPanel } from '../components/run/Report.tsx';
+import { AiSection, ReportDetails, ReportStages, RunsPanel } from '../components/run/Report.tsx';
 const LazyReportQa = lazy(() => import('../components/run/ReportQa.tsx').then((m) => ({ default: m.ReportQa })));
 import { ReportNext } from '../components/run/ReportNext.tsx';
-import { RouteChart } from '../components/run/RouteChart.tsx';
-import { SecondChart } from '../components/run/SecondChart.tsx';
+import { leadRouteOf } from '../components/run/LatencyLineChart.tsx';
+import { RouteChart, stageRouteSeries } from '../components/run/RouteChart.tsx';
+import { RunStrip } from '../components/run/RunStrip.tsx';
 import {
   AI_TAB_DISABLED_REASON,
   auditRevisionKey,
@@ -31,15 +32,17 @@ import {
   stagesRevisionKey,
   verdictLine,
 } from '../components/run/report-tabs.ts';
-import { type ProfileStage, StageProfile } from '../components/StageProfile.tsx';
+import { CopyButton } from '../components/CopyButton.tsx';
+import { LoadDeckPanel } from '../components/deck/LoadDeck.tsx';
 import { StageBand, TelemetryPanel } from '../components/studio/TelemetryFrame.tsx';
 import { TurnstileBox } from '../components/Turnstile.tsx';
 import { AlertRegion, ApiErrorText, ConfirmButton, DASH, KeyValues, PageSkeleton, StatusBadge, TableWrap } from '../components/ui.tsx';
 import { useApp } from '../context.tsx';
 import { useRun } from '../hooks/useRun.ts';
-import { reportNotices } from '../lib/report-view.ts';
+import { deckStagesFromRun, loadSecondsLeft } from '../lib/deck.ts';
+import { fmtUtc } from '../lib/format.ts';
 import { elapsedMs, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
-import { queueWaitText } from '../lib/visitor-guidance.ts';
+import { feedbackHref, queueWaitText } from '../lib/visitor-guidance.ts';
 import { runHref, type RunTab, useRunTab } from '../router.ts';
 
 export { plainReason, verdictLine };
@@ -129,6 +132,8 @@ export function RunPage({ id }: { id: string }) {
   const decisionsMemo = useMemo(() => (ready ? [...ready.model.decisions] : []), [feedVersion, id]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const containmentMemo = useMemo(() => (ready ? [...ready.model.containment] : []), [feedVersion, id]);
+  // One route keeps the accent in every chart of the run: the slowest one at the last measured stage.
+  const leadRoute = useMemo(() => leadRouteOf(stageRouteSeries(stagesMemo)), [stagesMemo]);
 
   if (state.kind === 'loading') {
     return <PageSkeleton title="Loading run…" />;
@@ -162,9 +167,32 @@ export function RunPage({ id }: { id: string }) {
   const queuePos = model.run.queuePosition ?? null;
   const limit = model.plan?.stopThresholds ?? report?.thresholds ?? null;
   const reason = model.run.statusReason === null ? null : plainReason(model.run.statusReason);
+  const target = model.plan?.target ?? report?.target ?? null;
+  const targetHost = target === null ? null : target.replace(/^https?:\/\//, '');
+  // A failed or interrupted run never gets a report, so nothing on the page may promise one.
+  const noReportEnd = ended && report === null && !reportExpected(model.run.status);
+  const aiReason = noReportEnd ? 'not available, because this run has no report' : AI_TAB_DISABLED_REASON;
+  const deckStages = deckStagesFromRun(model, now);
+  const secondsLeft = running ? loadSecondsLeft(deckStages) : 0;
+  // Fixed sentences from the server: why the run ended, then what the readings do not show.
+  const deckNotes = report
+    ? [reason, report.noStageMetrics?.text, report.noSafeCapacity?.text, report.breakingPointNotReached?.text].flatMap((t) =>
+        t ? [plainReason(t)] : [],
+      )
+    : [];
 
   return (
     <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-4 print:max-w-none">
+      {/* Paper has no app header, so the printed report names itself. */}
+      {report ? (
+        <div className="hidden print:grid print:gap-1">
+          <p className="m-0 font-display text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.034em] text-foreground">{report.planName}</p>
+          <p className="m-0 font-mono text-xs text-muted-foreground tabular-nums">
+            Macro capacity report, {targetHost}, run started {fmtUtc(model.run.startedAt)}
+          </p>
+        </div>
+      ) : null}
+
       <header className="flex flex-col justify-between gap-4 min-[861px]:flex-row min-[861px]:items-start print:hidden">
         <div className="flex min-w-0 flex-col gap-1.5">
           <StageBand />
@@ -175,23 +203,28 @@ export function RunPage({ id }: { id: string }) {
             <span className="inline-flex flex-wrap items-center gap-2">
               <StatusBadge status={model.run.status} />
               {running && stale ? <Badge variant="warn">Progress may be out of date</Badge> : null}
+              {model.run.visibility === 'private' ? <Badge variant="outline">Private</Badge> : null}
             </span>
-            <span>
-              Run <span className="font-mono text-xs text-foreground">{model.run.id}</span>
-            </span>
-            {model.plan ? (
-              <span>
-                on <span className="font-mono text-xs break-all text-foreground">{model.plan.target}</span>
+            {targetHost !== null ? (
+              <span className="font-mono text-xs break-all text-foreground" translate="no">
+                {targetHost}
               </span>
             ) : null}
             <span>
-              {running ? 'Elapsed' : 'Total time'}{' '}
-              <span className="font-mono text-xs text-foreground tabular-nums">
-                {formatElapsed(elapsedMs(model.run, now))}
-              </span>
+              {queued ? 'Queued' : 'Started'}{' '}
+              <time className="font-mono text-foreground tabular-nums" dateTime={new Date(model.run.startedAt).toISOString()}>
+                {fmtUtc(model.run.startedAt)}
+              </time>
             </span>
             <span>
-              Sandbox <span className="font-mono text-xs text-foreground">{model.run.runtime}</span>
+              {queued ? 'Waiting' : running ? 'Elapsed' : 'Took'}{' '}
+              <span className="font-mono text-foreground tabular-nums">{formatElapsed(elapsedMs(model.run, now))}</span>
+            </span>
+            <span>
+              Run{' '}
+              <span className="font-mono text-foreground" title={model.run.id} translate="no">
+                {model.run.id.slice(0, 8)}
+              </span>
             </span>
           </p>
         </div>
@@ -225,7 +258,12 @@ export function RunPage({ id }: { id: string }) {
             <TurnstileBox boxRef={turnstileBox} />
           </div>
         ) : report ? (
-          <div className="flex shrink-0 flex-col items-start gap-1.5 min-[861px]:items-end">
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <CopyButton
+              text={() => `${window.location.origin}${window.location.pathname}${runHref(model.run.id)}`}
+              what={model.run.visibility === 'private' ? 'link. Only your account can open it' : 'link to this report'}
+              label="Copy link"
+            />
             <Button type="button" variant="secondary" onClick={goToRunsPanel}>
               Run again and compare
             </Button>
@@ -233,19 +271,29 @@ export function RunPage({ id }: { id: string }) {
         ) : null}
       </header>
 
-      {ended && reason && !report ? (
-        (model.run.status === 'failed' || model.run.status === 'interrupted') && model.report === null ? (
-          <div className="grid gap-1.5 rounded-md border border-bad px-3.5 py-3 text-[0.8125rem] text-foreground" role="alert">
-            <p className="m-0 font-medium">Run {model.run.status.replace(/_/g, ' ')}</p>
-            <p className="m-0">{reason}</p>
+      {noReportEnd ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-md border border-bad bg-surface px-4 py-3.5 text-sm text-foreground" role="alert">
+          <div className="grid gap-1">
+            <p className="m-0 font-medium">Run {model.run.status}</p>
+            <p className="m-0 text-muted-foreground">{reason ?? 'No reason was recorded.'} There is no capacity report for it.</p>
           </div>
-        ) : (
-          <p className="m-0 text-sm text-muted-foreground">{reason}</p>
-        )
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button render={<a href="#/" />} nativeButton={false} variant="secondary">
+              Start a new test
+            </Button>
+            <Button render={<a href={feedbackHref(model.run.id)} />} nativeButton={false} variant="outline" className="border-bar">
+              Report this
+            </Button>
+          </div>
+        </div>
+      ) : ended && !report ? (
+        <p className="m-0 text-sm text-muted-foreground">
+          {reason ? `${reason} ` : ''}The report is being prepared and will appear here. If it takes longer than a minute, reload the page.
+        </p>
       ) : null}
 
       {report ? (
-        <p className="m-0 max-w-[78ch] text-sm leading-relaxed text-pretty text-foreground">
+        <p className="m-0 max-w-[72ch] text-[1.0625rem] leading-normal text-pretty text-foreground min-[861px]:text-[1.1875rem]">
           {verdictLine(report, model.routes)}
         </p>
       ) : null}
@@ -280,7 +328,7 @@ export function RunPage({ id }: { id: string }) {
                       value={tab.id}
                       disabled={disabled}
                       aria-describedby={disabled ? aiDisabledNoteId : undefined}
-                      title={disabled ? `${tab.label} — ${AI_TAB_DISABLED_REASON}` : undefined}
+                      title={disabled ? `${tab.label}: ${aiReason}` : undefined}
                       className="min-h-8 flex-none border border-transparent px-3 py-1 text-xs data-active:border-[var(--ap-line-strong)] data-active:bg-secondary data-active:text-foreground"
                     >
                       {tab.label}
@@ -291,7 +339,7 @@ export function RunPage({ id }: { id: string }) {
 
               {!hasReport ? (
                 <p id={aiDisabledNoteId} className="m-0 text-xs text-muted-foreground">
-                  AI Insights &amp; Report Q&amp;A: {AI_TAB_DISABLED_REASON}.
+                  AI Insights &amp; Report Q&amp;A: {aiReason}.
                 </p>
               ) : null}
             </div>
@@ -301,7 +349,7 @@ export function RunPage({ id }: { id: string }) {
               <>
                 {queued ? (
                   <TelemetryPanel ticks="bar" aria-labelledby="queue-wait-heading">
-                    <h2 id="queue-wait-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+                    <h2 id="queue-wait-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
                       Waiting in queue
                     </h2>
                     <p className="m-0 text-sm text-muted-foreground" aria-live="polite">
@@ -317,29 +365,30 @@ export function RunPage({ id }: { id: string }) {
                   <>
                     <SignatureTiles ref={tilesRef} items={kpiItems} reportMode={report !== null} />
 
-                    {report && (reason || reportNotices(report).length > 0) ? (
-                      <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
-                        {reason ? <p className="m-0">{reason}</p> : null}
-                        <ReportNotices report={report} />
-                      </div>
-                    ) : null}
+                    <LoadDeckPanel
+                      heading={report ? 'How the site took the load' : 'Load on the site'}
+                      headingId="deck-heading"
+                      title={report ? 'Load and p95 latency by stage' : 'Load and p95 latency by stage so far'}
+                      aside={running && secondsLeft > 0 ? `${formatElapsed(secondsLeft * 1000)} of load left` : undefined}
+                      stages={deckStages}
+                      limits={limit}
+                      live={report === null}
+                    >
+                      {deckNotes.length > 0 ? <p className="m-0 max-w-[78ch] text-sm text-foreground">{deckNotes.join(' ')}</p> : null}
+                    </LoadDeckPanel>
 
-                    <div className="grid grid-cols-1 gap-3 min-[1180px]:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.95fr)] min-[1180px]:items-stretch print:hidden">
-                      <TelemetryPanel ticks="bar" aria-labelledby="route-chart-heading">
+                    <div className="grid grid-cols-1 gap-4 min-[1180px]:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.95fr)] min-[1180px]:items-stretch print:hidden">
+                      <TelemetryPanel aria-labelledby="route-chart-heading">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h2 id="route-chart-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
                             p95 latency per route
                           </h2>
-                          <span className="text-xs text-muted-foreground">After each finished stage</span>
+                          <span className="text-xs text-muted-foreground">After each finished stage, in ms</span>
                         </div>
-                        <TableWrap label="Chart of p95 latency per route">
-                          <RouteChart
-                            stages={stagesMemo}
-                            plan={model.plan}
-                            limitMs={limit?.p95Ms ?? 1500}
-                            routes={model.routes}
-                          />
-                        </TableWrap>
+                        <RouteChart stages={stagesMemo} plan={model.plan} limitMs={limit?.p95Ms ?? 1500} routes={model.routes} />
+                        {report?.noRouteExceeded ? (
+                          <p className="m-0 mt-auto text-sm text-muted-foreground">{plainReason(report.noRouteExceeded.text)}</p>
+                        ) : null}
                       </TelemetryPanel>
                       <Feed
                         stages={stagesMemo}
@@ -351,24 +400,23 @@ export function RunPage({ id }: { id: string }) {
                   </>
                 )}
 
+                {queued && deckStages.length > 0 ? (
+                  <LoadDeckPanel
+                    heading="The load this run will place"
+                    headingId="deck-heading"
+                    title="Planned load by stage"
+                    stages={deckStages}
+                    limits={limit}
+                  />
+                ) : null}
+
                 {report ? (
-                  <div className="flex min-w-0 flex-col gap-4">
-                    <div className="flex flex-col gap-3 pt-2">
-                      <h2
-                        id="report-heading"
-                        className="m-0 font-display text-[1.75rem] leading-[1.08] font-semibold tracking-[-0.034em] text-foreground"
-                      >
-                        Capacity report
-                      </h2>
-                      <ReportMeta report={report} />
-                    </div>
-                    <ReportExport report={report} />
-                    <ReportNext report={report} />
+                  <>
+                    <ReportDetails report={report} />
                     <RunsPanel report={report} />
-                  </div>
-                ) : (
-                  <StageProfile stages={profile(model, now)} compact />
-                )}
+                    <ReportNext report={report} />
+                  </>
+                ) : null}
               </>
             ) : null}
           </TabsContent>
@@ -378,7 +426,7 @@ export function RunPage({ id }: { id: string }) {
               report ? (
                 <>
                   <ReportStages report={report} />
-                  <DuringTheStage stages={stagesMemo} routes={model.routes} />
+                  <RunStrip stages={stagesMemo} routes={model.routes} leadRoute={leadRoute} />
                 </>
               ) : (
                 <>
@@ -388,7 +436,7 @@ export function RunPage({ id }: { id: string }) {
                       Building the capacity report.
                     </p>
                   ) : null}
-                  <DuringTheStage stages={stagesMemo} routes={model.routes} />
+                  <RunStrip stages={stagesMemo} routes={model.routes} leadRoute={leadRoute} />
                 </>
               )
             ) : null}
@@ -415,62 +463,7 @@ export function RunPage({ id }: { id: string }) {
   );
 }
 
-function profile(model: RunModel, now: number): ProfileStage[] {
-  const planned = model.plan?.stages ?? [];
-  const count = Math.max(planned.length, ...model.stages.map((s) => s.index + 1), 0);
-  const running = model.run.status === 'running';
-  return Array.from({ length: count }, (_, i) => {
-    const s = model.stages.find((x) => x.index === i);
-    const p = planned[i];
-    const vus = s?.vus ?? p?.vus ?? 0;
-    const durationSec = s?.durationSec ?? p?.durationSec ?? 0;
-    if (!s) return { vus, durationSec, state: running ? 'planned' : 'skipped' };
-    if (s.status === 'running') {
-      const prog = s.startedAt != null && durationSec > 0 ? Math.min(1, (now - s.startedAt) / (durationSec * 1000)) : 0;
-      return { vus, durationSec, state: 'running', progress: prog };
-    }
-    if (s.status === 'error') return { vus, durationSec, state: 'error' };
-    return { vus, durationSec, state: s.verdict === 'fail' ? 'fail' : 'pass' };
-  });
-}
-
-/**
- * "During the stage": one per-second chart per stage that carries samples, drawn
- * from the stored rows. Stages without samples (older runs) render nothing.
- */
-const DuringTheStage = memo(function DuringTheStage({
-  stages,
-  routes,
-}: {
-  stages: readonly StageView[];
-  routes: readonly { id: string; path: string }[];
-}) {
-  const withSamples = stages.filter((s) => (s.samples?.length ?? 0) > 0);
-  if (withSamples.length === 0) return null;
-  return (
-    <TelemetryPanel ticks="bar" aria-labelledby="during-stage-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="during-stage-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
-          During the stage
-        </h2>
-        <span className="text-xs text-muted-foreground">Average latency per second, measured while each stage ran.</span>
-      </div>
-      <div className="flex flex-col divide-y divide-border">
-        {withSamples.map((s) => (
-          <div key={s.index} className="flex flex-col gap-2.5 py-3.5 first:pt-0 last:pb-0">
-            <h3 className="m-0 font-sans text-[0.8125rem] font-medium text-muted-foreground">
-              Stage <span className="font-mono text-foreground tabular-nums">{s.index + 1}</span> (
-              <span className="font-mono tabular-nums">{s.vus}</span> VUs)
-            </h3>
-            <TableWrap label={`Chart of average latency per second for stage ${s.index + 1}`}>
-              <SecondChart stage={s} displayIndex={s.index + 1} routes={routes} />
-            </TableWrap>
-          </div>
-        ))}
-      </div>
-    </TelemetryPanel>
-  );
-});
+const LIVE_HEADS = ['p95 (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
 
 /** Live stage table, including planned stages not started yet ("pending", or "not run" after an early end). */
 const LiveStages = memo(function LiveStages({
@@ -483,30 +476,28 @@ const LiveStages = memo(function LiveStages({
   const started = new Set(model.stages.map((s) => s.index));
   const unstarted = (model.plan?.stages ?? []).map((p, index) => ({ index, ...p })).filter((p) => !started.has(p.index));
   const pending = model.run.status === 'running' || model.run.status === 'queued' ? 'pending' : 'not run';
-  const dash = Array.from({ length: 7 }, (_, i) => (
-    <td key={i} className="num font-mono tabular-nums">
+  const dash = Array.from({ length: LIVE_HEADS.length }, (_, i) => (
+    <td key={i} className="num font-mono text-muted-foreground tabular-nums">
       {DASH}
     </td>
   ));
   return (
-    <TelemetryPanel ticks="bar" aria-labelledby="live-stages-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="live-stages-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
-          Stages
-        </h2>
-      </div>
+    <TelemetryPanel aria-labelledby="live-stages-heading">
+      <h2 id="live-stages-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
+        Stages
+      </h2>
       {model.stages.length === 0 && unstarted.length === 0 ? (
-        <p className="m-0 text-sm text-muted-foreground">No Stage has started yet.</p>
+        <p className="m-0 text-sm text-muted-foreground">No stage has started yet.</p>
       ) : (
         <TableWrap label="Stages">
           <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">
             <caption className="sr-only">Stages</caption>
             <colgroup>
+              <col className="w-14" />
               <col className="w-16" />
-              <col className="w-20" />
               <col className="w-24" />
-              {Array.from({ length: 7 }, (_, i) => (
-                <col key={i} />
+              {LIVE_HEADS.map((h) => (
+                <col key={h} />
               ))}
               <col className="w-24" />
             </colgroup>
@@ -516,16 +507,14 @@ const LiveStages = memo(function LiveStages({
                 <th scope="col" className="num">
                   VUs
                 </th>
-                <th scope="col" className="num">
-                  Duration
-                </th>
-                {['Requests', 'Requests/s', 'Error rate', 'HTTP 429', 'p50 (ms)', 'p95 (ms)', 'p99 (ms)'].map((h) => (
+                <th scope="col">Verdict</th>
+                {LIVE_HEADS.map((h) => (
                   <th key={h} scope="col" className="num whitespace-normal">
                     {h}
                   </th>
                 ))}
-                <th scope="col" className="end">
-                  Verdict
+                <th scope="col" className="num">
+                  Duration
                 </th>
               </tr>
             </thead>
@@ -538,56 +527,49 @@ const LiveStages = memo(function LiveStages({
                       {s.index + 1}
                     </th>
                     <td className="num font-mono tabular-nums">{s.vus}</td>
-                    <td className="num font-mono tabular-nums">{s.durationSec} s</td>
+                    <td>
+                      {s.status === 'error' ? (
+                        <Badge variant="destructive">error</Badge>
+                      ) : s.status === 'running' ? (
+                        <Badge variant="live">running</Badge>
+                      ) : s.verdict ? (
+                        <Badge variant={s.verdict === 'pass' ? 'ok' : 'destructive'}>{s.verdict}</Badge>
+                      ) : (
+                        DASH
+                      )}
+                    </td>
                     {s.status === 'error' ? (
-                      <>
-                        <td colSpan={7}>{s.errorReason ?? 'No reason was recorded.'}</td>
-                        <td className="end">
-                          <Badge variant="destructive">error</Badge>
+                      <td colSpan={LIVE_HEADS.length}>{s.errorReason ?? 'No reason was recorded.'}</td>
+                    ) : m ? (
+                      [
+                        fmtMs(m.p95),
+                        fmtPct(m.errorRatePct),
+                        fmtMs(m.p50),
+                        fmtMs(m.p99),
+                        fmtCount(m.requests),
+                        fmtRps(m.rps),
+                        fmtCount(m.http429),
+                      ].map((v, i) => (
+                        <td key={i} className="num font-mono tabular-nums">
+                          {v}
                         </td>
-                      </>
+                      ))
                     ) : (
-                      <>
-                        {m
-                          ? [
-                              fmtCount(m.requests),
-                              fmtRps(m.rps),
-                              fmtPct(m.errorRatePct),
-                              fmtCount(m.http429),
-                              fmtMs(m.p50),
-                              fmtMs(m.p95),
-                              fmtMs(m.p99),
-                            ].map((v, i) => (
-                              <td key={i} className="num font-mono tabular-nums">
-                                {v}
-                              </td>
-                            ))
-                          : dash}
-                        <td className="end">
-                          {s.status === 'running' ? (
-                            <Badge variant="live">running</Badge>
-                          ) : s.verdict ? (
-                            <Badge variant={s.verdict === 'pass' ? 'ok' : 'destructive'}>{s.verdict}</Badge>
-                          ) : (
-                            DASH
-                          )}
-                        </td>
-                      </>
+                      dash
                     )}
+                    <td className="num font-mono tabular-nums">{s.durationSec} s</td>
                   </tr>
                 );
               })}
               {unstarted.map((p) => (
-                <tr key={`p${p.index}`} className="text-muted-foreground">
+                <tr key={p.index} className="text-muted-foreground">
                   <th scope="row" className="idx font-mono tabular-nums">
                     {p.index + 1}
                   </th>
                   <td className="num font-mono tabular-nums">{p.vus}</td>
-                  <td className="num font-mono tabular-nums">{p.durationSec} s</td>
+                  <td>{pending}</td>
                   {dash}
-                  <td className="end">
-                    <Badge variant="outline">{pending}</Badge>
-                  </td>
+                  <td className="num font-mono tabular-nums">{p.durationSec} s</td>
                 </tr>
               ))}
             </tbody>

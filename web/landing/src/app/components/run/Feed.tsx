@@ -61,7 +61,7 @@ export const Feed = memo(function Feed({
     <TelemetryPanel
       ticks="bar"
       aria-labelledby="feed-title"
-      className="max-h-[360px] grid-rows-[auto_minmax(0,1fr)] min-[1180px]:max-h-[440px]"
+      className="max-h-[360px] min-[1180px]:h-0 min-[1180px]:max-h-none min-[1180px]:min-h-full"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
         <h2 id="feed-title" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
@@ -74,7 +74,11 @@ export const Feed = memo(function Feed({
           Nothing has happened yet. The first sandbox is being prepared.
         </p>
       ) : (
-        <ol className="m-0 flex list-none flex-col divide-y divide-border overflow-y-auto p-0 pr-1">
+        <ol
+          className="m-0 flex list-none flex-col divide-y divide-border overflow-y-auto rounded-sm p-0 pr-1 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring"
+          tabIndex={0}
+          aria-labelledby="feed-title"
+        >
           {list.map((it, n) => {
             switch (it.kind) {
               case 'stage-start':

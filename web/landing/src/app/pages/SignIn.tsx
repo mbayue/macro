@@ -54,7 +54,7 @@ export function EmailLinkPanel({
     <TelemetryPanel ticks="bar" aria-labelledby="signin-email-heading" className="bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="signin-email-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
-          Email link
+          With a link by email
         </h2>
         {wait > 0 ? (
           <Badge variant="outline" className="font-mono tabular-nums">
@@ -141,7 +141,7 @@ export function EmailLinkPanel({
               </>
             )}
           </Button>
-          <Button type="button" variant="secondary" onClick={onBack}>
+          <Button type="button" variant="ghost" onClick={onBack}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back to Test Studio
           </Button>
@@ -455,17 +455,17 @@ export function SignIn() {
 
   return (
     <section className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-5" aria-labelledby="signin-heading">
-      <header className="flex flex-col justify-between gap-3 min-[861px]:flex-row min-[861px]:items-end">
-        <div className="grid gap-1.5">
-          <StageBand />
-          <h1
-            id="signin-heading"
-            className="m-0 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.034em] text-balance text-foreground max-[860px]:text-[1.75rem]"
-          >
-            Sign in
-          </h1>
-        </div>
-        <Badge variant="outline" className="font-mono">Demo Target works signed out</Badge>
+      <header className="grid gap-1.5">
+        <StageBand />
+        <h1
+          id="signin-heading"
+          className="m-0 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.034em] text-balance text-foreground max-[860px]:text-[1.75rem]"
+        >
+          Sign in
+        </h1>
+        <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
+          The demo shop and the Containment Probe work without an account. Sign in to test your own site.
+        </p>
       </header>
 
       <div className="grid grid-cols-1 items-start gap-5 min-[1180px]:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.95fr)]">
@@ -495,10 +495,10 @@ export function SignIn() {
         {config.googleSignIn || config.githubSignIn ? (
           <TelemetryPanel ticks="bar" aria-labelledby="signin-oauth-heading" className="bg-card">
             <h2 id="signin-oauth-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
-              Sign in to verify your Own Site
+              With an account you already have
             </h2>
             <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
-              Demo Target tests and Containment Probes work signed out. Sign in with a verified email to verify an HTTPS origin and save up to 50 private runs.
+              Macro asks for your basic profile and verified email address. It gets no access to repositories or files.
             </p>
             <div className="flex flex-wrap items-center gap-2.5">
               {config.githubSignIn ? (
@@ -548,16 +548,16 @@ export function SignIn() {
             </h2>
             <dl className="m-0 grid gap-2.5 text-xs">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2.5">
-                <dt className="text-muted-foreground">Verified Own Site</dt>
-                <dd className="m-0 text-right font-mono text-foreground">1 HTTPS origin via Domain Connect / DNS</dd>
+                <dt className="text-muted-foreground">Your own site</dt>
+                <dd className="m-0 text-foreground">Load-test one site you verify</dd>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2.5">
-                <dt className="text-muted-foreground">Runs Table retention</dt>
-                <dd className="m-0 text-right font-mono text-foreground">Up to 50 private runs + Run Compare</dd>
+                <dt className="text-muted-foreground">Your runs</dt>
+                <dd className="m-0 text-foreground">The latest 50, private reports included</dd>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <dt className="text-muted-foreground">Draft sync</dt>
-                <dd className="m-0 text-right font-mono text-foreground">Saved across sessions</dd>
+                <dt className="text-muted-foreground">Your draft</dt>
+                <dd className="m-0 text-foreground">Kept when you change device</dd>
               </div>
             </dl>
           </TelemetryPanel>

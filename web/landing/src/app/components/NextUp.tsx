@@ -31,7 +31,7 @@ export function NextUp() {
         {STEPS.map((step) => (
           <li
             key={step.title}
-            className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 min-[1180px]:px-5 min-[1180px]:py-1 min-[1180px]:first:pl-0 min-[1180px]:last:pr-0"
+            className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 min-[1180px]:px-5 min-[1180px]:py-1 min-[1180px]:first:pt-1 min-[1180px]:first:pl-0 min-[1180px]:last:pr-0 min-[1180px]:last:pb-1"
           >
             <div className="flex items-baseline gap-2 text-sm font-medium text-foreground">
               <span className="font-mono text-xs text-accent-text tabular-nums">{step.index}</span>

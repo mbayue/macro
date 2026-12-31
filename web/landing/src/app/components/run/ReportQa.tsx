@@ -58,7 +58,7 @@ export const ReportQa = memo(function ReportQa({ report }: { report: CapacityRep
   return (
     <TelemetryPanel ticks="bar" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="m-0 flex items-center gap-2 font-sans text-[1.0625rem] font-medium text-foreground">
+        <h2 id={headingId} className="m-0 flex items-center gap-2 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
           <span>Report Q&amp;A</span>
           <Badge variant="secondary">AI</Badge>
         </h2>
@@ -132,7 +132,7 @@ export const ReportQa = memo(function ReportQa({ report }: { report: CapacityRep
             <p className="m-0 text-sm leading-relaxed whitespace-pre-wrap text-foreground">{reply.text}</p>
             {numberCheck && !numberCheck.ok ? (
               <p className="m-0 text-xs text-warn">
-                Contains numbers not in the measured report — verify against the tables above
+                Contains numbers that are not in the measured report. Check them against the tables.
               </p>
             ) : null}
           </div>

@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { Command as CommandPrimitive } from 'cmdk';
+import { Command as CommandPrimitive, useCommandState } from 'cmdk';
 import { CheckIcon, SearchIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -105,8 +105,11 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
   );
 }
 
-function CommandSeparator({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
-  return <CommandPrimitive.Separator data-slot="command-separator" className={cn('-mx-1 h-px bg-border', className)} {...props} />;
+/** A rule between groups while nothing is typed. Decorative: `role="separator"` is not allowed inside the listbox. */
+function CommandSeparator({ className }: { className?: string }) {
+  const searching = useCommandState((state) => state.search !== '');
+  if (searching) return null;
+  return <div data-slot="command-separator" aria-hidden="true" className={cn('-mx-1 h-px bg-border', className)} />;
 }
 
 function CommandItem({ className, children, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {

@@ -19,6 +19,18 @@
   font-display: swap;
 }
 
+/*
+ * Breakpoints in px. Tailwind orders media queries by size only within one unit, so with the default rem
+ * breakpoints every `sm:` / `lg:` rule lands after, and overrides, the `min-[861px]:` / `min-[1180px]:` ones.
+ */
+@theme {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
 /* Zero box shadows globally per DESIGN.md: depth comes from tonal surfaces and hairlines. */
 @theme {
   --shadow-2xs: 0 0 #0000;
@@ -448,132 +460,25 @@
     border-bottom: 0;
   }
 
-  /* ---- Load profile (bars on a baseline driven by CSSOM custom properties) ---- */
-  .profile {
-    display: flex;
-    align-items: flex-end;
-    gap: 6px;
-    height: 150px;
-    padding-bottom: 44px;
-    position: relative;
+  /*
+   * Wide number tables scroll sideways. A soft edge shows on the side that has more columns and goes away
+   * at the end of the scroll: the two `local` layers move with the content and cover the two fixed ones.
+   */
+  .table-scroll {
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--surface) 40%, transparent) left / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 40%, transparent) right / 32px 100% no-repeat local,
+      linear-gradient(to right, var(--ap-line-strong), transparent) left / 12px 100% no-repeat scroll,
+      linear-gradient(to left, var(--ap-line-strong), transparent) right / 12px 100% no-repeat scroll;
   }
 
-  .profile--compact {
-    height: 92px;
-    padding-bottom: 28px;
-  }
-
-  .profile--preview {
-    gap: 10px;
-    height: 112px;
-    padding-top: 6px;
-    padding-bottom: 26px;
-  }
-
-  .profile--preview .profile__stage {
-    flex: 1 1 0;
-    border-bottom: 0;
-  }
-
-  .profile--preview .profile__bar {
-    background: var(--accent);
-    opacity: 0.36;
-  }
-
-  .profile--preview .profile__stage--peak .profile__bar {
-    opacity: 1;
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
-  .profile--preview .profile__label {
-    text-align: center;
-    font-size: 0.72rem;
-  }
-
-  .profile--preview .profile__stage--peak .profile__label,
-  .profile--preview .profile__stage--peak .profile__label b {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .profile__stage {
-    flex: var(--w, 1) 1 0;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-width: 0;
-    position: relative;
-  }
-
-  .profile__bar {
-    display: block;
-    height: calc(var(--h, 0.1) * 100%);
-    background: var(--bar);
-    border-radius: 4px 4px 0 0;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .profile__label {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    margin-top: 6px;
-    font-size: 0.75rem;
-    color: var(--muted);
-    display: grid;
-    gap: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .profile__label b {
-    color: var(--ink);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .profile__stage--planned .profile__bar {
-    background: transparent;
-    outline: 1px dashed var(--bar);
-    outline-offset: -1px;
-  }
-
-  .profile__stage--running .profile__bar {
-    background: var(--surface-2);
-    outline: 1px solid var(--accent-text);
-    outline-offset: -1px;
-  }
-
-  .profile__fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(var(--p, 0) * 100%);
-    background: var(--accent);
-    transition: width 900ms linear;
-  }
-
-  .profile__stage--fail .profile__bar,
-  .profile__stage--error .profile__bar {
-    background: var(--bad);
-  }
-
-  .profile__stage--skipped .profile__bar {
-    background: transparent;
-    outline: 1px solid var(--surface-2);
-    outline-offset: -1px;
-  }
-
-  .profile__stage--skipped .profile__label {
-    opacity: 0.6;
-  }
-
+  /*
+   * Phone layout for tables that hold text: each row becomes a card, with the column name from `data-label`
+   * above the value. Use with explicit table roles, because changing `display` drops table semantics.
+   */
   @media (max-width: 860px) {
-    .data-table--journey thead {
+    .data-table--stack thead {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -582,53 +487,77 @@
       white-space: nowrap;
     }
 
-    .data-table--journey,
-    .data-table--journey tbody {
+    .data-table--stack,
+    .data-table--stack tbody {
       display: block;
+      min-width: 0;
     }
 
-    .data-table--journey tr {
+    .data-table--stack tr {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px 16px;
-      padding: 12px 0;
+      padding: 14px 0;
       border-bottom: 1px solid var(--surface-2);
     }
 
-    .data-table--journey tr:first-child {
+    .data-table--stack tbody tr:first-child {
       padding-top: 0;
     }
 
-    .data-table--journey tr:last-child {
+    .data-table--stack tbody tr:last-child {
       border-bottom: 0;
+      padding-bottom: 0;
     }
 
-    .data-table--journey tbody th,
-    .data-table--journey td {
+    .data-table--stack tbody th,
+    .data-table--stack td {
       display: grid;
-      gap: 1px;
+      gap: 2px;
       align-content: start;
+      justify-items: start;
+      min-width: 0;
       padding: 0;
       border: 0;
+      white-space: normal;
     }
 
-    .data-table--journey tbody th {
+    .data-table--stack tbody th,
+    .data-table--stack td[data-wide],
+    .data-table--stack td[colspan] {
       grid-column: 1 / -1;
+    }
+
+    .data-table--stack tbody th {
       font-size: 0.9375rem;
     }
 
-    .data-table--journey td[colspan] {
-      grid-column: 1 / -1;
-    }
-
-    .data-table--journey td.num {
+    .data-table--stack td.num,
+    .data-table--stack td.end {
       text-align: left;
     }
 
-    .data-table--journey td[data-label]::before {
+    .data-table--stack td[data-label]::before {
       content: attr(data-label);
       color: var(--muted);
       font: 400 0.75rem/1.4 var(--text);
+    }
+
+    /* Rows that start with a checkbox keep it in a gutter, out of the card's grid. */
+    .data-table--pick tr {
+      position: relative;
+      grid-auto-flow: dense;
+      padding-left: 40px;
+    }
+
+    .data-table--pick td:first-child {
+      position: absolute;
+      top: 14px;
+      left: 0;
+    }
+
+    .data-table--pick tbody tr:first-child td:first-child {
+      top: 0;
     }
   }
 
@@ -640,10 +569,6 @@
     .spinner {
       animation: none;
       border-top-color: var(--bar);
-    }
-
-    .profile__fill {
-      transition: none;
     }
   }
 

@@ -130,6 +130,7 @@ describe('buildKpiStripItems', () => {
       unit: null,
       tone: 'live',
       sourceNote: 'preparing the first sandbox',
+      progress: 0,
     });
     expect(items[1]?.label).toBe('p95 latency');
     expect(items[1]?.value).toBe('\u2013');
@@ -207,6 +208,18 @@ describe('buildKpiStripItems', () => {
     expect(items[3]?.value).toBe('25');
     expect(items[3]?.unit).toBe('VUs');
     expect(items[3]?.sourceNote).toContain('from stage 1');
+
+    // Between two stages the bar stays, full, and the note says why; both go when the run ends.
+    const between = { ...model, stages: model.stages.slice(0, 1) };
+    expect(buildKpiStripItems(between, 1_700_000_031_000)[0]).toMatchObject({
+      label: 'Stage 1 of 3',
+      sourceNote: 'from stage 1 · finished',
+      progress: 1,
+    });
+    const ended = { ...between, run: { ...between.run, status: 'stopped' as const } };
+    const last = buildKpiStripItems(ended, 1_700_000_031_000)[0];
+    expect(last?.progress).toBeUndefined();
+    expect(last?.sourceNote).toBe('from stage 1');
   });
 
   test('builds all 4 report KPI items with explicit "from stage N" sources once report is ready', () => {

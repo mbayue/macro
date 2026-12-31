@@ -1,15 +1,17 @@
 import { memo } from 'react';
-import { AlertTriangleIcon, ArrowRightIcon, RotateCcwIcon } from 'lucide-react';
+import { AlertTriangleIcon, ChevronDownIcon, RotateCcwIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { type Comparison, NOT_AVAILABLE, NOT_RUN } from '../../../../../../src/report/compare.ts';
+import { type Comparison, NOT_AVAILABLE, NOT_RUN, type StageComparison } from '../../../../../../src/report/compare.ts';
 import type { ApiError } from '../../lib/api.ts';
-import { headlineCompareRows, stageCompareRows } from '../../lib/compare-view.ts';
-import { fmtUtc } from '../../lib/format.ts';
+import { comparisonDeck, compareVerdict, headlineCompareRows, stageCompareRows } from '../../lib/compare-view.ts';
+import { fmtGrouped, fmtUtc } from '../../lib/format.ts';
 import { runHref } from '../../router.ts';
+import { LoadDeckPanel } from '../deck/LoadDeck.tsx';
+import { plainReason } from '../run/report-tabs.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
-import { ApiErrorText, TableWrap } from '../ui.tsx';
+import { ApiErrorText, DASH, TableWrap } from '../ui.tsx';
 
 export type CompareViewError = ApiError | 'unreadable';
 
@@ -20,6 +22,8 @@ export interface CompareViewProps {
   error: CompareViewError | null;
   comparison: Comparison | null;
   onRetry?: (() => void) | undefined;
+  /** Stop limits of the shared plan, when the caller has them; the comparison itself does not carry them. */
+  limits?: { p95Ms: number; errorRatePct: number } | undefined;
   className?: string | undefined;
 }
 
@@ -36,10 +40,10 @@ function CompareNavigationLinks({ a, b }: { a: string; b: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Button render={<a href={runHref(a)} />} nativeButton={false} variant="secondary">
-        Open Run <span className="font-mono tabular-nums" translate="no">{a}</span>
+        Open run <span className="font-mono tabular-nums" title={a} translate="no">{a.slice(0, 8)}</span>
       </Button>
       <Button render={<a href={runHref(b)} />} nativeButton={false} variant="secondary">
-        Open Run <span className="font-mono tabular-nums" translate="no">{b}</span>
+        Open run <span className="font-mono tabular-nums" title={b} translate="no">{b.slice(0, 8)}</span>
       </Button>
       <Button render={<a href="#/runs" />} nativeButton={false} variant="outline" className="border-bar">
         Back to Runs Table
@@ -59,6 +63,7 @@ export const CompareView = memo(function CompareView({
   error,
   comparison,
   onRetry,
+  limits,
   className,
 }: CompareViewProps) {
   if (loading) {
@@ -147,14 +152,14 @@ export const CompareView = memo(function CompareView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <AlertTriangleIcon className="size-4 shrink-0 text-warn" aria-hidden="true" />
-            <h2 id="compare-different-plan-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+            <h2 id="compare-different-plan-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
               These runs cannot be compared
             </h2>
           </div>
           <Badge variant="warn">Different plans</Badge>
         </div>
         <div className="flex flex-col gap-1.5">
-          <p className="m-0 max-w-[72ch] text-sm text-foreground">{comparison.message}</p>
+          <p className="m-0 max-w-[72ch] text-sm text-foreground">{plainReason(comparison.message)}</p>
           <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
             Metrics and stage breakdowns cannot be compared side by side unless both runs used the same approved Test Plan.
           </p>
@@ -164,100 +169,58 @@ export const CompareView = memo(function CompareView({
     );
   }
 
-  const head = headlineCompareRows(comparison);
-  const summaries = [
-    { role: 'Baseline (earlier run)', tag: 'Baseline', variant: 'outline' as const, run: comparison.baseline },
-    { role: 'Later run', tag: 'Later', variant: 'secondary' as const, run: comparison.later },
+  const deck = comparisonDeck(comparison);
+  const runs = [
+    { role: 'Baseline (earlier run)', run: comparison.baseline },
+    { role: 'Later run', run: comparison.later },
   ];
 
   return (
     <div className={cn('compare flex flex-col gap-4', className)}>
-      <div className="grid grid-cols-1 gap-3 min-[861px]:grid-cols-2" role="group" aria-label="Compared runs">
-        {summaries.map(({ role, tag, variant, run }) => (
-          <TelemetryPanel key={`${tag}-${run.runId}`} ticks="bar" className="gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[0.8125rem] text-muted-foreground">{role}</span>
-              <Badge variant={variant}>{tag}</Badge>
-            </div>
-            <div className="flex flex-col gap-1">
-              <a
-                href={runHref(run.runId)}
-                className="inline-flex w-fit items-center gap-1.5 font-mono text-sm font-medium break-all text-foreground underline decoration-bar underline-offset-4 hover:text-accent-text hover:decoration-accent-text"
-              >
-                <span>{run.runId}</span>
-                <ArrowRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
-              </a>
-              <p className="m-0 font-mono text-xs text-muted-foreground tabular-nums">
-                Started {fmtUtc(run.startedAt)}
-              </p>
-            </div>
-            <dl className="m-0 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
-              <div className="flex min-w-0 flex-col gap-0.5 bg-background px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Safe capacity</dt>
-                <dd className="m-0 font-mono text-sm text-foreground tabular-nums">
-                  {run.safeCapacityDisplay}
-                  {run.safeCapacity !== null ? <span className="text-xs text-muted-foreground"> VUs</span> : null}
-                </dd>
-              </div>
-              <div className="flex min-w-0 flex-col gap-0.5 bg-background px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Breaking point</dt>
-                <dd className="m-0 font-mono text-sm text-foreground tabular-nums">
-                  {run.breakingPointDisplay}
-                  {run.breakingPoint !== null ? <span className="text-xs text-muted-foreground"> VUs</span> : null}
-                </dd>
-              </div>
-              <div className="flex min-w-0 flex-col gap-0.5 bg-background px-3 py-2">
-                <dt className="text-xs text-muted-foreground">First degraded</dt>
-                <dd className="m-0 font-mono text-xs break-all text-foreground">
-                  {run.firstDegradedRouteDisplay}
-                </dd>
-              </div>
-            </dl>
-          </TelemetryPanel>
-        ))}
-      </div>
+      <p className="m-0 max-w-[72ch] text-[1.0625rem] leading-normal text-pretty text-foreground min-[861px]:text-[1.1875rem]">
+        {compareVerdict(comparison)}
+      </p>
 
-      <TelemetryPanel ticks="bar" aria-labelledby="compare-headline-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="compare-headline-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
-            Headline comparison
-          </h2>
-          <span className="text-xs text-muted-foreground">From each capacity report headline</span>
-        </div>
+      <TelemetryPanel aria-labelledby="compare-headline-heading">
+        <h2 id="compare-headline-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
+          Headline comparison
+        </h2>
         <TableWrap label="Headline comparison">
-          <table className="data-table w-full min-w-[520px]">
-            <caption className="sr-only">Headline values</caption>
+          <table className="data-table w-full">
+            <caption className="sr-only">Headline values of both capacity reports</caption>
             <thead>
               <tr>
-                <th scope="col">Value</th>
-                <th scope="col" className="num">
-                  Baseline
+                <th scope="col">
+                  <span className="sr-only">Value</span>
                 </th>
-                <th scope="col" className="num">
-                  Later
-                </th>
+                {runs.map(({ role, run }) => (
+                  <th key={role} scope="col" className="num max-sm:whitespace-normal">
+                    <span className="flex flex-col items-end gap-0.5">
+                      <span className="text-foreground">{role}</span>
+                      <a
+                        href={runHref(run.runId)}
+                        title={run.runId}
+                        className="font-mono text-xs font-normal text-muted-foreground tabular-nums underline decoration-bar underline-offset-4 hover:text-accent-text hover:decoration-accent-text"
+                      >
+                        {fmtUtc(run.startedAt)}
+                      </a>
+                    </span>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {head.map((r) => (
+              {headlineCompareRows(comparison).map((r) => (
                 <tr key={r.label}>
                   <th scope="row">{r.label}</th>
-                  <td
-                    className={cn(
-                      'num font-mono tabular-nums',
-                      isMutedCompareValue(r.baseline) ? 'text-muted-foreground' : 'text-foreground',
-                    )}
-                  >
-                    {r.baseline}
-                  </td>
-                  <td
-                    className={cn(
-                      'num font-mono tabular-nums',
-                      isMutedCompareValue(r.later) ? 'text-muted-foreground' : 'text-foreground',
-                    )}
-                  >
-                    {r.later}
-                  </td>
+                  {[r.baseline, r.later].map((value, i) => (
+                    <td
+                      key={i}
+                      className={cn('num font-mono text-sm tabular-nums', isMutedCompareValue(value) ? 'text-muted-foreground' : 'text-foreground')}
+                    >
+                      {value}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -266,93 +229,131 @@ export const CompareView = memo(function CompareView({
       </TelemetryPanel>
 
       {comparison.stages.length === 0 ? (
-        <TelemetryPanel ticks="bar">
+        <TelemetryPanel>
           <p className="m-0 text-sm text-muted-foreground">Neither run has stage metrics to compare.</p>
         </TelemetryPanel>
       ) : (
-        comparison.stages.map((st) => {
-          const rows = stageCompareRows(st);
-          return (
-            <TelemetryPanel
-              key={st.index}
-              ticks="bar"
-              aria-labelledby={`compare-stage-${st.index}-heading`}
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2
-                  id={`compare-stage-${st.index}-heading`}
-                  className="m-0 font-sans text-[1.0625rem] font-medium text-foreground"
-                >
-                  Stage {st.displayIndex}
-                </h2>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {st.vus} VUs · from stage {st.displayIndex}
-                </span>
-              </div>
-              <TableWrap label={`Stage ${st.displayIndex} comparison`}>
-                <table className="data-table w-full min-w-[680px]">
-                  <caption className="sr-only">
-                    Stage {st.displayIndex} ({st.vus} VUs)
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Scope</th>
-                      <th scope="col">Metric</th>
-                      <th scope="col" className="num">
-                        Baseline
+        <>
+          <LoadDeckPanel
+            heading="Same load, both runs"
+            headingId="compare-deck-heading"
+            title="Load and p95 latency by stage, later run against the baseline"
+            note={
+              <>
+                The solid deck is the later run and the dashed one the baseline. The deck that sinks less answered faster under the
+                same users.
+              </>
+            }
+            stages={deck.stages}
+            ghostP95={deck.ghostP95}
+            limits={limits ?? null}
+          >
+            <TableWrap label="p95 latency by stage">
+              <table className="data-table w-full min-w-[430px] [&_thead_th]:whitespace-normal">
+                <caption className="sr-only">Overall p95 latency and error rate by stage in both runs</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Stage</th>
+                    <th scope="col" className="num">p95 before (ms)</th>
+                    <th scope="col" className="num">p95 later (ms)</th>
+                    <th scope="col" className="num">Change</th>
+                    <th scope="col" className="num">Errors before</th>
+                    <th scope="col" className="num">Errors later</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.stages.map((st) => (
+                    <tr key={st.index}>
+                      <th scope="row" className="font-mono font-normal whitespace-nowrap tabular-nums">
+                        {st.displayIndex} <span className="text-muted-foreground">· {fmtGrouped(st.vus)} VUs</span>
                       </th>
-                      <th scope="col" className="num">
-                        Later
-                      </th>
-                      <th scope="col" className="num">
-                        Difference
-                      </th>
-                      <th scope="col" className="num">
-                        Change
-                      </th>
+                      {[
+                        st.overall.p95Ms.baseline,
+                        st.overall.p95Ms.later,
+                        st.overall.p95Ms.percentChange,
+                        st.overall.errorRatePct.baseline,
+                        st.overall.errorRatePct.later,
+                      ].map((value, i) => (
+                        <td key={i} className={cn('num font-mono tabular-nums', isMutedCompareValue(value) ? 'text-muted-foreground' : 'text-foreground')}>
+                          {value ?? DASH}
+                        </td>
+                      ))}
                     </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row, i) => {
-                      const cells = [
-                        row.value.baseline,
-                        row.value.later,
-                        row.value.difference,
-                        row.value.percentChange,
-                      ];
-                      return (
-                        <tr key={`${row.scope}-${row.metric}-${i}`}>
-                          <th
-                            scope="row"
-                            className={cn(
-                              'text-xs text-foreground',
-                              row.scope === 'Overall' ? 'font-sans font-medium' : 'font-mono',
-                            )}
-                          >
-                            {row.scope}
-                          </th>
-                          <td>{row.metric}</td>
-                          {cells.map((cell, cIdx) => (
-                            <td
-                              key={cIdx}
-                              className={cn(
-                                'num font-mono tabular-nums',
-                                isMutedCompareValue(cell) ? 'text-muted-foreground' : 'text-foreground',
-                              )}
-                            >
-                              {cell ?? ''}
-                            </td>
-                          ))}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </TableWrap>
-            </TelemetryPanel>
-          );
-        })
+                  ))}
+                </tbody>
+              </table>
+            </TableWrap>
+            <p className="m-0 max-w-[72ch] text-xs text-muted-foreground">
+              Lower p95 is better. Two runs of the same plan always differ a little, so run it again before trusting a small change.
+            </p>
+          </LoadDeckPanel>
+
+          <TelemetryPanel aria-labelledby="compare-detail-heading" className="gap-1">
+            <h2 id="compare-detail-heading" className="m-0 mb-1.5 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
+              Every metric, by route
+            </h2>
+            {comparison.stages.map((st) => (
+              <StageDetail key={st.index} stage={st} />
+            ))}
+          </TelemetryPanel>
+        </>
       )}
     </div>
   );
 });
+
+function StageDetail({ stage }: { stage: StageComparison }) {
+  return (
+    <details className="group border-t border-border first-of-type:border-t-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-3 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <span className="text-sm font-medium text-foreground">Stage {stage.displayIndex}</span>
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {fmtGrouped(stage.vus)} VUs, {stage.routes.length} {stage.routes.length === 1 ? 'route' : 'routes'}
+          </span>
+        </span>
+        <ChevronDownIcon
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="pb-4">
+        <TableWrap label={`Stage ${stage.displayIndex} comparison`}>
+          <table className="data-table w-full min-w-[640px]">
+            <caption className="sr-only">
+              Stage {stage.displayIndex} ({stage.vus} VUs)
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Scope</th>
+                <th scope="col">Metric</th>
+                <th scope="col" className="num">Baseline</th>
+                <th scope="col" className="num">Later</th>
+                <th scope="col" className="num">Difference</th>
+                <th scope="col" className="num">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stageCompareRows(stage).map((row, i) => (
+                <tr key={`${row.scope}-${row.metric}-${i}`}>
+                  <th scope="row" className={cn('text-xs text-foreground', row.scope === 'Overall' ? 'font-sans font-medium' : 'font-mono')}>
+                    {row.scope}
+                  </th>
+                  <td>{row.metric}</td>
+                  {[row.value.baseline, row.value.later, row.value.difference, row.value.percentChange].map((cell, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className={cn('num font-mono tabular-nums', isMutedCompareValue(cell) ? 'text-muted-foreground' : 'text-foreground')}
+                    >
+                      {cell ?? ''}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+      </div>
+    </details>
+  );
+}

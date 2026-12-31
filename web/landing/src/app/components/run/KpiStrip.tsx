@@ -9,7 +9,7 @@ function TileProgress({ value }: { value: number }) {
     ref.current?.style.setProperty('--p', String(value));
   }, [value]);
   return (
-    <span className="absolute right-5 bottom-3 left-5 h-1.5 overflow-hidden rounded-sm bg-primary-foreground/20" aria-hidden="true">
+    <span className="absolute right-4 bottom-3 left-4 h-1.5 overflow-hidden rounded-sm bg-primary-foreground/20" aria-hidden="true">
       <span
         ref={ref}
         className="block h-full w-[calc(var(--p,0)*100%)] bg-primary-foreground transition-[width] duration-900 ease-linear motion-reduce:transition-none"
@@ -39,7 +39,7 @@ export function SignatureTiles({
   return (
     <div
       ref={ref}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:grid-cols-4"
+      className="grid grid-cols-2 gap-2 sm:gap-3 min-[1180px]:grid-cols-4"
       role="group"
       aria-label={reportMode ? 'Headline values' : 'Live numbers'}
     >
@@ -53,7 +53,8 @@ export function SignatureTiles({
           <div
             key={item.id}
             className={cn(
-              'relative flex min-h-[104px] min-w-0 flex-col justify-start gap-1 overflow-hidden rounded-md border p-4',
+              'relative flex min-h-[104px] min-w-0 flex-col justify-start gap-1 overflow-hidden rounded-md border p-3.5 sm:p-4',
+              item.progress !== undefined && 'pb-7 sm:pb-7',
               isLive
                 ? 'border-primary bg-primary text-primary-foreground'
                 : isBad
@@ -83,7 +84,8 @@ export function SignatureTiles({
             >
               {fullSub}
             </span>
-            {item.progress !== undefined ? <TileProgress value={item.progress} /> : null}
+            {/* Keyed by stage: the next stage starts an empty bar instead of rewinding the full one. */}
+            {item.progress !== undefined ? <TileProgress key={item.label} value={item.progress} /> : null}
           </div>
         );
       })}
@@ -108,7 +110,7 @@ export const KpiStrip = memo(function KpiStrip({ items }: { items: readonly KpiS
       aria-label="Key metrics summary"
       className="relative rounded-md border border-bar bg-surface text-foreground"
     >
-      <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-border">
         {items.map((item, idx) => {
           const isLive = item.tone === 'live';
           const readout = item.unit ? `${item.value} ${item.unit}` : item.value;
@@ -118,8 +120,8 @@ export const KpiStrip = memo(function KpiStrip({ items }: { items: readonly KpiS
               key={item.id}
               className={cn(
                 'flex min-w-0 flex-col gap-0.5 px-3.5 py-2.5',
-                idx % 2 === 1 && 'sm:border-l sm:border-border lg:border-l-0',
-                idx >= 2 && 'sm:border-t sm:border-border lg:border-t-0',
+                idx % 2 === 1 && 'border-l border-border',
+                idx >= 2 && 'border-t border-border lg:border-t-0',
                 isLive && 'border-l-2 border-l-accent-text',
               )}
             >

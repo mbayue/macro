@@ -61,6 +61,9 @@ export function DesktopRail() {
   const { state, actions } = useShell();
   const navItems = useNavItems();
   const collapsed = state.railCollapsed;
+  // In the Test Studio the green belongs to the next step on the screen, not to a button that leads here.
+  const onStudio = state.route.view === 'new';
+  const newTestTone = onStudio ? 'border-white/16 bg-white/8 text-rail-ink hover:bg-white/12' : '';
 
   const onNewTestClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainLeftClick(e)) return;
@@ -88,14 +91,14 @@ export function DesktopRail() {
               render={
                 <a
                   href="#/"
-                  aria-label="Macro — Test Studio"
+                  aria-label="Macro, Test Studio"
                   className="inline-flex size-10 items-center justify-center rounded-md no-underline hover:bg-white/8 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-primary"
                 />
               }
             >
               <BrandMark surface="rail" />
             </TooltipTrigger>
-            <TooltipContent side="right">Macro — Test Studio</TooltipContent>
+            <TooltipContent side="right">Macro, Test Studio</TooltipContent>
           </Tooltip>
         ) : (
           <>
@@ -161,7 +164,7 @@ export function DesktopRail() {
                   href="#/"
                   aria-label="New test"
                   onClick={onNewTestClick}
-                  className={cn(buttonVariants({ variant: 'default', size: 'icon' }), 'focus-visible:outline-primary')}
+                  className={cn(buttonVariants({ variant: 'default', size: 'icon' }), 'focus-visible:outline-primary', newTestTone)}
                 />
               }
             >
@@ -174,7 +177,7 @@ export function DesktopRail() {
             render={<a href="#/" onClick={onNewTestClick} />}
             nativeButton={false}
             variant="default"
-            className="w-full justify-start focus-visible:outline-primary"
+            className={cn('w-full justify-start focus-visible:outline-primary', newTestTone)}
           >
             <PlusIcon data-icon="inline-start" />
             New test

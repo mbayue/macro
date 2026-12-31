@@ -22,9 +22,10 @@ import type { CapacityReport, MetricsView, RouteRowView, StageView } from '../..
 import type { Comparison } from '../../../../../../src/report/compare.ts';
 import { reportCsvFilename, reportToCsv } from '../../../../../../src/report/export.ts';
 import { useApp } from '../../context.tsx';
+import { CopyButton } from '../CopyButton.tsx';
 import { type ApiError, getRunsForPlan, postRun, VERIFICATION_ERROR } from '../../lib/api.ts';
 import { downloadText } from '../../lib/export.ts';
-import { aiModel, canRerun, MAX_LISTED_RUNS, reportNotices, type RunListRow, runListRows } from '../../lib/report-view.ts';
+import { aiModel, canRerun, MAX_LISTED_RUNS, type RunListRow, runListRows } from '../../lib/report-view.ts';
 import { compareHref, runHref } from '../../router.ts';
 import { CompareView, type CompareViewError } from '../compare/CompareView.tsx';
 import { togglePickedRun } from '../compare/runs-table-view.ts';
@@ -33,13 +34,14 @@ import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 import { TurnstileBox, useTurnstile } from '../Turnstile.tsx';
 import { AlertRegion, Busy, StatusBadge, TableWrap } from '../ui.tsx';
 
-const METRIC_HEADS = ['Requests', 'Requests/s', 'Error rate', 'HTTP 429', 'p50 (ms)', 'p95 (ms)', 'p99 (ms)'] as const;
+/** What decides a verdict comes first, so it is on screen before the table scrolls sideways on a phone. */
+const METRIC_HEADS = ['p95 (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
 
 function MetricCells({ m }: { m: MetricsView }) {
   const d = m.display;
   return (
     <>
-      {[d.requests, d.rps, d.errorRatePct, d.http429, d.p50, d.p95, d.p99].map((v, i) => (
+      {[d.p95, d.errorRatePct, d.p50, d.p99, d.requests, d.rps, d.http429].map((v, i) => (
         <td key={i} className="num font-mono tabular-nums">
           {v}
         </td>
@@ -55,24 +57,12 @@ function verdictBadge(s: StageView) {
   return <Badge variant="outline">no metrics</Badge>;
 }
 
-export function ReportNotices({ report }: { report: CapacityReport }) {
-  const notices = reportNotices(report);
-  if (notices.length === 0) return null;
-  return (
-    <ul className="m-0 grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
-      {notices.map((n) => (
-        <li key={n}>{n}</li>
-      ))}
-    </ul>
-  );
-}
-
 export const ReportStages = memo(function ReportStages({ report }: { report: CapacityReport }) {
   const withRoutes = report.stages.filter((s) => s.routes.length > 0);
   return (
     <TelemetryPanel ticks="bar" aria-labelledby="report-stages-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="report-stages-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+        <h2 id="report-stages-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
           Stages
         </h2>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -83,8 +73,8 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
         <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">
           <caption className="sr-only">Stages</caption>
           <colgroup>
+            <col className="w-14" />
             <col className="w-16" />
-            <col className="w-20" />
             <col className="w-24" />
             {METRIC_HEADS.map((h) => (
               <col key={h} />
@@ -97,16 +87,14 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
               <th scope="col" className="num">
                 VUs
               </th>
-              <th scope="col" className="num">
-                Duration
-              </th>
+              <th scope="col">Verdict</th>
               {METRIC_HEADS.map((h) => (
                 <th key={h} scope="col" className="num whitespace-normal">
                   {h}
                 </th>
               ))}
-              <th scope="col" className="end">
-                Verdict
+              <th scope="col" className="num">
+                Duration
               </th>
             </tr>
           </thead>
@@ -117,17 +105,17 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
                   {s.displayIndex}
                 </th>
                 <td className="num font-mono tabular-nums">{s.vus}</td>
-                <td className="num font-mono tabular-nums">{s.durationSec} s</td>
+                <td>{verdictBadge(s)}</td>
                 {s.overall !== null ? (
                   <MetricCells m={s.overall} />
                 ) : (
                   <td colSpan={7} className="text-muted-foreground">
                     {s.status === 'error'
                       ? `Stage failed${s.errorReason !== null ? `: ${s.errorReason}` : '.'}`
-                      : 'This Stage has no metrics.'}
+                      : 'This stage has no metrics.'}
                   </td>
                 )}
-                <td className="end">{verdictBadge(s)}</td>
+                <td className="num font-mono tabular-nums">{s.durationSec} s</td>
               </tr>
             ))}
           </tbody>
@@ -162,11 +150,11 @@ function RouteTable({ stage }: { stage: StageView }) {
     <TableWrap label={`Stage ${stage.displayIndex} routes`}>
       <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">
         <colgroup>
-          <col className="w-[16%]" />
+          <col className="w-[132px]" />
+          <col className="w-24" />
           {METRIC_HEADS.map((h) => (
             <col key={h} />
           ))}
-          <col className="w-[170px]" />
         </colgroup>
         <caption className="pt-2 text-left text-sm font-medium text-foreground">
           Stage {stage.displayIndex} routes ({stage.vus} VUs)
@@ -174,14 +162,12 @@ function RouteTable({ stage }: { stage: StageView }) {
         <thead>
           <tr>
             <th scope="col">Route</th>
+            <th scope="col">Limits</th>
             {METRIC_HEADS.map((h) => (
               <th key={h} scope="col" className="num whitespace-normal">
                 {h}
               </th>
             ))}
-            <th scope="col" className="end">
-              Thresholds
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -190,14 +176,14 @@ function RouteTable({ stage }: { stage: StageView }) {
               <th scope="row" className="font-mono text-xs break-all">
                 {r.route}
               </th>
-              <MetricCells m={r} />
-              <td className="end">
+              <td>
                 {r.exceedsThresholds ? (
-                  <Badge variant="warn">Exceeded thresholds</Badge>
+                  <Badge variant="warn">over</Badge>
                 ) : (
-                  <span className="text-xs text-muted-foreground">Within</span>
+                  <span className="text-xs text-muted-foreground">within</span>
                 )}
               </td>
+              <MetricCells m={r} />
             </tr>
           ))}
         </tbody>
@@ -209,34 +195,48 @@ function RouteTable({ stage }: { stage: StageView }) {
 export const AiSection = memo(function AiSection({ report }: { report: CapacityReport }) {
   const m = aiModel(report);
   return (
-    <TelemetryPanel ticks="bar" aria-labelledby="report-ai-heading">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="report-ai-heading" className="m-0 flex items-center gap-2 font-sans text-[1.0625rem] font-medium text-foreground">
-          <span>AI-generated</span>
+    <TelemetryPanel aria-labelledby="report-ai-heading">
+      <div className="flex flex-col gap-1.5">
+        <h2 id="report-ai-heading" className="m-0 flex items-center gap-2 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
+          <span>What the AI makes of it</span>
           <Badge variant="secondary">AI</Badge>
         </h2>
+        <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
+          An AI model wrote this from the measured numbers. The headline values and tables never come from the AI.
+        </p>
       </div>
-      <p className="m-0 text-sm text-muted-foreground">
-        Written by an AI model. The headline values and tables on this page come from the stored metrics, not from the AI.
-      </p>
-      {m.notes.length > 0 ? (
-        <ul className="m-0 grid list-disc gap-1 pl-5 text-sm text-muted-foreground" role={m.pending ? undefined : 'status'}>
-          {m.notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
+
+      {m.withheld ? (
+        <div className="flex max-w-[78ch] flex-col gap-1 rounded-md border border-warn px-4 py-3">
+          <p className="m-0 text-sm font-medium text-foreground">Number Guard withheld the AI explanation</p>
+          <p className="m-0 text-sm text-muted-foreground">
+            It used a number this run did not measure. The summary below is written by fixed code from the measured values instead.
+          </p>
+        </div>
       ) : null}
-      <div className="grid grid-cols-1 items-start gap-4 min-[1180px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] min-[1180px]:gap-8">
+      <div role={m.pending ? undefined : 'status'} className="empty:hidden">
+        {m.notes.map((n) => (
+          <p key={n} className="m-0 text-sm text-muted-foreground">
+            {n}
+          </p>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-5 min-[1180px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] min-[1180px]:gap-8">
         {m.explanation !== null ? (
           <div className="flex flex-col gap-1.5">
-            <h3 className="m-0 font-sans text-[0.8125rem] font-medium text-muted-foreground">Explanation</h3>
-            <p className="m-0 max-w-[72ch] text-sm leading-relaxed text-foreground">{m.explanation}</p>
+            <h3 className="m-0 font-sans text-[0.8125rem] font-medium tracking-normal text-muted-foreground">
+              {m.withheld ? 'Summary from the measured values' : 'Explanation'}
+            </h3>
+            <p className="m-0 max-w-[72ch] text-[0.9375rem] leading-relaxed text-foreground">{m.explanation}</p>
           </div>
         ) : null}
         {m.suggestions.length > 0 ? (
           <div className="flex flex-col gap-1.5">
-            <h3 className="m-0 font-sans text-[0.8125rem] font-medium text-muted-foreground">Suggestions</h3>
-            <ol className="m-0 grid list-decimal gap-1.5 pl-5 text-sm leading-relaxed text-foreground">
+            <h3 className="m-0 font-sans text-[0.8125rem] font-medium tracking-normal text-muted-foreground">
+              {m.withheld ? 'Suggestions from the AI that passed the check' : 'Suggestions'}
+            </h3>
+            <ol className="m-0 grid list-decimal gap-2 pl-5 text-[0.9375rem] leading-relaxed text-foreground marker:font-mono marker:text-xs marker:text-muted-foreground">
               {m.suggestions.map((s, i) => (
                 <li key={i} className="max-w-[72ch]">
                   {s}
@@ -255,7 +255,7 @@ export const AiSection = memo(function AiSection({ report }: { report: CapacityR
  * print dialog (save as PDF). Print opens every closed disclosure inside `[data-report-root="true"]`
  * and afterprint restores only those that were closed.
  */
-export const ReportExport = memo(function ReportExport({ report }: { report: CapacityReport }) {
+const ReportExport = memo(function ReportExport({ report }: { report: CapacityReport }) {
   const { announce } = useApp();
 
   useEffect(() => {
@@ -283,11 +283,11 @@ export const ReportExport = memo(function ReportExport({ report }: { report: Cap
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 print:hidden">
-      <Button type="button" variant="secondary" onClick={downloadCsv}>
+      <Button type="button" variant="outline" onClick={downloadCsv}>
         <DownloadIcon data-icon="inline-start" />
         Download CSV
       </Button>
-      <Button type="button" variant="secondary" onClick={() => window.print()}>
+      <Button type="button" variant="outline" onClick={() => window.print()}>
         <PrinterIcon data-icon="inline-start" />
         Print / save as PDF
       </Button>
@@ -295,35 +295,37 @@ export const ReportExport = memo(function ReportExport({ report }: { report: Cap
   );
 });
 
-export const ReportMeta = memo(function ReportMeta({ report }: { report: CapacityReport }) {
-  const items: readonly [string, React.ReactNode, boolean][] = [
-    ['Target', <span className="font-mono text-xs break-all text-foreground">{report.target}</span>, false],
-    [
-      'Stop thresholds',
-      <span className="font-mono text-xs text-foreground tabular-nums">
-        p95 {report.thresholds.p95Ms} ms, error rate {report.thresholds.errorRatePct}%
-      </span>,
-      false,
-    ],
-    ['Sandbox runtime', <span className="font-mono text-xs text-foreground">{report.runtime}</span>, false],
-    ['Run ID', <span className="font-mono text-xs break-all text-foreground">{report.runId}</span>, false],
-    ['Plan hash', <span className="font-mono text-xs break-all text-foreground">{report.planHash}</span>, true],
+/** What was tested and under which limits, the IDs that identify it, and the exports. */
+export const ReportDetails = memo(function ReportDetails({ report }: { report: CapacityReport }) {
+  const items: readonly { term: string; value: string; copy?: string }[] = [
+    { term: 'Target', value: report.target },
+    { term: 'Stop limits', value: `p95 ${report.thresholds.p95Ms} ms, errors ${report.thresholds.errorRatePct}%` },
+    { term: 'Sandbox runtime', value: report.runtime },
+    { term: 'Run ID', value: report.runId, copy: 'run ID' },
+    { term: 'Approved plan hash', value: report.planHash, copy: 'plan hash' },
   ];
   return (
-    <dl className="m-0 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(([k, v, wide]) => (
-        <div
-          key={k}
-          className={cn(
-            'flex min-w-0 flex-col gap-0.5 bg-surface px-4 py-3',
-            wide && 'sm:col-span-2 lg:col-span-4',
-          )}
-        >
-          <dt className="text-xs text-muted-foreground">{k}</dt>
-          <dd className="m-0 min-w-0">{v}</dd>
-        </div>
-      ))}
-    </dl>
+    <TelemetryPanel aria-labelledby="report-details-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="report-details-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
+          Report details
+        </h2>
+        <ReportExport report={report} />
+      </div>
+      <dl className="m-0 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((it) => (
+          <div key={it.term} className={cn('flex min-w-0 flex-col gap-0.5', it.copy === 'plan hash' && 'lg:col-span-2')}>
+            <dt className="text-xs text-muted-foreground">{it.term}</dt>
+            <dd className="m-0 flex min-w-0 items-center gap-2">
+              <span className="min-w-0 font-mono text-xs break-all text-foreground tabular-nums" translate="no">
+                {it.value}
+              </span>
+              {it.copy ? <CopyButton text={it.value} what={it.copy} className="print:hidden" /> : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </TelemetryPanel>
   );
 });
 
@@ -335,6 +337,7 @@ export interface InlineRunComparisonProps {
   comparison: Comparison | null;
   onRetry: () => void;
   onClose: () => void;
+  limits?: { p95Ms: number; errorRatePct: number } | undefined;
 }
 
 /** Inline Run Compare view rendered inside `RunsPanel`, reusing `CompareView` with a link to `#/compare/:a/:b`. */
@@ -346,6 +349,7 @@ export function InlineRunComparison({
   comparison,
   onRetry,
   onClose,
+  limits,
 }: InlineRunComparisonProps) {
   return (
     <div className="flex flex-col gap-3 pt-1 print:pt-0">
@@ -353,8 +357,8 @@ export function InlineRunComparison({
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <h3 className="m-0 font-sans text-[0.9375rem] font-medium text-foreground">Run comparison</h3>
-          <span className="font-mono text-xs text-muted-foreground">
-            {a} vs {b}
+          <span className="font-mono text-xs text-muted-foreground" translate="no">
+            {a.slice(0, 8)} and {b.slice(0, 8)}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -375,7 +379,7 @@ export function InlineRunComparison({
         </div>
       </div>
 
-      <CompareView a={a} b={b} loading={loading} error={error} comparison={comparison} onRetry={onRetry} />
+      <CompareView a={a} b={b} loading={loading} error={error} comparison={comparison} onRetry={onRetry} limits={limits} />
     </div>
   );
 }
@@ -484,6 +488,7 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
   const toggle = (id: string, on: boolean) => setPicked((p) => togglePickedRun(p, id, on));
 
   const canCompare = picked.length === 2;
+  const comparable = rows === null || rows.length > 1;
 
   const startCompare = () => {
     if (!canCompare) return;
@@ -504,7 +509,7 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
       )}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 print:hidden">
-        <h2 id="report-runs-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+        <h2 id="report-runs-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
           Run again and compare
         </h2>
       </div>
@@ -560,63 +565,59 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
           <p className="m-0 text-sm text-muted-foreground">No runs of this plan were found.</p>
         ) : (
           <TableWrap label="Runs of this plan">
-            <table className="data-table w-full min-w-[720px]">
+            <table className={cn('data-table data-table--stack w-full min-[861px]:min-w-[680px]', comparable && 'data-table--pick')} role="table">
               <caption className="sr-only">
                 Most recent runs of this plan, newest first (up to {MAX_LISTED_RUNS})
               </caption>
-              <colgroup>
-                <col className="w-11" />
-                <col />
-                <col className="w-[190px]" />
-                <col className="w-[140px]" />
-                <col className="w-[130px]" />
-                <col className="w-[130px]" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="sr-only">Select</span>
-                  </th>
-                  <th scope="col">Run ID</th>
-                  <th scope="col">Started (UTC)</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="num">
+              <thead role="rowgroup">
+                <tr role="row">
+                  {comparable ? (
+                    <th scope="col" role="columnheader" className="w-11">
+                      <span className="sr-only">Select</span>
+                    </th>
+                  ) : null}
+                  <th scope="col" role="columnheader">Started (UTC)</th>
+                  <th scope="col" role="columnheader">Run ID</th>
+                  <th scope="col" role="columnheader">Status</th>
+                  <th scope="col" role="columnheader" className="num">
                     Safe capacity (VUs)
                   </th>
-                  <th scope="col" className="num">
+                  <th scope="col" role="columnheader" className="num">
                     Breaking point (VUs)
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {rows.map((r) => {
                   const on = picked.includes(r.runId);
                   return (
-                    <tr key={r.runId} className={cn(on && 'bg-surface-2')}>
-                      <td className="align-middle">
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          disabled={picked.length >= 2 && !on}
-                          aria-label={`Select run ${r.runId}`}
-                          onChange={(e) => toggle(r.runId, e.target.checked)}
-                          className="size-[18px] cursor-pointer rounded-sm align-middle accent-[var(--accent-text)] focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45"
-                        />
-                      </td>
-                      <th scope="row" className="font-mono text-xs">
-                        <a href={runHref(r.runId)} className="underline underline-offset-4 hover:text-accent-text">
-                          {r.runId}
+                    <tr key={r.runId} role="row" className={cn(on && 'bg-surface-2')}>
+                      {comparable ? (
+                        <td role="cell" className="align-middle">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            disabled={picked.length >= 2 && !on}
+                            aria-label={`Select the run started ${r.started}`}
+                            onChange={(e) => toggle(r.runId, e.target.checked)}
+                            className="size-6 cursor-pointer rounded-sm align-middle accent-[var(--accent-text)] focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45 min-[861px]:size-[18px]"
+                          />
+                        </td>
+                      ) : null}
+                      <th scope="row" role="rowheader" className="font-normal">
+                        <a href={runHref(r.runId)} className="font-mono text-xs text-foreground tabular-nums underline decoration-bar underline-offset-4 hover:text-accent-text hover:decoration-accent-text">
+                          {r.started}
                         </a>
-                        {r.runId === report.runId ? (
-                          <span className="font-sans text-xs font-normal text-muted-foreground"> (this run)</span>
-                        ) : null}
+                        {r.runId === report.runId ? <span className="text-xs text-muted-foreground"> this run</span> : null}
                       </th>
-                      <td className="idx font-mono text-xs tabular-nums">{r.started}</td>
-                      <td>
+                      <td role="cell" data-label="Run ID" className="font-mono text-xs text-muted-foreground" title={r.runId}>
+                        {r.runId.slice(0, 8)}
+                      </td>
+                      <td role="cell" data-label="Status">
                         <StatusBadge status={r.status} />
                       </td>
-                      <td className="num font-mono tabular-nums">{r.safeCapacity}</td>
-                      <td className="num font-mono tabular-nums">{r.breakingPoint}</td>
+                      <td role="cell" data-label="Safe capacity (VUs)" className="num font-mono tabular-nums">{r.safeCapacity}</td>
+                      <td role="cell" data-label="Breaking point (VUs)" className="num font-mono tabular-nums">{r.breakingPoint}</td>
                     </tr>
                   );
                 })}
@@ -626,23 +627,28 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={!canCompare}
-          onClick={startCompare}
-        >
-          <GitCompareIcon data-icon="inline-start" />
-          Compare selected runs
-        </Button>
-        {picked.length > 0 ? (
-          <Button type="button" variant="outline" className="border-bar" onClick={() => setPicked([])}>
-            Clear selection
+      {rows !== null && !comparable ? (
+        <p className="m-0 text-sm text-muted-foreground print:hidden">
+          Run the plan again to get a second run to compare this one with.
+        </p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3 print:hidden">
+          <Button type="button" variant="secondary" disabled={!canCompare} onClick={startCompare}>
+            <GitCompareIcon data-icon="inline-start" />
+            Compare selected runs
           </Button>
-        ) : null}
-        <span className="text-xs text-muted-foreground">Select two runs to compare them side by side.</span>
-      </div>
+          {picked.length > 0 ? (
+            <Button type="button" variant="outline" className="border-bar" onClick={() => setPicked([])}>
+              Clear selection
+            </Button>
+          ) : null}
+          {!canCompare ? (
+            <span className="text-xs text-muted-foreground">
+              {picked.length === 1 ? 'Select one more run.' : 'Select two runs to compare them side by side.'}
+            </span>
+          ) : null}
+        </div>
+      )}
 
       {comparePair !== null ? (
         <InlineRunComparison
@@ -653,6 +659,7 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
           comparison={comparison}
           onRetry={retryCompare}
           onClose={() => setComparePair(null)}
+          limits={report.thresholds}
         />
       ) : null}
     </TelemetryPanel>

@@ -13,6 +13,26 @@ const WORKBENCH_TABS: readonly { id: WorkbenchTab; label: string }[] = [
   { id: 'probe', label: 'Containment 5/5' },
 ];
 
+/**
+ * The run as the app's Load Deck: a block is 25 VUs, so the Stages stand 1 : 2 : 4 : 8 high, and the deck
+ * sinks by overall p95 towards the 1,500 ms stop limit. Flat under each load, a smooth step between them.
+ */
+const DECK_REST = 98;
+const DECK = SAMPLE_STAGES.map((s, i) => ({
+  x: 65 + 130 * i,
+  y: Math.round(DECK_REST + (s.p95Ms / 1500) * 52),
+  rows: s.vus / 25,
+}));
+const DECK_LINE = [...DECK, { x: 554, y: DECK_REST }].reduce(
+  (d, b, i) => {
+    const y0 = DECK[i - 1]?.y ?? DECK_REST;
+    const x0 = i === 0 ? 4 : DECK[i - 1]!.x + 38;
+    const mid = (x0 + b.x - 38) / 2;
+    return `${d}C${mid} ${y0} ${mid} ${b.y} ${b.x - 38} ${b.y}${i < DECK.length ? `h76` : ''}`;
+  },
+  `M4 ${DECK_REST}`,
+);
+
 export function Workbench() {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('report');
   const [stageIdx, setStageIdx] = useState(3);
@@ -160,23 +180,30 @@ export function Workbench() {
                         {stage.status === 'pass' ? 'Supervisor: Continue' : 'Supervisor: Halt'}
                       </span>
                     </div>
-                    <div className="lp-bars mt-auto">
-                      {SAMPLE_STAGES.map((s, idx) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          className="lp-bar-btn"
-                          aria-pressed={idx === stageIdx}
-                          onClick={() => setStageIdx(idx)}
-                        >
-                          <span
-                            className="lp-bar-fill"
-                            data-bar={s.barPct}
+                    <div className="lp-deck mt-auto">
+                      <svg viewBox="0 46 520 108" aria-hidden="true">
+                        <path className="lp-deck-limit" d="M4 150H516" />
+                        {DECK.map((b, idx) => (
+                          <path
+                            key={b.x}
+                            className="lp-deck-load"
+                            data-on={idx === stageIdx}
+                            d={Array.from({ length: b.rows }, (_, r) => `M${b.x - 32} ${b.y - 4 - 10 * r}h64v-8h-64z`).join('')}
                           />
-                          <span className="lp-mono lp-bar-label">{s.vus} VUs</span>
-                        </button>
-                      ))}
+                        ))}
+                        <path d={DECK_LINE} />
+                      </svg>
+                      <div className="lp-deck-stages">
+                        {SAMPLE_STAGES.map((s, idx) => (
+                          <button key={s.id} type="button" className="lp-mono" aria-pressed={idx === stageIdx} onClick={() => setStageIdx(idx)}>
+                            {s.vus} VUs
+                          </button>
+                        ))}
+                      </div>
                     </div>
+                    <p className="lp-mono m-0 text-[0.72rem] text-muted">
+                      A block is 25 VUs. The deck sinks by overall p95 latency. Dashed: the 1,500 ms stop limit.
+                    </p>
                     <p className="lp-mono m-0 text-[0.72rem] text-muted">{stage.supervisorNote}</p>
                   </div>
 

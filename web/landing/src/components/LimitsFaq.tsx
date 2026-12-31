@@ -73,33 +73,32 @@ export function LimitsFaq() {
             <div className="lp-subpanel-head">
               <span>Access modes and verification limits</span>
             </div>
-            <div className="lp-table-wrap">
-              <table className="lp-table">
-                <thead>
-                  <tr>
-                    <th>Mode</th>
-                    <th>Target</th>
-                    <th>Verification</th>
+            {/* Explicit roles: phones lay the rows out as blocks, which would drop the table semantics. */}
+            <table className="lp-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Mode</th>
+                  <th role="columnheader">Target</th>
+                  <th role="columnheader">Verification</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {FREE_LIMITS.map((row) => (
+                  <tr key={row.mode} role="row">
+                    <td role="cell">
+                      <span className="lp-mode-cell">
+                        <strong>{row.mode}</strong>
+                        <span className="lp-tag">{row.access}</span>
+                      </span>
+                    </td>
+                    <td role="cell">
+                      <span className="lp-num-chip">{row.target}</span>
+                    </td>
+                    <td role="cell">{row.verification}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {FREE_LIMITS.map((row) => (
-                    <tr key={row.mode}>
-                      <td>
-                        <span className="lp-mode-cell">
-                          <strong>{row.mode}</strong>
-                          <span className="lp-tag">{row.access}</span>
-                        </span>
-                      </td>
-                      <td>
-                        <span className="lp-num-chip">{row.target}</span>
-                      </td>
-                      <td>{row.verification}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

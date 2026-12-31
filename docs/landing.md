@@ -21,13 +21,13 @@ House rules, checked in review (the mechanical ones also by `validateWebSource`,
 - `components/StageBand.tsx`: `<StageBand upTo size tone />`; `STAGE_SEGMENTS` is the single source of the 1 : 2 : 4 : 8 weights.
 - `pages/Home.tsx` lists the 6 beats in page order:
   1. `Hero` (static HTML, only `ThemeToggle` hydrates): full-width dithered photo of trucks load-testing the Sanok bridge, one plate per theme switched in CSS for zero hydration flash. The copy sits in the sky and never over the trucks. Plain words only: product terms start in the next beat.
-  2. `Workbench` (island): fixed-height (`520px` desktop) 3-tab interactive workbench (`Capacity Report` of run d28cacd6 with 4 KPIs + `What happened` feed, 2-column `Policy Gate`, and `Containment 5/5` with real `(a)`–`(e)` checks) with a clickable left rail.
+  2. `Workbench` (island): fixed-height (`520px` desktop) 3-tab interactive workbench (`Capacity Report` of run d28cacd6 with 4 KPIs, the run as the app's Load Deck (25 VUs a block, so the Stages stand 1 : 2 : 4 : 8 high like the stage band) and the `What happened` feed, 2-column `Policy Gate`, and `Containment 5/5` with real `(a)`–`(e)` checks) with a clickable left rail.
   3. `Pipeline` (island): 4-node deterministic execution chain (`01 Traffic Description` -> `02 Policy Gate` -> `03 gVisor + Egress Proxy` -> `04 Number Guard`).
   4. `SanokProof` (island): 4 interactive Bayer-dithered Sanok bridge plates (fixed caption `min-height: 102px` to prevent height jumps) + Hybrid Inference & Number Guard quote + real `d28cacd6` per-route p95 breakdown (`store_home`, `catalog_list`, `product_detail`).
   5. `LimitsFaq` (static HTML): two stacked sections: `#vd-limits` (early-access `$0` Self-host and Hosted cards with Bayer-dithered strips above a full-width `Demo Target` vs. `Own Site` table) followed by `#vd-faq` (2x2 grid of 4 open product-specific FAQs with mono topic headers).
   6. `Close` (static HTML): dithered closing CTA backdrop + `SiteFooter` (compact single-row footer).
 - Entrance motion: `data-reveal` (and `data-i` for stagger) handled by `reveal.ts`; content stays visible if the script fails. Motion uses transform and opacity only; `prefers-reduced-motion: reduce` disables press/entrance transforms.
-- CSP: no `style=` or `<style>`. Dynamic bar heights use `data-bar` attributes or CSS custom properties set in an effect.
+- CSP: no `style=` or `<style>`. Dynamic geometry uses SVG attributes, or CSS custom properties set in an effect.
 - Conditional classes are template literals; `cn()` lives in `/app/` and would pull clsx and tailwind-merge into the landing bundle.
 
 ## Checks

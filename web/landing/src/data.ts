@@ -51,7 +51,6 @@ export interface StageSample {
   status: 'pass' | 'stop';
   verdictLabel: string;
   route: string;
-  barPct: number;
   supervisorNote: string;
   routes: readonly RouteSample[];
 }
@@ -71,7 +70,6 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     status: 'pass',
     verdictLabel: 'Within Safe Capacity',
     route: 'all routes (run d28cacd6)',
-    barPct: 16,
     supervisorNote: 'Overall p95 163 ms, under the 1,500 ms stop limit. The run continued to Stage 2 (50 VUs).',
     routes: [
       { name: 'store_home', p95Ms: 575 },
@@ -88,7 +86,6 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     status: 'pass',
     verdictLabel: 'Within Safe Capacity',
     route: 'all routes (run d28cacd6)',
-    barPct: 12,
     supervisorNote: 'Overall p95 130 ms, under the 1,500 ms stop limit. The run continued to Stage 3 (100 VUs).',
     routes: [
       { name: 'store_home', p95Ms: 292 },
@@ -105,7 +102,6 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     status: 'pass',
     verdictLabel: 'Within Safe Capacity',
     route: 'all routes (run d28cacd6)',
-    barPct: 33,
     supervisorNote: 'Overall p95 348 ms, under the 1,500 ms stop limit. The run continued to Stage 4 (200 VUs).',
     routes: [
       { name: 'store_home', p95Ms: 910 },
@@ -122,7 +118,6 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     status: 'stop',
     verdictLabel: 'Safe Capacity',
     route: 'all routes (run d28cacd6)',
-    barPct: 100,
     supervisorNote: 'Stage passed. The Supervisor stopped the run because overall p95 rose from 348 ms to 1,044 ms, close to the 1,500 ms limit. Stage 5 (300 VUs) did not run.',
     routes: [
       { name: 'store_home', p95Ms: 1611 },

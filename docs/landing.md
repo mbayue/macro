@@ -35,4 +35,4 @@ House rules, checked in review (the mechanical ones also by `validateWebSource`,
 - `bun run build:web` runs `validateWebSource` and `validateWebDist` (`scripts/build-web-check.ts`): CSP, no `/app/` stylesheets on landing pages, landing class rules (no `#rrggbb` or `rounded-[...]` in class names, no em dashes), the `rounded` utility exists in the built CSS, and the weight budget (landing JS 24 KiB, CSS under 36 KiB per page).
 - Renderer tests: `test/landing/`, in `bun run test:web`.
 - Screenshots: `bun scripts/shots.ts --help` (headless Edge over CDP).
-- Layout and accessibility: `bun run test:ui` (`scripts/ui-check.ts`, fixtures in `scripts/ui/`). CI runs it in the `ui` job; it checks 12 screens at 1440 and 390 px in both themes with axe-core, overflow and console-error checks, without network access.
+- Layout and accessibility: `bun run test:ui` (`scripts/ui-check.ts`, fixtures in `scripts/ui/`). CI runs it in the `ui` job; it checks 12 screens at 1440 and 390 px in both themes and at 870 px in the dark theme, with axe-core, overflow and console-error checks, without network access.

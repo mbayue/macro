@@ -132,6 +132,19 @@ describe('Load Deck geometry', () => {
     expect(two.bays[1]!.blocks.length).toBe(two.bays[0]!.blocks.length * 2);
   });
 
+  test('user counts stand in one row above every stack, however far a heavy load sank', () => {
+    const stages = [
+      deckStage({ vus: 300, p95Ms: 1180 }),
+      deckStage({ position: 2, vus: 400, p95Ms: 2410, state: 'fail' }),
+    ];
+    for (const settle of [[0, 0], [1, 0.4], [1, 1]]) {
+      const deck = layoutDeck({ stages, limitMs: 1500, width: 900, settle });
+      for (const b of deck.bays) expect(deck.labelY).toBeLessThan(b.topY);
+    }
+    const settled = layoutDeck({ stages, limitMs: 1500, width: 900 });
+    expect(settled.labelY - 12).toBeGreaterThanOrEqual(settled.top);
+  });
+
   test('marks a reading that is deeper than the drawing, and keeps one size while the deck settles', () => {
     const stages = [deckStage({ p95Ms: 90_000, state: 'fail' })];
     const settled = layoutDeck({ stages, limitMs: 1500, width: 900 });

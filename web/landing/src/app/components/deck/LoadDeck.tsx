@@ -211,11 +211,12 @@ export const LoadDeck = memo(function LoadDeck({ stages, limits, ghostP95, live 
           return (
             <g key={s.position}>
               <title>{describeStage(s)}</title>
+              <line className="stroke-border" strokeWidth={1} x1={b.cx} x2={b.cx} y1={deck.labelY + 5} y2={Math.max(deck.labelY + 5, b.topY - 3)} />
               <Stack bay={b} safe={s.position === safe} />
               <text
                 className={cn('font-mono text-xs tabular-nums', s.state === 'fail' ? 'fill-bad' : s.position === safe || s.state === 'running' ? 'fill-accent-text' : 'fill-foreground')}
                 x={b.cx}
-                y={b.topY - 7}
+                y={deck.labelY}
                 textAnchor="middle"
               >
                 {fmtGrouped(s.vus)}

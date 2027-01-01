@@ -19,7 +19,7 @@ function QuotaReadout({ quota }: { quota: QuotaResponse }) {
   const full = formatQuotaReadout(quota)!;
   const words = `Plans left ${full.planning} this hour, runs left ${full.dailyRuns} today (UTC)${full.scopeLabel === null ? '' : `, counted ${full.scopeLabel}`}`;
   return (
-    <p className="m-0 px-1 font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums" title={words}>
+    <p className="m-0 hidden px-1 font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums min-[1100px]:block" title={words}>
       <span className="sr-only">{words}</span>
       <span aria-hidden="true">
         <span className={quotaTone(quota.planning.remaining)}>{quota.planning.remaining}</span> plans,{' '}
@@ -31,7 +31,8 @@ function QuotaReadout({ quota }: { quota: QuotaResponse }) {
 
 /**
  * Sticky workspace bar beside the desktop rail: where you are, the target the next test will use, what is
- * left of the quota, Quick Jump, theme and account. The screen name never gives up its width. Phones do not
+ * left of the quota, Quick Jump, theme and account. The screen name never gives up its width, so below
+ * 1100 px the quota steps out and the account name gets less room. Phones do not
  * show it: the header above, the menu and each screen already hold the same facts.
  */
 export function TopContextBar() {
@@ -97,7 +98,7 @@ export function TopContextBar() {
         {state.quota !== null ? (
           <QuotaReadout quota={state.quota} />
         ) : state.quotaLoading ? (
-          <span className="px-1 font-mono text-xs text-muted-foreground">Loading quota…</span>
+          <span className="hidden px-1 font-mono text-xs text-muted-foreground min-[1100px]:inline">Loading quota…</span>
         ) : null}
 
         <Button type="button" variant="outline" size="sm" onClick={actions.openQuickJump} className={CONTROL_CLASS}>
@@ -132,7 +133,7 @@ export function TopContextBar() {
           nativeButton={false}
           variant="outline"
           size="sm"
-          className={cn(CONTROL_CLASS, 'max-w-[200px]')}
+          className={cn(CONTROL_CLASS, 'max-w-[120px] min-[1100px]:max-w-[200px]')}
           title={state.identityLabel ?? undefined}
         >
           <UserIcon data-icon="inline-start" />

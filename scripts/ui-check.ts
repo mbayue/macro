@@ -4,9 +4,10 @@
  *   bun run build:web && bun run test:ui
  *
  * Serves web/dist with fixture API responses (no network, nothing is started), opens every
- * screen in headless Chrome at 1440 and 390 px in both themes, and fails when:
+ * screen in headless Chrome at 1440 and 390 px in both themes and at 870 px (just above the phone layout), and fails when:
  *   - axe-core reports a violation (WCAG A/AA and best practices),
  *   - content is cut off at the side of the screen or the page scrolls sideways,
+ *   - the two halves of the Top Context Bar overlap,
  *   - the console logs an error.
  *
  * Fixtures live in scripts/ui/: snapshots, reports and comparisons are built with the app's
@@ -102,6 +103,7 @@ const scenes: Scene[] = [
 const setups = [
   { w: 1440, h: 900, theme: 'dark' },
   { w: 390, h: 844, theme: 'dark' },
+  { w: 870, h: 900, theme: 'dark' },
   { w: 1440, h: 900, theme: 'light' },
   { w: 390, h: 844, theme: 'light' },
 ] as const;
@@ -159,7 +161,11 @@ const MEASURE = `(() => {
     })
     .slice(0, 4)
     .map((e) => e.tagName + '.' + String(e.className).slice(0, 44));
-  return { over: o.scrollWidth - o.clientWidth, cut };
+  const bar = document.querySelector('[data-slot=shell-context-bar]');
+  const [left, right] = bar ? bar.children : [];
+  const leftEnd = left ? Math.max(0, ...[...left.querySelectorAll('*')].filter(vis).map((e) => e.getBoundingClientRect().right)) : 0;
+  const clash = right && vis(right) ? Math.round(leftEnd - right.getBoundingClientRect().left) : 0;
+  return { clash, over: o.scrollWidth - o.clientWidth, cut };
 })()`;
 const AXE = `axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], resultTypes: ['violations'] }).then((r) => r.violations.map((v) => v.id + ' (' + v.impact + ') x' + v.nodes.length + ': ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ') + ' :: ' + String(n.any[0]?.message ?? n.failureSummary ?? '').slice(0, 120)).join(' | ')))`;
 
@@ -187,6 +193,7 @@ try {
       const m = await ev(MEASURE);
       if (m?.__err) problems.push(`measure failed: ${String(m.__err).slice(0, 160)}`);
       if (m?.over > 0) problems.push(`page scrolls sideways by ${m.over}px`);
+      if (m?.clash > 0) problems.push(`top bar overlaps itself by ${m.clash}px`);
       if (m?.cut?.length) problems.push(`content cut off at the edge: ${m.cut.join(', ')}`);
 
       const axe = await ev(`(async () => { if (!window.axe) { ${axeSrc} } return ${AXE}; })()`);

@@ -147,6 +147,8 @@ export interface DeckLayout {
   floorY: number;
   unit: number;
   bays: DeckBay[];
+  /** Baseline of the user counts: one row above the highest stack, so a heavy load that sank far never reads as a lighter one. */
+  labelY: number;
   /** The deck from support to support. */
   deckPath: string;
   /** The same deck for a second run of the plan, when given. */
@@ -266,6 +268,7 @@ export function layoutDeck({ stages, limitMs, width, settle, view, ghostP95, liv
     floorY,
     unit,
     bays,
+    labelY: r1(Math.min(restY, ...bays.map((b) => b.topY)) - 7),
     deckPath: deckLine(left, right, restY, bays.map((b) => ({ cx: b.cx, half, y: b.deckY }))),
     ghostPath:
       ghostP95 === undefined

@@ -312,40 +312,40 @@ export function verdictLine(report: CapacityReport, routes: readonly { id: strin
   const top = Math.max(...measured.map((s) => s.vus));
   const brkStage = brk === null ? undefined : measured.find((s) => s.vus === brk && s.verdict === 'fail');
 
-  const overWhat = (s: ReportStageView): string => {
-    const m = s.overall;
-    if (m === null) return 'a stop threshold';
+  const wentWrong = (s: ReportStageView | undefined): string => {
+    const m = s?.overall;
+    if (!m) return 'it went over a stop limit';
+    const failing = `${m.display.errorRatePct} of requests failed`;
     const p95 = m.raw.p95 > th.p95Ms;
     const err = m.raw.errorRatePct > th.errorRatePct;
-    if (p95 && err) return `p95 latency (${m.display.p95} ms) and error rate (${m.display.errorRatePct}) went over their limits`;
-    if (p95) return `p95 latency went over the ${fmtN(th.p95Ms)} ms limit (${m.display.p95} ms)`;
-    if (err) return `error rate went over the ${th.errorRatePct}% limit (${m.display.errorRatePct})`;
-    return 'a stop threshold was crossed';
+    if (p95 && err) return `it got too slow and ${failing}`;
+    if (p95) return 'it got too slow';
+    if (err) return failing;
+    return 'it went over a stop limit';
   };
 
   let line: string;
   if (safe !== null && brk === null) {
-    line = `Holds ${fmtN(top)} VUs, the most this run tested: across all routes, every stage stayed under both stop limits.`;
+    line = `The site handled ${fmtN(top)} users at once, the most this run tested, and stayed within both limits overall.`;
   } else if (safe !== null && brk !== null) {
-    line = `Holds ${fmtN(safe)} VUs. At ${fmtN(brk)} VUs, ${brkStage ? overWhat(brkStage) : 'a stop threshold was crossed'}.`;
+    line = `The site handled ${fmtN(safe)} users at once. At ${fmtN(brk)}, ${wentWrong(brkStage)}.`;
   } else if (brk !== null) {
-    line = `No stage held: at ${fmtN(brk)} VUs, the first stage measured, ${brkStage ? overWhat(brkStage) : 'a stop threshold was crossed'}.`;
+    line = `The site did not hold any load this run tested. At ${fmtN(brk)} users, the first stage measured, ${wentWrong(brkStage)}.`;
   } else {
-    line = `Tested up to ${fmtN(top)} VUs.`;
+    line = `Tested with up to ${fmtN(top)} users at once.`;
   }
 
   if (route) {
     const hit = measured.map((s) => ({ s, r: s.routes.find((r) => r.route === route && r.exceedsThresholds) })).find((x) => x.r);
     if (hit?.r) {
       // The stop limits judge all routes together; a single route over a limit is a warning, not the
-      // Breaking Point. Say so, with the route's own reading, so the two never read as a contradiction.
-      const overP95 = hit.r.raw.p95 > th.p95Ms;
-      const reading = overP95
-        ? `p95 ${hit.r.display.p95} ms, over the ${fmtN(th.p95Ms)} ms limit`
-        : `${hit.r.display.errorRatePct} errors, over the ${th.errorRatePct}% limit`;
+      // Breaking Point. "On its own" and "already" say so, so the two never read as a contradiction.
+      const reading =
+        hit.r.raw.p95 > th.p95Ms ? 'too slow' : `failing ${hit.r.display.errorRatePct} of its requests`;
       const path = routes.find((r) => r.id === route)?.path;
-      const label = path === undefined ? route : `${route} (${path})`;
-      line += ` On its own, ${label} was the first route to go over: ${reading} at ${fmtN(hit.s.vus)} VUs.`;
+      const label = route === 'store_home' || path === '/' ? `the home page (${route})` : path === undefined ? route : `${route} (${path})`;
+      const already = safe !== null && hit.s.vus <= safe ? 'already ' : '';
+      line += ` Look at ${label} first: on its own, it was ${already}${reading} at ${fmtN(hit.s.vus)} users.`;
     }
   }
   return line;

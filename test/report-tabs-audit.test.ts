@@ -567,7 +567,7 @@ describe('plainReason, verdictLine, and revision keys', () => {
       routeOrder: ['store_home', 'store_checkout'],
     });
     expect(verdictLine(report, [{ id: 'store_checkout', path: '/checkout' }])).toBe(
-      'Holds 25 VUs. At 50 VUs, p95 latency went over the 1,200 ms limit (1510 ms). On its own, store_checkout (/checkout) was the first route to go over: p95 1850 ms, over the 1,200 ms limit at 50 VUs.',
+      'The site handled 25 users at once. At 50, it got too slow. Look at store_checkout (/checkout) first: on its own, it was too slow at 50 users.',
     );
   });
 
@@ -594,7 +594,7 @@ describe('plainReason, verdictLine, and revision keys', () => {
     });
     const line = verdictLine(report, [{ id: 'store_home', path: '/' }]);
     expect(line).toBe(
-      'Holds 50 VUs, the most this run tested: across all routes, every stage stayed under both stop limits. On its own, store_home (/) was the first route to go over: p95 1611 ms, over the 1,200 ms limit at 50 VUs.',
+      'The site handled 50 users at once, the most this run tested, and stayed within both limits overall. Look at the home page (store_home) first: on its own, it was already too slow at 50 users.',
     );
   });
 

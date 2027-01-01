@@ -271,8 +271,8 @@ describe('Load Deck stages from a run', () => {
 
   test('names the limit a failed stage crossed, including a failure on errors alone', () => {
     expect(overLimitWords(deckStage({ state: 'fail', p95Ms: 2400, errorRatePct: 4 }), LIMITS)).toBe('both over limit');
-    expect(overLimitWords(deckStage({ state: 'fail', p95Ms: 2400 }), LIMITS)).toBe('p95 over limit');
-    expect(overLimitWords(deckStage({ state: 'fail', p95Ms: 300, errorRatePct: 4 }), LIMITS)).toBe('errors over limit');
+    expect(overLimitWords(deckStage({ state: 'fail', p95Ms: 2400 }), LIMITS)).toBe('too slow');
+    expect(overLimitWords(deckStage({ state: 'fail', p95Ms: 300, errorRatePct: 4 }), LIMITS)).toBe('too many errors');
     expect(overLimitWords(deckStage({}), LIMITS)).toBeNull();
   });
 
@@ -285,9 +285,9 @@ describe('Load Deck stages from a run', () => {
       }),
     );
     expect(html).toContain('role="img"');
-    expect(html).toContain('Stage 2: 400 VUs for 60 s, p95 2400 ms, errors 4.0%, failed');
-    expect(html).toContain('Stage 3: 100 VUs for 60 s, not run');
-    expect(html).toContain('Stop limits: p95 1500 ms, errors 2%.');
+    expect(html).toContain('Stage 2: 400 users for 60 s, response time 2400 ms, errors 4.0%, failed');
+    expect(html).toContain('Stage 3: 100 users for 60 s, not run');
+    expect(html).toContain('Stop limits: response time 1500 ms, errors 2%.');
     expect(html).toContain('both over limit');
     expect(html).not.toMatch(/\sstyle=/i);
   });
@@ -365,14 +365,14 @@ describe('Run Compare answer', () => {
 
   test('says which run held more and compares the heaviest stage both ran', () => {
     expect(compareVerdict(comparison(300, 400, [[300, '1180', '610', '-48.3%'], [400, '2410', '1140', '-52.7%']]))).toBe(
-      'The later run held 400 VUs, up from 300. At 400 VUs, the heaviest stage both ran, p95 latency fell from 2,410 to 1,140 ms (-52.7%).',
+      'The site now handles 400 users at once, up from 300. At 400 users it got faster: 1,140 ms instead of 2,410 ms.',
     );
     expect(compareVerdict(comparison(300, 200, [[200, '400', '900', '+125.0%'], [300, '900', 'not run', null]]))).toBe(
-      'The later run held 200 VUs, down from 300. At 200 VUs, the heaviest stage both ran, p95 latency rose from 400 to 900 ms (+125.0%).',
+      'The site now handles 200 users at once, down from 300. At 200 users it got slower: 900 ms instead of 400 ms.',
     );
-    expect(compareVerdict(comparison(200, 200, [[200, '400', '400', '0.0%']]))).toBe('Both runs held 200 VUs. At 200 VUs both measured a p95 of 400 ms.');
-    expect(compareVerdict(comparison(null, null, []))).toBe('Neither run found a safe capacity.');
-    expect(compareVerdict(comparison(null, 100, []))).toContain('The baseline held none.');
+    expect(compareVerdict(comparison(200, 200, [[200, '400', '400', '0.0%']]))).toBe('The site handled 200 users at once in both runs. At 200 users it answered just as fast, in 400 ms.');
+    expect(compareVerdict(comparison(null, null, []))).toBe('The site did not hold any load in either run.');
+    expect(compareVerdict(comparison(null, 100, []))).toContain('In the earlier one it held no load.');
   });
 
   test('draws the later run with the baseline behind it, and no reading where a run did not go', () => {
@@ -402,8 +402,8 @@ describe('charts across a run', () => {
     const html = renderToStaticMarkup(
       createElement(RunStrip, { stages: [stage(0, { samples: samples(60, 20) }), stage(1, { samples: samples(60, 40) })], routes: [] }),
     );
-    expect(html).toContain('Average latency per second, whole run');
-    expect(html).toContain('Stage 1 \u00B7 50 VUs');
+    expect(html).toContain('Average response time each second, whole run');
+    expect(html).toContain('Stage 1 \u00B7 50 users');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(2);
     expect(html).not.toMatch(/\sstyle=/i);
@@ -504,7 +504,7 @@ describe('text that must not overclaim', () => {
     const r = report({ status: 'withheld', explanation: 'Safe capacity: 50 virtual users.', suggestions: ['Cache the home page.'], notes: [AI_WITHHELD_NOTE] });
     expect(aiModel(r)).toMatchObject({ withheld: true, notes: [] });
     const html = renderToStaticMarkup(createElement(AiSection, { report: r }));
-    expect(html).toContain('Number Guard withheld the AI explanation');
+    expect(html).toContain('The AI explanation was held back');
     expect(html).toContain('Summary from the measured values');
     expect(html).not.toContain('>Explanation<');
   });
@@ -524,7 +524,7 @@ describe('text that must not overclaim', () => {
     });
     expect(aiModel(r)).toMatchObject({ withheld: true, notes: [AI_SUGGESTION_REMOVED_NOTE] });
     const html = renderToStaticMarkup(createElement(AiSection, { report: r }));
-    expect(html).toContain('Number Guard withheld the AI explanation');
+    expect(html).toContain('The AI explanation was held back');
     expect(html).toContain(AI_SUGGESTION_REMOVED_NOTE);
   });
 
@@ -563,9 +563,9 @@ describe('text that must not overclaim', () => {
       ),
     );
     expect(html).toContain('yue.macro.my.id');
-    expect(html).toContain('400 VUs');
-    expect(html).toContain('03:30 in 3 stages');
-    expect(html).toContain('p95 &gt; 1500 ms or errors &gt; 2%');
+    expect(html).toContain('Most users at once');
+    expect(html).toContain('3 min 30 s in 3 stages');
+    expect(html).toContain('slower than 1,500 ms or over 2% errors');
     expect(html).toContain('Approve &amp; Run');
     expect(html).not.toContain('Approved Plan');
     expect(html).not.toMatch(/\d\/\d rules/);

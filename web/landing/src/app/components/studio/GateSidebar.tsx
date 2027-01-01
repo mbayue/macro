@@ -8,7 +8,7 @@ import { useApp } from '../../context.tsx';
 import { type ApiError, postApprove, VERIFICATION_ERROR } from '../../lib/api.ts';
 import { GateRules } from '../GateRules.tsx';
 import { fmtGrouped } from '../../lib/format.ts';
-import { formatElapsed } from '../../lib/run-view.ts';
+import { formatDuration } from '../../lib/run-view.ts';
 import { TurnstileBox, useTurnstile } from '../Turnstile.tsx';
 import { AlertRegion, Busy, ConfirmButton } from '../ui.tsx';
 import {
@@ -70,7 +70,7 @@ export function GateSidebar({
   return (
     <aside
       className={cn('flex min-w-0 flex-col gap-4', review !== null && 'min-[1180px]:sticky min-[1180px]:top-20')}
-      aria-label={approvable && review?.plan ? 'Policy Gate Verdict and Approve & Run' : 'Policy Gate rules'}
+      aria-label={approvable && review?.plan ? 'Review the plan and Approve & Run' : 'Limits every plan must meet'}
     >
       {review !== null ? (
         <VerdictAndApprovePanel
@@ -227,7 +227,7 @@ function VerdictAndApprovePanel({
           tabIndex={-1}
           className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground"
         >
-          {canApprove ? 'Ready for your approval' : 'Policy Gate Verdict'}
+          {canApprove ? 'Ready for your approval' : 'This plan cannot run yet'}
         </h2>
         <Badge variant={verdictTone} className={TAG_CLASS}>
           {canApprove ? 'Passed' : rejectedCount > 0 ? 'Rejected' : gateStatus.label}
@@ -292,12 +292,12 @@ function VerdictAndApprovePanel({
       ) : null}
 
       <div className={cn(!canApprove && 'border-t border-border pt-3.5')}>
-        <h3 className="m-0 font-sans text-xs font-medium tracking-normal text-muted-foreground">What the policy gate allows</h3>
+        <h3 className="m-0 font-sans text-xs font-medium tracking-normal text-muted-foreground">Limits every plan must meet</h3>
         <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 font-mono text-xs">
           <li className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <span className="font-sans text-muted-foreground">Stages</span>
             <span className="rounded-sm border border-[var(--ap-line-strong)] bg-background px-2 py-0.5 text-foreground">
-              1 to 6, ascending VUs
+              1 to 6, each with more users
             </span>
           </li>
           <li className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
@@ -309,7 +309,7 @@ function VerdictAndApprovePanel({
           <li className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-sans text-muted-foreground">Stage length</span>
             <span className="rounded-sm border border-[var(--ap-line-strong)] bg-background px-2 py-0.5 text-foreground tabular-nums">
-              30 to 180 s (max 600 s)
+              30 to 180 s, max 600 s in total
             </span>
           </li>
         </ul>
@@ -323,9 +323,9 @@ function WhatWillRun({ plan }: { plan: TestPlan }) {
   const { maxVus, totalSec } = planSize(plan);
   const rows: readonly [string, string][] = [
     ['Site', plan.target.replace(/^https?:\/\//, '')],
-    ['Most users at once', `${fmt(maxVus)} VUs`],
-    ['Load time', `${formatElapsed(totalSec * 1000)} in ${plan.stages.length} ${plan.stages.length === 1 ? 'stage' : 'stages'}`],
-    ['Stops early if', `p95 > ${plan.stopThresholds.p95Ms} ms or errors > ${plan.stopThresholds.errorRatePct}%`],
+    ['Most users at once', `${fmt(maxVus)}`],
+    ['Load time', `${formatDuration(totalSec * 1000)} in ${plan.stages.length} ${plan.stages.length === 1 ? 'stage' : 'stages'}`],
+    ['Stops early if', `slower than ${fmt(plan.stopThresholds.p95Ms)} ms or over ${plan.stopThresholds.errorRatePct}% errors`],
   ];
   return (
     <dl className="m-0 grid gap-2 border-y border-border py-3.5 text-xs">
@@ -365,8 +365,8 @@ export function ApproveBar({
       aria-label={needsRevise ? 'Revise the plan' : 'Approve & Run'}
     >
       <p className="m-0 text-sm text-primary-foreground">
-        Up to <span className="font-mono tabular-nums">{fmt(maxVus)}</span> VUs for{' '}
-        <span className="font-mono tabular-nums">{formatElapsed(totalSec * 1000)}</span>
+        Up to <span className="font-mono tabular-nums">{fmt(maxVus)}</span> users for{' '}
+        <span className="font-mono tabular-nums">{formatDuration(totalSec * 1000)}</span>
       </p>
       <Button
         type="button"

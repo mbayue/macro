@@ -15,9 +15,9 @@ export function Close() {
         <div className="lp-stage-band" aria-hidden="true">
           <span /><span /><span /><span />
         </div>
-        <h2 className="lp-h2">Measure Safe Capacity before launch day</h2>
+        <h2 className="lp-h2">Know your limit before launch day</h2>
         <p className="lp-lead lp-hero-lead">
-          Open Test Studio to draft a Test Plan against yue.macro.my.id or verify your Own Site.
+          Try a test on our demo shop, or verify your own site and test that.
         </p>
         <div className="lp-cta-row">
           <a className="lp-btn lp-btn-primary" href="/app/">Open Test Studio</a>

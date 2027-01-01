@@ -63,7 +63,7 @@ export function formatUtc(ms: number): string {
   return `${new Date(ms).toISOString().slice(0, 19).replace('T', ' ')} UTC`;
 }
 
-export const NOT_APPROVED_MESSAGE = 'This Test_Plan is not approved. Approve the plan before starting a Run.';
+export const NOT_APPROVED_MESSAGE = 'This plan is not approved. Approve it before starting a run.';
 
 function planName(text: string | undefined): string | null {
   if (text === undefined) return null;
@@ -103,7 +103,7 @@ export function admitStart(deps: AdmissionDeps, req: StartRequest): AdmissionRes
         ok: false,
         code: 'rate_limited',
         message:
-          `Start limit reached: at most ${START_LIMIT.max} Run or probe starts per 60 minutes per client. ` +
+          `Start limit reached: at most ${START_LIMIT.max} runs and probes per hour. ` +
           `Try again after ${formatUtc(rolling.retryAt)}.`,
         retryAt: rolling.retryAt,
       };
@@ -118,7 +118,7 @@ export function admitStart(deps: AdmissionDeps, req: StartRequest): AdmissionRes
       return {
         ok: false,
         code: 'daily_limit',
-        message: `Daily limit of ${dailyLimit} Runs and probes reached for this ${isAccount ? 'account' : 'IP'}. The limit resets at ${formatUtc(daily.resetAt)}.`,
+        message: `Daily limit of ${dailyLimit} runs and probes reached for this ${isAccount ? 'account' : 'connection'}. The limit resets at ${formatUtc(daily.resetAt)}.`,
         resetAt: daily.resetAt,
       };
     }
@@ -128,7 +128,7 @@ export function admitStart(deps: AdmissionDeps, req: StartRequest): AdmissionRes
       return {
         ok: false,
         code: 'queue_full',
-        message: 'The run queue is full. Try again in a few minutes.',
+        message: 'Too many runs are waiting. Try again in a few minutes.',
       };
     }
 

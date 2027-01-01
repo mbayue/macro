@@ -51,21 +51,21 @@ describe('home page hero & workbench', () => {
     ]);
     expect(tabs).toEqual([
       ['Capacity Report', 'true', 'wb-panel-report'],
-      ['Policy Gate', 'false', 'wb-panel-gate'],
-      ['Containment 5/5', 'false', 'wb-panel-probe'],
+      ['Plan check', 'false', 'wb-panel-gate'],
+      ['Safety test', 'false', 'wb-panel-probe'],
     ]);
     const panel = await select(home, '[role="tabpanel"]#wb-panel-report[aria-labelledby="wb-tab-report"]');
     expect(panel.length).toBe(1);
-    const railButtons = await select(home, 'aside[aria-label="Workbench sections"] button[aria-pressed]');
+    const railButtons = await select(home, 'aside[aria-label="Example sections"] button[aria-pressed]');
     expect(railButtons.length).toBe(3);
 
-    const workbench = (await select(home, '[aria-label="Interactive Macro workbench"]'))[0]?.text ?? '';
+    const workbench = (await select(home, '[aria-label="Example of a finished test"]'))[0]?.text ?? '';
     expect(workbench).toContain('run d28cacd6');
-    expect(workbench).toMatch(/Safe Capacity \(VUs\)\s*200 VUs/);
-    expect(workbench).toContain('overall p95 1,044 ms');
-    expect(workbench).toMatch(/Breaking Point \(VUs\)\s*Not reached/);
-    expect(workbench).toContain('Stop limit 1,500 ms');
-    expect(workbench).toContain('4 of 5 Stages');
+    expect(workbench).toMatch(/Safe capacity\s*200 users/);
+    expect(workbench).toContain('response time 1,044 ms');
+    expect(workbench).toMatch(/Breaking point\s*Not reached/);
+    expect(workbench).toContain('Overall, stayed under 1,500 ms');
+    expect(workbench).toContain('4 of 5 stages');
   });
 
   test('keeps a skip link bypassing the nav header to #hero-content inside main', async () => {

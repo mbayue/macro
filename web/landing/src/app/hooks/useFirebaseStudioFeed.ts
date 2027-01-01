@@ -20,7 +20,7 @@ export function defaultFeaturedRuns(sampleRunId: string | null | undefined): rea
         {
           runId: sampleRunId,
           label: 'View sample report',
-          summary: 'Inspect a completed public demo run with stages, charts, and capacity verdict.',
+          summary: 'See a finished test of the demo shop: every stage, the charts and the answer.',
         },
       ]
     : [];

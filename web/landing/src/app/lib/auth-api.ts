@@ -121,7 +121,7 @@ export function getAccountRuns(signal?: AbortSignal): Promise<ApiResult<AccountR
         error:
           status === 401
             ? { code: 'auth_required', message: 'Sign in to continue.' }
-            : { code: 'auth_unavailable', message: 'Sign-in is not configured on this server.' },
+            : { code: 'auth_unavailable', message: 'Sign-in is not set up on this server.' },
       };
     },
   });

@@ -31,7 +31,7 @@ function sampleLine(run: RunSnapshot): string | null {
   const h = run.report?.headline;
   if (!h) return null;
   if (h.safeCapacity === null) return `“${run.plan?.name ?? 'This run'}” found no safe capacity.`;
-  const held = `“${run.plan?.name ?? 'This run'}” held ${fmtGrouped(h.safeCapacity)} virtual users`;
+  const held = `“${run.plan?.name ?? 'This run'}” held ${fmtGrouped(h.safeCapacity)} users at once`;
   return h.breakingPoint === null
     ? `${held}, the most it tried, without crossing a stop limit.`
     : `${held} and went over a stop limit at ${fmtGrouped(h.breakingPoint)}.`;
@@ -82,12 +82,12 @@ export function SampleReport({ runs }: { runs: readonly FeaturedRunItem[] }) {
         <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
           {line === null
             ? first.summary
-            : `${line} The blocks are its users; the deck sank by the p95 latency each stage measured.`}
+            : `${line} The blocks are its users; the deck sank as the site answered more slowly.`}
         </p>
       </div>
       {run !== null && run.plan !== null ? (
         <LoadDeck
-          title="Load and p95 latency by stage in the sample report"
+          title="Users and response time by stage in the sample report"
           stages={deckStagesFromRun({ run: run.run, plan: run.plan, stages: run.stages }, run.run.endedAt ?? 0)}
           limits={run.plan.stopThresholds}
         />

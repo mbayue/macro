@@ -194,7 +194,7 @@ describe('runHybridPrompt', () => {
         throw boom;
       }, 'prompt');
       expect(res).toEqual({ ok: false, error: AI_HELPER_UNAVAILABLE });
-      expect(!res.ok && !res.aborted ? res.error : '').toBe("AI helper isn't available right now");
+      expect(!res.ok && !res.aborted ? res.error : '').toBe("The AI helper isn't available right now");
       expect(logged).toHaveLength(1);
       expect(logged[0]).toEqual(['Hybrid inference error:', boom]);
     } finally {
@@ -296,18 +296,18 @@ describe('verifyReportQaReply', () => {
 describe('HybridAvailabilityBadge', () => {
   test('renders pre-flight status labels without inline styles', () => {
     const ready = renderToStaticMarkup(createElement(HybridAvailabilityBadge, { availability: 'ready' }));
-    expect(ready).toContain('On-Device Model: Gemini Nano');
+    expect(ready).toContain('AI on your device: Gemini Nano');
     expect(ready).not.toMatch(/\sstyle=/i);
 
     const downloading = renderToStaticMarkup(
       createElement(HybridAvailabilityBadge, { availability: 'downloading' }),
     );
-    expect(downloading).toContain('Gemini Nano downloading');
+    expect(downloading).toContain('Downloading AI to your device');
 
     const cloud = renderToStaticMarkup(
       createElement(HybridAvailabilityBadge, { availability: 'cloud-fallback' }),
     );
-    expect(cloud).toContain('Cloud Model: Gemini');
+    expect(cloud).toContain('AI in the cloud: Gemini');
 
     const cloudNamed = renderToStaticMarkup(
       createElement(HybridAvailabilityBadge, {
@@ -315,19 +315,19 @@ describe('HybridAvailabilityBadge', () => {
         cloudModel: 'gemini-3.8-flash',
       }),
     );
-    expect(cloudNamed).toContain('Cloud Model: Gemini 3.8 Flash');
+    expect(cloudNamed).toContain('AI in the cloud: Gemini 3.8 Flash');
     expect(cloudNamed).not.toMatch(/\sstyle=/i);
 
     const unavailable = renderToStaticMarkup(
       createElement(HybridAvailabilityBadge, { availability: 'on-device-unavailable' }),
     );
-    expect(unavailable).toContain('On-Device Only: Unavailable');
+    expect(unavailable).toContain('No AI on this device');
     expect(unavailable).not.toMatch(/\sstyle=/i);
 
     const originCloud = renderToStaticMarkup(
       createElement(HybridBadge, { origin: 'cloud', cloudModel: 'gemini-3.8-flash' }),
     );
-    expect(originCloud).toContain('Cloud Model: Gemini 3.8 Flash');
+    expect(originCloud).toContain('AI in the cloud: Gemini 3.8 Flash');
     expect(originCloud).not.toMatch(/\sstyle=/i);
   });
 });

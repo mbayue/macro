@@ -16,7 +16,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 function CommandDialog({
   title = 'Quick Jump',
-  description = 'Jump to an app route, recent run, or workspace action.',
+  description = 'Go to a screen or a recent run, or start an action.',
   children,
   className,
   showCloseButton = false,

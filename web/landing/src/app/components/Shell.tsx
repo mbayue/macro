@@ -120,7 +120,7 @@ function ShellLayout({
                 <p className="m-0">
                   {me?.verifiedOrigin
                     ? `You can load-test ${typeof me.verifiedOrigin === 'string' ? me.verifiedOrigin : me.verifiedOrigin.host} (verified) or the public demo shop.`
-                    : 'Demo Target tests work signed out. Own-site tests need a signed-in account and a verified origin.'}
+                    : 'You can test the demo shop without signing in. To test your own site, sign in and verify it.'}
                 </p>
                 <a
                   href={feedbackHref()}

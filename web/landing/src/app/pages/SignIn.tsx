@@ -58,7 +58,7 @@ export function EmailLinkPanel({
         </h2>
         {wait > 0 ? (
           <Badge variant="outline" className="font-mono tabular-nums">
-            Cooldown {wait}s
+            Please wait {wait}s
           </Badge>
         ) : null}
       </div>
@@ -185,18 +185,18 @@ export function AccountPanel({
             Account
           </h1>
         </div>
-        <Badge variant="ok" className="font-mono">Authenticated · {identity}</Badge>
+        <Badge variant="ok" className="font-mono">{identity}</Badge>
       </header>
 
       <div className="grid grid-cols-1 items-start gap-5 min-[1180px]:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.95fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <TelemetryPanel ticks="bar" aria-labelledby="session-active-heading" className="gap-4 bg-card">
-            <h2 id="session-active-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
-              Session active
+          <TelemetryPanel ticks="bar" aria-labelledby="signed-in-heading" className="gap-4 bg-card">
+            <h2 id="signed-in-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
+              You are signed in
             </h2>
 
             <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
-              Your account can run private load tests against your verified domain.
+              Your account can run private load tests against the site you verify.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -293,8 +293,8 @@ export function AccountPanel({
                 <dd className="m-0 font-mono break-all text-foreground">{me.user.email}</dd>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2.5">
-                <dt className="text-muted-foreground">Session cookie</dt>
-                <dd className="m-0 text-right text-foreground">HttpOnly cookie solely to keep you signed in</dd>
+                <dt className="text-muted-foreground">Cookie</dt>
+                <dd className="m-0 text-right text-foreground">Only keeps you signed in</dd>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <dt className="text-muted-foreground">Account deletion</dt>
@@ -476,7 +476,7 @@ export function SignIn() {
               <Badge variant="destructive">GitHub email required</Badge>
             </div>
             <p className="m-0 max-w-[72ch] text-sm text-foreground">
-              GitHub did not provide a verified email. Use a magic link, or make a verified email public on GitHub and try again.
+              GitHub did not provide a verified email. Use an email link, or make a verified email public on GitHub and try again.
             </p>
           </TelemetryPanel>
         ) : null}
@@ -487,7 +487,7 @@ export function SignIn() {
               <Badge variant="destructive">Google email required</Badge>
             </div>
             <p className="m-0 max-w-[72ch] text-sm text-foreground">
-              Google did not provide a verified email. Use a magic link or another Google account with a verified email.
+              Google did not provide a verified email. Use an email link or another Google account with a verified email.
             </p>
           </TelemetryPanel>
         ) : null}
@@ -541,7 +541,7 @@ export function SignIn() {
             <DitherBanner
               src="/landing/img/dither/sanok-trucks.webp"
               label="No credit card required"
-              meta="Demo & Own Site"
+              meta="Demo shop & your site"
             />
             <h2 id="signin-benefits-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
               What signing in unlocks

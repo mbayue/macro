@@ -114,7 +114,7 @@ function VerifyHostForm({
     <form onSubmit={onSubmit} noValidate className={cn('flex flex-col gap-3', className)}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={inputId} className="text-xs font-medium text-muted-foreground">
-          Host or https origin
+          Site address
         </label>
         <input
           ref={inputRef}
@@ -332,7 +332,7 @@ export function VerifyPanel({
     if (flow.kind !== 'idle') return;
     const trimmed = host.trim();
     if (trimmed === '') {
-      const msg = 'Enter a host or https origin.';
+      const msg = 'Enter the address of your site, for example shop.example.com.';
       dispatch({ type: 'validation_error', message: msg });
       announce(msg);
       hostInput.current?.focus();
@@ -347,7 +347,7 @@ export function VerifyPanel({
     }
     dispatch({ type: 'start_ok', pending: res.data });
     await refreshMe();
-    announce('Verification token ready. Add the DNS record or well-known file, then check.');
+    announce('Your text is ready. Add the DNS record or the file, then check.');
   }
 
   async function onCheck() {
@@ -378,7 +378,7 @@ export function VerifyPanel({
     dispatch({ type: 'cancel_ok' });
     setHost('');
     await refreshMe();
-    announce('Verification reset. The previous token will no longer work.');
+    announce('Started over. The previous text no longer works.');
   }
 
   async function onClear() {
@@ -412,7 +412,7 @@ export function VerifyPanel({
             Verified domain
           </h2>
           <p className="text-sm text-muted-foreground">
-            Your account is limited to one verified HTTPS origin at a time. Remove this domain first if you want to verify a different one.
+            Your account can hold one verified site at a time. Remove this one first if you want to verify another.
           </p>
         </div>
 
@@ -486,7 +486,7 @@ export function VerifyPanel({
                   <ZapIcon aria-hidden="true" />
                   {pending.domainConnectProviderName
                     ? `${pending.domainConnectProviderName} detected`
-                    : 'Domain Connect ready'}
+                    : 'Your DNS provider can add it for you'}
                 </Badge>
                 <Button
                   render={
@@ -496,13 +496,13 @@ export function VerifyPanel({
                   variant="default"
                   size="sm"
                 >
-                  Auto-configure DNS
+                  Add the record for me
                   <span className="sr-only"> (opens in new tab)</span>
                   <ExternalLinkIcon data-icon="inline-end" />
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Your DNS provider supports Domain Connect. Authorize Macro to add the TXT record for you, then come back here.
+                Your DNS provider can add the TXT record for you. Approve it there, then come back here.
               </p>
             </div>
           ) : pending.isCloudflare ? (
@@ -544,7 +544,7 @@ export function VerifyPanel({
                 size="sm"
                 onClick={() => dispatch({ type: 'toggle_manual' })}
               >
-                {showManual ? 'Hide manual DNS records' : 'Or configure DNS records manually'}
+                {showManual ? 'Hide the manual steps' : 'Or add the record yourself'}
               </Button>
             </div>
           ) : null}
@@ -564,7 +564,7 @@ export function VerifyPanel({
             ) : (
               <ConfirmButton
                 label="Start over"
-                confirmLabel="Reset token"
+                confirmLabel="Yes, start over"
                 cancelLabel="Keep"
                 className={buttonVariants({ variant: 'secondary' })}
                 confirmClassName={buttonVariants({ variant: 'destructive' })}

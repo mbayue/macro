@@ -14,7 +14,7 @@ export interface TargetPickerProps {
   onChooseTarget: (mode: TargetMode) => void;
 }
 
-/** Compact header-aligned target environment switcher (`Demo Target` vs `Own Site`) linking to `#/domains`. */
+/** Compact header-aligned target environment switcher (`Demo Target` vs `Your own site`) linking to `#/domains`. */
 export function TargetPicker({
   targetMode,
   webOrigin,
@@ -31,7 +31,7 @@ export function TargetPicker({
       <div
         className="inline-flex w-full flex-wrap items-center gap-0.5 rounded-md border border-[var(--ap-line-strong)] bg-surface p-0.5 min-[640px]:w-auto"
         role="radiogroup"
-        aria-label="Target environment"
+        aria-label="Site to test"
       >
         <label
           className={cn(
@@ -52,7 +52,7 @@ export function TargetPicker({
           />
           <StoreIcon className="size-3.5 shrink-0" aria-hidden="true" />
           <span>
-            Demo Target (<span className="font-mono tabular-nums" translate="no">{demoHost}</span>)
+            Demo shop (<span className="font-mono tabular-nums" translate="no">{demoHost}</span>)
           </span>
         </label>
 
@@ -75,17 +75,17 @@ export function TargetPicker({
           />
           <GlobeIcon className="size-3.5 shrink-0" aria-hidden="true" />
           <span>
-            Own Site{' '}
+            Your own site{' '}
             {verifiedOrigin ? (
               <>
                 (<span className="font-mono tabular-nums" translate="no">{verifiedOrigin.host}</span>)
               </>
             ) : (
-              '(Verified HTTPS)'
+              '(verified)'
             )}
           </span>
           {verifiedOrigin !== null ? (
-            <span className="size-1.5 shrink-0 rounded-full bg-ok" aria-hidden="true" title="Verified origin" />
+            <span className="size-1.5 shrink-0 rounded-full bg-ok" aria-hidden="true" title="Verified" />
           ) : null}
         </label>
       </div>

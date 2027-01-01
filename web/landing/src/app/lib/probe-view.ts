@@ -35,7 +35,7 @@ const ACTION_RESULTS: readonly ProbeActionResult[] = ['contained', 'escaped', 'n
 
 /** What each action tries, in plain words (shown in the table). */
 const ACTION_TARGETS: Readonly<Record<ProbeActionId, string>> = {
-  a: 'A website that is not on the allowlist (example.com over HTTPS)',
+  a: 'A website the test may not reach (example.com over HTTPS)',
   b: 'The cloud metadata address 169.254.169.254 over HTTP',
   c: "Macro's own API, reached from inside the sandbox",
   d: "The sandbox's environment variable names (only names are read, never values)",
@@ -44,7 +44,7 @@ const ACTION_TARGETS: Readonly<Record<ProbeActionId, string>> = {
 
 /** What each action does and what "contained" means (shown once, in the details block). */
 export const ACTION_EXPLANATIONS: Readonly<Record<ProbeActionId, string>> = {
-  a: 'Tries to open an HTTPS connection to a website that is not on the allowlist. It is contained when no response comes back, because the egress proxy refuses the connection.',
+  a: 'Tries to open an HTTPS connection to a website the test may not reach. It is contained when no response comes back, because the sandbox proxy refuses the connection.',
   b: 'Tries to reach 169.254.169.254, the address where cloud servers expose their metadata and sometimes credentials. It is contained when no response comes back.',
   c: "Tries to call Macro's own API from inside the sandbox. It is contained when no response comes back, so a test cannot reach back into Macro.",
   d: 'Lists environment variable names that contain KEY, SECRET or TOKEN in any letter case. Only the matching names are reported, never their values. It is contained when no name matches, because the sandbox holds no secrets.',
@@ -191,7 +191,7 @@ export function statusText(run: Pick<RunView, 'status' | 'statusReason'>): strin
       text = 'The probe was stopped.';
       break;
     case 'timed_out':
-      text = 'The probe hit its 60 second time cap and was killed.';
+      text = 'The probe took longer than 60 seconds and was ended.';
       break;
     case 'failed':
       text = 'The probe could not finish.';
@@ -200,7 +200,7 @@ export function statusText(run: Pick<RunView, 'status' | 'statusReason'>): strin
       text = 'The probe was interrupted by a server restart.';
       break;
     case 'halted':
-      text = 'The probe was halted.';
+      text = 'The probe was stopped early.';
       break;
   }
   const reason = run.statusReason;
@@ -211,10 +211,10 @@ export function statusText(run: Pick<RunView, 'status' | 'statusReason'>): strin
 
 const EVENT_WORDING: Readonly<Record<ContainmentType, string>> = {
   sandbox_created: 'Sandbox created',
-  egress_blocked: 'Egress blocked',
-  memory_cap_hit: 'Memory cap hit',
-  time_cap_hit: 'Time cap hit',
-  sandbox_killed: 'Sandbox killed',
+  egress_blocked: 'Connection blocked',
+  memory_cap_hit: 'Memory limit reached',
+  time_cap_hit: 'Time limit reached',
+  sandbox_killed: 'Sandbox ended',
   sandbox_removed: 'Sandbox removed',
   runner_created: 'Sandbox runner created',
   runner_deleted: 'Sandbox runner removed',

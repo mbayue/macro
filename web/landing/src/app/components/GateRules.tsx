@@ -9,8 +9,8 @@ import { cn } from '@/lib/utils';
 import { useApp } from '../context.tsx';
 import { TelemetryPanel } from './studio/TelemetryFrame.tsx';
 
-const TITLE = 'What the policy gate allows';
-const NOTE = 'Fixed code checks every plan against these rules before it can be approved. The AI cannot change them.';
+const TITLE = 'Limits every plan must meet';
+const NOTE = 'The policy gate is fixed code that checks every plan against these limits before you can approve it. The AI cannot change them.';
 
 function Rules({ targetOrigin, unverified }: { targetOrigin?: string | null | undefined; unverified: boolean }) {
   const { config } = useApp();
@@ -18,7 +18,7 @@ function Rules({ targetOrigin, unverified }: { targetOrigin?: string | null | un
   const isOwn = target !== config.webOrigin;
 
   const bounds: readonly { label: string; value: string; mono: boolean; breakAll?: boolean }[] = [
-    { label: 'Target', value: target, mono: true, breakAll: true },
+    { label: 'Site', value: target, mono: true, breakAll: true },
     { label: 'Stages', value: '1 to 6, each with more users than the one before', mono: false },
     { label: 'Users per stage', value: '1 to 500', mono: true },
     { label: 'Stage length', value: '30 to 180\u00A0s, at most 600\u00A0s in total', mono: true },

@@ -260,7 +260,7 @@ export function NewTest() {
 
       {config.runtimeError ? (
         <div className="grid justify-items-start gap-1.5 rounded-md border border-bad px-4 py-3.5 text-sm" role="status">
-          <Badge variant="destructive">Runtime problem</Badge>
+          <Badge variant="destructive">Macro has a problem</Badge>
           <p className="text-foreground">Runs cannot start until this is fixed: {config.runtimeError}</p>
         </div>
       ) : null}

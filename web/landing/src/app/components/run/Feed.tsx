@@ -7,8 +7,10 @@ import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type { DecisionView, StageView } from '../../../../../../src/api-types.ts';
 import { fmtMs, fmtPct } from '../../../../../../src/run/format.ts';
+import { fmtGrouped } from '../../lib/format.ts';
 import { AI_WITHHELD_NOTE } from '../../lib/report-view.ts';
 import { containmentLabel, type ContainmentEntry, formatClock, isWarnContainment } from '../../lib/run-view.ts';
+import { plainReason } from './report-tabs.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 
 type Item =
@@ -87,7 +89,7 @@ export const Feed = memo(function Feed({
                     <Time ts={it.ts} />
                     <p className="m-0 text-foreground">
                       <strong className="font-medium">{of(it.stage)} started</strong> with{' '}
-                      <span className="font-mono tabular-nums">{it.stage.vus}</span> virtual users for{' '}
+                      <span className="font-mono tabular-nums">{fmtGrouped(it.stage.vus)}</span> users for{' '}
                       <span className="font-mono tabular-nums">{it.stage.durationSec}</span> s.
                     </p>
                   </li>
@@ -107,11 +109,11 @@ export const Feed = memo(function Feed({
                     </p>
                     {it.stage.status === 'error' ? (
                       <p className="m-0 text-xs text-muted-foreground">
-                        {it.stage.errorReason ?? 'No reason was recorded.'}
+                        {it.stage.errorReason === null ? 'No reason was recorded.' : plainReason(it.stage.errorReason)}
                       </p>
                     ) : m ? (
                       <p className="m-0 font-mono text-xs text-muted-foreground tabular-nums">
-                        p95 {fmtMs(m.p95)} ms, errors {fmtPct(m.errorRatePct)}
+                        Response time {fmtMs(m.p95)} ms, errors {fmtPct(m.errorRatePct)}
                       </p>
                     ) : null}
                   </li>
@@ -131,10 +133,10 @@ export const Feed = memo(function Feed({
                         {it.decision.decision}
                       </Badge>
                       <span className="text-xs text-muted-foreground">
-                        {it.decision.source === 'agent' ? 'supervisor (AI)' : 'fixed fallback rule'}
+                        {it.decision.source === 'agent' ? 'supervisor (AI)' : 'fixed rule'}
                       </span>
                     </p>
-                    <p className="m-0 max-w-[72ch] text-xs text-muted-foreground">{it.decision.reason}</p>
+                    <p className="m-0 max-w-[72ch] text-xs text-muted-foreground">{plainReason(it.decision.reason)}</p>
                     {it.decision.reasonWithheld ? (
                       <div>
                         <Badge variant="warn">{AI_WITHHELD_NOTE}</Badge>

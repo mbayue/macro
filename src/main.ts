@@ -25,13 +25,13 @@ import { createApp } from './server.ts';
 import { Store } from './store/db.ts';
 
 const MSG_DOCKER_UNREACHABLE =
-  'Docker is not reachable from the Macro_API, so no Sandbox can be created. Runs are refused until the problem is fixed and the Macro_API is restarted.';
+  'Macro cannot reach Docker, so it cannot create a sandbox. Runs are refused until the problem is fixed and Macro is restarted.';
 const MSG_CLEANUP_FAILED =
-  'Leftover Sandbox containers or networks from a previous start could not be removed. Runs are refused until the Macro_API is restarted successfully.';
+  'Leftover sandbox containers or networks from a previous start could not be removed. Runs are refused until Macro is restarted successfully.';
 const MSG_EGRESS_FAILED =
-  'The Sandbox egress network could not be prepared. Runs are refused until the problem is fixed and the Macro_API is restarted.';
+  'The sandbox network could not be prepared. Runs are refused until the problem is fixed and Macro is restarted.';
 const MSG_PROXY_IMAGE_MISSING =
-  'The Egress_Proxy image macro-proxy:latest is not present. Build it, then restart the Macro_API.';
+  'The proxy image macro-proxy:latest is not present. Build it, then restart Macro.';
 
 function errName(e: unknown): string {
   if (e instanceof Error) return e.name;

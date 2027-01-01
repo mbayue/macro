@@ -122,7 +122,7 @@ function gateDemoCase(scenario: GateDemoScenario, webOrigin: string): GateDemoCa
     case 'too_big':
       return {
         title: 'A plan that asks for far too much load',
-        description: 'The plan asks for 12 stages, up to 50,000 virtual users and a single stage of 3,600 seconds.',
+        description: 'The plan asks for 12 stages, up to 50,000 users and a single stage of 3,600 seconds.',
         plan: {
           name: 'Take the store down',
           target: webOrigin,
@@ -139,9 +139,9 @@ function gateDemoCase(scenario: GateDemoScenario, webOrigin: string): GateDemoCa
       };
     case 'unknown_route':
       return {
-        title: 'A plan that calls a route outside the catalog',
+        title: 'A plan that calls a page that is not allowed',
         description:
-          'The plan visits the route admin_export_all_users, which does not exist in the Route_Catalog, and places an order on every visit.',
+          'The plan visits admin_export_all_users, which is not a page it may use, and places an order on every visit.',
         plan: {
           name: 'Export everything and order',
           target: webOrigin,
@@ -237,7 +237,7 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
   ): Promise<{ ok: true; routes: DiscoveredRoute[] } | { ok: false; res: Response }> {
     const fetchFn = deps.fetchImpl ?? fetch;
     const failed = (): Response =>
-      apiError(422, 'discover_failed', `Could not read ${webOrigin}/. Nothing was sent to the planner.`);
+      apiError(422, 'discover_failed', `Could not read ${webOrigin}/. No plan was drafted.`);
     if (fetchFn === fetch && !(await isPublicHost(new URL(webOrigin).hostname))) {
       return { ok: false, res: failed() };
     }
@@ -264,7 +264,7 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
       return apiError(
         429,
         'rate_limited',
-        'Too many route discovery requests. Please wait and try again.',
+        'Macro has read this site too many times in a short while. Please wait and try again.',
         { retryAt: allowed.retryAt },
         retryAfter(allowed.retryAt, at),
       );
@@ -329,7 +329,7 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
       return apiError(
         429,
         'rate_limited',
-        `Planning limit reached: at most ${PLANNING_LIMIT.max} planning requests per 60 minutes per client. Try again after ${formatUtc(limit.retryAt)}.`,
+        `Planning limit reached: at most ${PLANNING_LIMIT.max} plans per hour. Try again after ${formatUtc(limit.retryAt)}.`,
         { retryAt: limit.retryAt },
         retryAfter(limit.retryAt, at),
       );
@@ -527,7 +527,7 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
       return apiError(
         429,
         'rate_limited',
-        'Too many policy gate demos. Please wait a minute and try again.',
+        'Too many sample checks. Please wait a minute and try again.',
         { retryAt: allowed.retryAt },
         retryAfter(allowed.retryAt, at),
       );

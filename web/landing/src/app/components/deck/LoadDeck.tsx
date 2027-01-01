@@ -63,9 +63,9 @@ function describeStage(s: DeckStage): string {
   const reading =
     s.p95Ms === null
       ? ''
-      : `, p95 ${fmtMs(s.p95Ms)} ms${s.errorRatePct === null ? '' : `, errors ${s.errorRatePct.toFixed(1)}%`}`;
+      : `, response time ${fmtMs(s.p95Ms)} ms${s.errorRatePct === null ? '' : `, errors ${s.errorRatePct.toFixed(1)}%`}`;
   const length = s.durationSec > 0 ? ` for ${s.durationSec} s` : '';
-  return `Stage ${s.position}: ${fmtGrouped(s.vus)} VUs${length}${reading}, ${STATE_WORDS[s.state]}`;
+  return `Stage ${s.position}: ${fmtGrouped(s.vus)} users${length}${reading}, ${STATE_WORDS[s.state]}`;
 }
 
 function Stack({ bay, safe }: { bay: DeckBay; safe: boolean }) {
@@ -134,9 +134,9 @@ export const LoadDeck = memo(function LoadDeck({ stages, limits, ghostP95, live 
   const { compact, left, right, restY, limitY, floorY } = deck;
 
   const ghost = ghostP95?.some((v) => v !== null)
-    ? ` Baseline p95: ${ghostP95.map((v, i) => `stage ${i + 1} ${v === null ? 'not run' : `${fmtMs(v)} ms`}`).join(', ')}.`
+    ? ` Baseline response time: ${ghostP95.map((v, i) => `stage ${i + 1} ${v === null ? 'not run' : `${fmtMs(v)} ms`}`).join(', ')}.`
     : '';
-  const desc = `${stages.map(describeStage).join('. ')}.${ghost}${limits ? ` Stop limits: p95 ${fmtMs(limits.p95Ms)} ms, errors ${limits.errorRatePct}%.` : ''}`;
+  const desc = `${stages.map(describeStage).join('. ')}.${ghost}${limits ? ` Stop limits: response time ${fmtMs(limits.p95Ms)} ms, errors ${limits.errorRatePct}%.` : ''}`;
 
   return (
     <div ref={box} className="min-w-0">
@@ -223,7 +223,7 @@ export const LoadDeck = memo(function LoadDeck({ stages, limits, ghostP95, live 
                 textAnchor="middle"
               >
                 {fmtGrouped(s.vus)}
-                {compact ? '' : ' VUs'}
+                {compact ? '' : ' users'}
               </text>
               <text
                 className={cn('font-mono text-xs tabular-nums', s.state === 'fail' ? 'fill-bad' : s.p95Ms === null ? 'fill-muted-foreground' : 'fill-foreground')}
@@ -286,8 +286,8 @@ export function LoadDeckPanel({
       <p className="m-0 max-w-[78ch] text-xs leading-relaxed text-muted-foreground">
         {note ??
           (measured
-            ? `Each block is ${unit === 1 ? 'one virtual user' : `${unit} virtual users`}. The deck sinks by the p95 latency each stage measured, all routes together. A stage that sinks past the dashed stop limit fails.`
-            : `Each block is ${unit === 1 ? 'one virtual user' : `${unit} virtual users`}. The deck is straight because nothing has been measured. As stages finish it sinks by their p95 latency.`)}
+            ? `Each block is ${unit === 1 ? 'one user' : `${unit} users`}. The slower the site answered, the deeper the deck sinks. The reading is the time 95% of requests stayed under. A stage that sinks past the dashed stop limit fails.`
+            : `Each block is ${unit === 1 ? 'one user' : `${unit} users`}. The deck is straight because nothing has been measured. As stages finish, it sinks by how slowly the site answered.`)}
       </p>
       <LoadDeck {...deck} />
       {children}

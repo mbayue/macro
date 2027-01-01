@@ -41,7 +41,7 @@ import { useApp } from '../context.tsx';
 import { useRun } from '../hooks/useRun.ts';
 import { deckStagesFromRun, loadSecondsLeft } from '../lib/deck.ts';
 import { fmtUtc } from '../lib/format.ts';
-import { elapsedMs, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
+import { elapsedMs, formatDuration, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
 import { feedbackHref, queueWaitText } from '../lib/visitor-guidance.ts';
 import { runHref, type RunTab, useRunTab } from '../router.ts';
 
@@ -218,7 +218,7 @@ export function RunPage({ id }: { id: string }) {
             </span>
             <span>
               {queued ? 'Waiting' : running ? 'Elapsed' : 'Took'}{' '}
-              <span className="font-mono text-foreground tabular-nums">{formatElapsed(elapsedMs(model.run, now))}</span>
+              <span className="font-mono text-foreground tabular-nums">{queued || running ? formatElapsed(elapsedMs(model.run, now)) : formatDuration(elapsedMs(model.run, now))}</span>
             </span>
             <span>
               Run{' '}
@@ -368,7 +368,7 @@ export function RunPage({ id }: { id: string }) {
                     <LoadDeckPanel
                       heading={report ? 'How the site took the load' : 'Load on the site'}
                       headingId="deck-heading"
-                      title={report ? 'Load and p95 latency by stage' : 'Load and p95 latency by stage so far'}
+                      title={report ? 'Users and response time by stage' : 'Users and response time by stage so far'}
                       aside={running && secondsLeft > 0 ? `${formatElapsed(secondsLeft * 1000)} of load left` : undefined}
                       stages={deckStages}
                       limits={limit}
@@ -381,9 +381,9 @@ export function RunPage({ id }: { id: string }) {
                       <TelemetryPanel aria-labelledby="route-chart-heading">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h2 id="route-chart-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
-                            p95 latency per route
+                            Response time per route
                           </h2>
-                          <span className="text-xs text-muted-foreground">After each finished stage, in ms</span>
+                          <span className="text-xs text-muted-foreground">After each finished stage, in ms. 95% of requests were faster than this.</span>
                         </div>
                         <RouteChart stages={stagesMemo} plan={model.plan} limitMs={limit?.p95Ms ?? 1500} routes={model.routes} />
                         {report?.noRouteExceeded ? (
@@ -505,7 +505,7 @@ const LiveStages = memo(function LiveStages({
               <tr>
                 <th scope="col">Stage</th>
                 <th scope="col" className="num">
-                  VUs
+                  Users
                 </th>
                 <th scope="col">Verdict</th>
                 {LIVE_HEADS.map((h) => (
@@ -539,7 +539,7 @@ const LiveStages = memo(function LiveStages({
                       )}
                     </td>
                     {s.status === 'error' ? (
-                      <td colSpan={LIVE_HEADS.length}>{s.errorReason ?? 'No reason was recorded.'}</td>
+                      <td colSpan={LIVE_HEADS.length}>{s.errorReason === null ? 'No reason was recorded.' : plainReason(s.errorReason)}</td>
                     ) : m ? (
                       [
                         fmtMs(m.p95),
@@ -580,9 +580,9 @@ const LiveStages = memo(function LiveStages({
         items={[
           model.plan
             ? [
-                'Stop thresholds',
+                'Stop limits',
                 <span className="font-mono text-xs tabular-nums">
-                  p95 {fmtMs(model.plan.stopThresholds.p95Ms)} ms, error rate {model.plan.stopThresholds.errorRatePct}%
+                  Response time {fmtMs(model.plan.stopThresholds.p95Ms)} ms, error rate {model.plan.stopThresholds.errorRatePct}%
                 </span>,
               ]
             : null,

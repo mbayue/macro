@@ -97,6 +97,7 @@ const scenes: Scene[] = [
     set: { 'GET /api/config': { ...CONFIG, sampleRunId: f.SAMPLE }, [G(f.SAMPLE)]: f.snapshot(f.SAMPLE, { status: 'halted', count: 5 }) },
   },
   { name: 'studio-plan', path: '/app/#/', sees: 'Ready for your approval', sess: review(f.review) },
+  { name: 'studio-rejected', path: '/app/#/', sees: 'A stage can have 1 to 500.', sess: review(f.rejected) },
   { name: 'runs', path: '/app/#/runs', sees: '12 of 12 runs', set: signed(f.me.verified) },
   { name: 'run-report', path: `/app/#/run/${f.IDS.broke}`, sees: 'How the site took the load' },
   { name: 'run-stages', path: `/app/#/run/${f.IDS.broke}?tab=stages`, sees: 'Second by second' },
@@ -107,6 +108,7 @@ const scenes: Scene[] = [
   { name: 'probe', path: '/app/#/probe', sees: 'Escape attempt' },
   { name: 'domains', path: '/app/#/domains', sees: 'Verify your site', set: signed(f.me.pending, { 'GET /api/verify/pending': f.verify.cloudflare }) },
   { name: 'sign-in', path: '/app/#/sign-in', sees: 'With a link by email' },
+  { name: 'account', path: '/app/#/sign-in', sees: 'You are signed in', set: signed(f.me.verified) },
   { name: 'not-found', path: '/app/#/zzz', sees: 'Page not found' },
   { name: 'home', path: '/', sees: 'See what a finished test tells you' },
 ];

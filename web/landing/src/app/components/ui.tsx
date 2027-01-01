@@ -1,4 +1,5 @@
 /** Small building blocks shared by every screen of the app. */
+import { violationPlace, violationText } from '../lib/policy-words.ts';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Badge as UiBadge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -42,7 +43,7 @@ export function statusTone(status: RunStatus | string): Tone {
   }
 }
 
-export const statusWords = (status: string): string => status.replace(/_/g, ' ');
+export const statusWords = (status: string): string => (status === 'halted' ? 'stopped early' : status.replace(/_/g, ' '));
 
 export function StatusBadge({ status }: { status: RunStatus | string }) {
   return <Badge tone={statusTone(status)}>{status === 'running' ? 'running' : statusWords(status)}</Badge>;
@@ -143,27 +144,23 @@ export function KeyValues({ items }: { items: readonly (readonly [string, ReactN
 
 export function ViolationsTable({ violations }: { violations: readonly PolicyViolationView[] }) {
   return (
-    <TableWrap label="Policy violations">
+    <TableWrap label="What breaks the rules">
       <table className="data-table data-table--stack" role="table">
-        <caption className="sr-only">Policy violations</caption>
+        <caption className="sr-only">What breaks the rules</caption>
         <thead role="rowgroup">
           <tr role="row">
+            <th scope="col" role="columnheader">Where</th>
             <th scope="col" role="columnheader">Problem</th>
-            <th scope="col" role="columnheader">Field</th>
-            <th scope="col" role="columnheader">Rule</th>
           </tr>
         </thead>
         <tbody role="rowgroup">
           {violations.map((v, i) => (
             <tr key={`${v.rule}-${v.path}-${i}`} role="row">
-              <th scope="row" role="rowheader" className="font-medium">
-                {v.message}
+              <th scope="row" role="rowheader" className="font-medium whitespace-nowrap">
+                {violationPlace(v)}
               </th>
-              <td role="cell" data-label="Field" className="font-mono text-xs break-all">
-                {v.path === '' ? '(whole plan)' : v.path}
-              </td>
-              <td role="cell" data-label="Rule" className="font-mono text-xs tabular-nums">
-                {v.rule}
+              <td role="cell" data-label="Problem">
+                {violationText(v)}
               </td>
             </tr>
           ))}

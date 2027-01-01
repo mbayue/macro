@@ -81,7 +81,7 @@ export const review = {
   gate: { status: 'accepted' }, parseError: null, routes: [],
   modelCalls: [{ agent: 'planner', model: 'minimax-m3.1-flash', outcome: 'success', latencyMs: 4210, promptTokens: 1890, completionTokens: 412 }],
 };
-export const rejected = { ...review, plan: { ...plan, name: 'Launch day flood', stages: [{ vus: 200, durationSec: 60 }, { vus: 900, durationSec: 240 }] }, gate: { status: 'rejected', violations: [{ rule: '4.4', path: 'stages[1].vus', message: 'A stage can use at most 500 VUs.' }, { rule: '4.5', path: 'stages[1].durationSec', message: 'A stage lasts 30 to 180 seconds.' }] } };
+export const rejected = { ...review, plan: { ...plan, name: 'Launch day flood', stages: [{ vus: 200, durationSec: 60 }, { vus: 900, durationSec: 240 }] }, gate: { status: 'rejected', violations: [{ rule: '4.4', path: 'stages[1].vus', message: 'VU count 900 is not a whole number from 1 to 500' }, { rule: '4.4', path: 'stages[1].durationSec', message: 'duration 240 is not a whole number of seconds from 30 to 180' }] } };
 export const TEXT = 'The weekend sale starts at noon. Around 300 shoppers check the catalog and several product pages in a row, then about 5% of them place an order.';
 
 const user = { id: 'u_1', email: 'dev@example.com', githubLogin: 'mbayue' };

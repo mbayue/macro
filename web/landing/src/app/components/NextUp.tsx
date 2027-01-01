@@ -7,17 +7,17 @@ const STEPS = [
   {
     index: '01',
     title: 'The planner drafts a plan',
-    text: 'Stages of rising virtual users, the routes they visit, and stop limits for p95 latency and errors.',
+    text: 'Stages with more and more users, the pages they visit, and the limits that stop the test: slow responses or too many errors.',
   },
   {
     index: '02',
     title: 'The policy gate checks it',
-    text: 'Fixed code tests the target, routes, users and duration. A plan that breaks a rule cannot be approved.',
+    text: 'Fixed code checks the site, pages, number of users and length. A plan that breaks a rule cannot be approved.',
   },
   {
     index: '03',
     title: 'You approve, then watch',
-    text: 'Each stage runs in a fresh sandbox. The report shows the safe capacity and the first route to slow down.',
+    text: 'Each stage runs in a fresh sandbox. The report shows the safe capacity and which page struggled first.',
   },
 ] as const;
 

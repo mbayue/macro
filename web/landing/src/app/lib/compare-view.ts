@@ -135,7 +135,7 @@ export interface CompareRow {
 }
 
 export const METRIC_LABELS = {
-  p95Ms: 'p95 latency (ms)',
+  p95Ms: 'Response time (ms)',
   errorRatePct: 'Error rate',
   rps: 'Requests per second',
 } as const;
@@ -161,9 +161,9 @@ export interface HeadlineCompareRow {
 
 export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): HeadlineCompareRow[] {
   return [
-    { label: 'Safe capacity (VUs)', ...c.headline.safeCapacity },
-    { label: 'Breaking point (VUs)', ...c.headline.breakingPoint },
-    { label: 'First degraded route', ...c.headline.firstDegradedRoute },
+    { label: 'Safe capacity (users)', ...c.headline.safeCapacity },
+    { label: 'Breaking point (users)', ...c.headline.breakingPoint },
+    { label: 'First page over a limit', ...c.headline.firstDegradedRoute },
   ];
 }
 
@@ -196,29 +196,27 @@ export function comparisonDeck(c: OkComparison): { stages: DeckStage[]; ghostP95
   };
 }
 
-/** The comparison in one or two sentences, from the displayed values only. */
+/** The comparison in one or two plain sentences, from the displayed values only. */
 export function compareVerdict(c: OkComparison): string {
   const a = c.baseline.safeCapacity;
   const b = c.later.safeCapacity;
   const n = fmtGrouped;
   const held =
     a === null && b === null
-      ? 'Neither run found a safe capacity.'
+      ? 'The site did not hold any load in either run.'
       : a === null
-        ? `The later run held ${n(b!)} VUs. The baseline held none.`
+        ? `In the later run the site handled ${n(b!)} users at once. In the earlier one it held no load.`
         : b === null
-          ? `The later run held no stage. The baseline held ${n(a)} VUs.`
+          ? `In the later run the site held no load. In the earlier one it handled ${n(a)} users at once.`
           : a === b
-            ? `Both runs held ${n(a)} VUs.`
-            : `The later run held ${n(b)} VUs, ${b > a ? 'up' : 'down'} from ${n(a)}.`;
+            ? `The site handled ${n(a)} users at once in both runs.`
+            : `The site now handles ${n(b)} users at once, ${b > a ? 'up' : 'down'} from ${n(a)}.`;
 
   const shared = c.stages.filter((s) => shownNumber(s.overall.p95Ms.baseline) !== null && shownNumber(s.overall.p95Ms.later) !== null);
   const top = shared.reduce<StageComparison | null>((best, s) => (best === null || s.vus > best.vus ? s : best), null);
   if (top === null) return held;
   const before = shownNumber(top.overall.p95Ms.baseline)!;
   const after = shownNumber(top.overall.p95Ms.later)!;
-  if (before === after) return `${held} At ${n(top.vus)} VUs both measured a p95 of ${n(before)} ms.`;
-  const change = top.overall.p95Ms.percentChange;
-  const by = change === null || change === NOT_AVAILABLE ? '' : ` (${change})`;
-  return `${held} At ${n(top.vus)} VUs, the heaviest stage both ran, p95 latency ${after < before ? 'fell' : 'rose'} from ${n(before)} to ${n(after)} ms${by}.`;
+  if (before === after) return `${held} At ${n(top.vus)} users it answered just as fast, in ${n(before)} ms.`;
+  return `${held} At ${n(top.vus)} users it got ${after < before ? 'faster' : 'slower'}: ${n(after)} ms instead of ${n(before)} ms.`;
 }

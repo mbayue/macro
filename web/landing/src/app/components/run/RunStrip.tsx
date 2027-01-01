@@ -72,12 +72,12 @@ function WholeRun({
   const xTicks = runTicks(total);
 
   const desc =
-    `Average latency in milliseconds per second of load, ${bands.length} ${bands.length === 1 ? 'stage' : 'stages'} on one scale. ` +
+    `Average response time in milliseconds for each second of load, ${bands.length} ${bands.length === 1 ? 'stage' : 'stages'} on one scale. ` +
     bands
       .map((b) => {
         const rows = samples.filter((s) => s.x >= b.start && s.x < b.start + b.seconds);
         const worst = rows.reduce((top, r) => (r.y > top.y ? r : top), rows[0]!);
-        return `Stage ${b.index + 1}, ${b.vus} VUs: highest second ${fmtMs(worst.y)} ms on ${worst.route}`;
+        return `Stage ${b.index + 1}, ${b.vus} users: highest second ${fmtMs(worst.y)} ms on ${worst.route}`;
       })
       .join('. ') +
     (errorSeconds.length > 0 ? `. Requests failed during ${errorSeconds.length} seconds.` : '. No request failed.');
@@ -94,15 +94,15 @@ function WholeRun({
       endLabels={false}
       titleId="run-strip-title"
       descId="run-strip-desc"
-      title="Average latency per second, whole run"
+      title="Average response time each second, whole run"
       desc={desc}
-      emptyText="No per-second samples were stored for this run."
+      emptyText="No second-by-second readings were stored for this run."
       beforePaths={({ margin, plotHeight, plotWidth, x, compact }) => (
         <>
           {bands.map((b, i) => {
             const x0 = x(b.start);
             const x1 = Math.min(x(b.start + b.seconds), margin.left + plotWidth);
-            const label = compact ? String(b.index + 1) : `Stage ${b.index + 1} \u00B7 ${fmtGrouped(b.vus)} VUs`;
+            const label = compact ? String(b.index + 1) : `Stage ${b.index + 1} \u00B7 ${fmtGrouped(b.vus)} users`;
             return (
               <g key={b.index}>
                 {i % 2 === 1 ? (
@@ -149,7 +149,7 @@ export const RunStrip = memo(function RunStrip({
             Second by second
           </h2>
           <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-            Average latency each second, in ms{open === null ? ', on one scale for every stage' : ''}. Time counts seconds under load;
+            Average response time each second, in ms{open === null ? ', on one scale for every stage' : ''}. Time counts seconds under load;
             the pauses between stages are left out.{anyErrors ? ' Red ticks mark seconds with failed requests.' : ''}
           </p>
         </div>
@@ -180,7 +180,7 @@ export const RunStrip = memo(function RunStrip({
       ) : (
         <div className="flex flex-col gap-1">
           <h3 className="m-0 font-mono text-xs font-normal tracking-normal text-muted-foreground tabular-nums">
-            Stage {open.index + 1}, {fmtGrouped(open.vus)} VUs
+            Stage {open.index + 1}, {fmtGrouped(open.vus)} users
           </h3>
           <SecondChart stage={open} displayIndex={open.index + 1} routes={routes} leadRoute={leadRoute} />
         </div>

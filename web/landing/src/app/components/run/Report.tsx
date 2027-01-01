@@ -25,11 +25,13 @@ import { useApp } from '../../context.tsx';
 import { CopyButton } from '../CopyButton.tsx';
 import { type ApiError, getRunsForPlan, postRun, VERIFICATION_ERROR } from '../../lib/api.ts';
 import { downloadText } from '../../lib/export.ts';
+import { fmtGrouped } from '../../lib/format.ts';
 import { aiModel, canRerun, MAX_LISTED_RUNS, type RunListRow, runListRows } from '../../lib/report-view.ts';
 import { compareHref, runHref } from '../../router.ts';
 import { CompareView, type CompareViewError } from '../compare/CompareView.tsx';
 import { togglePickedRun } from '../compare/runs-table-view.ts';
 import { useRunComparison } from '../compare/useRunComparison.ts';
+import { plainReason } from './report-tabs.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 import { TurnstileBox, useTurnstile } from '../Turnstile.tsx';
 import { AlertRegion, Busy, StatusBadge, TableWrap } from '../ui.tsx';
@@ -85,7 +87,7 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
             <tr>
               <th scope="col">Stage</th>
               <th scope="col" className="num">
-                VUs
+                Users
               </th>
               <th scope="col">Verdict</th>
               {METRIC_HEADS.map((h) => (
@@ -111,7 +113,7 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
                 ) : (
                   <td colSpan={7} className="text-muted-foreground">
                     {s.status === 'error'
-                      ? `Stage failed${s.errorReason !== null ? `: ${s.errorReason}` : '.'}`
+                      ? `Stage failed${s.errorReason !== null ? `: ${plainReason(s.errorReason)}` : '.'}`
                       : 'This stage has no metrics.'}
                   </td>
                 )}
@@ -157,7 +159,7 @@ function RouteTable({ stage }: { stage: StageView }) {
           ))}
         </colgroup>
         <caption className="pt-2 text-left text-sm font-medium text-foreground">
-          Stage {stage.displayIndex} routes ({stage.vus} VUs)
+          Stage {stage.displayIndex} routes ({fmtGrouped(stage.vus)} users)
         </caption>
         <thead>
           <tr>
@@ -208,9 +210,9 @@ export const AiSection = memo(function AiSection({ report }: { report: CapacityR
 
       {m.withheld ? (
         <div className="flex max-w-[78ch] flex-col gap-1 rounded-md border border-warn px-4 py-3">
-          <p className="m-0 text-sm font-medium text-foreground">Number Guard withheld the AI explanation</p>
+          <p className="m-0 text-sm font-medium text-foreground">The AI explanation was held back</p>
           <p className="m-0 text-sm text-muted-foreground">
-            It used a number this run did not measure. The summary below is written by fixed code from the measured values instead.
+            It used a number this run did not measure. The summary below is written by fixed code from the measured values instead, not by the AI.
           </p>
         </div>
       ) : null}
@@ -228,7 +230,7 @@ export const AiSection = memo(function AiSection({ report }: { report: CapacityR
             <h3 className="m-0 font-sans text-[0.8125rem] font-medium tracking-normal text-muted-foreground">
               {m.withheld ? 'Summary from the measured values' : 'Explanation'}
             </h3>
-            <p className="m-0 max-w-[72ch] text-[0.9375rem] leading-relaxed text-foreground">{m.explanation}</p>
+            <p className="m-0 max-w-[72ch] text-[0.9375rem] leading-relaxed text-foreground">{plainReason(m.explanation)}</p>
           </div>
         ) : null}
         {m.suggestions.length > 0 ? (
@@ -239,7 +241,7 @@ export const AiSection = memo(function AiSection({ report }: { report: CapacityR
             <ol className="m-0 grid list-decimal gap-2 pl-5 text-[0.9375rem] leading-relaxed text-foreground marker:font-mono marker:text-xs marker:text-muted-foreground">
               {m.suggestions.map((s, i) => (
                 <li key={i} className="max-w-[72ch]">
-                  {s}
+                  {plainReason(s)}
                 </li>
               ))}
             </ol>
@@ -298,8 +300,8 @@ const ReportExport = memo(function ReportExport({ report }: { report: CapacityRe
 /** What was tested and under which limits, the IDs that identify it, and the exports. */
 export const ReportDetails = memo(function ReportDetails({ report }: { report: CapacityReport }) {
   const items: readonly { term: string; value: string; copy?: string }[] = [
-    { term: 'Target', value: report.target },
-    { term: 'Stop limits', value: `p95 ${report.thresholds.p95Ms} ms, errors ${report.thresholds.errorRatePct}%` },
+    { term: 'Site', value: report.target },
+    { term: 'Stop limits', value: `Response time ${fmtGrouped(report.thresholds.p95Ms)} ms, errors ${report.thresholds.errorRatePct}%` },
     { term: 'Sandbox runtime', value: report.runtime },
     { term: 'Run ID', value: report.runId, copy: 'run ID' },
     { term: 'Approved plan hash', value: report.planHash, copy: 'plan hash' },
@@ -580,10 +582,10 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
                   <th scope="col" role="columnheader">Run ID</th>
                   <th scope="col" role="columnheader">Status</th>
                   <th scope="col" role="columnheader" className="num">
-                    Safe capacity (VUs)
+                    Safe capacity (users)
                   </th>
                   <th scope="col" role="columnheader" className="num">
-                    Breaking point (VUs)
+                    Breaking point (users)
                   </th>
                 </tr>
               </thead>
@@ -616,8 +618,8 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
                       <td role="cell" data-label="Status">
                         <StatusBadge status={r.status} />
                       </td>
-                      <td role="cell" data-label="Safe capacity (VUs)" className="num font-mono tabular-nums">{r.safeCapacity}</td>
-                      <td role="cell" data-label="Breaking point (VUs)" className="num font-mono tabular-nums">{r.breakingPoint}</td>
+                      <td role="cell" data-label="Safe capacity (users)" className="num font-mono tabular-nums">{r.safeCapacity}</td>
+                      <td role="cell" data-label="Breaking point (users)" className="num font-mono tabular-nums">{r.breakingPoint}</td>
                     </tr>
                   );
                 })}

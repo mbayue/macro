@@ -69,10 +69,10 @@ export function TopContextBar() {
           <div className={cn('hidden min-w-0 items-center gap-2', pendingHost === null ? 'min-[1100px]:flex' : 'min-[1440px]:flex')}>
             <span
               className="min-w-0 truncate rounded-sm border border-[var(--ap-line-strong)] bg-surface px-2 py-[3px] font-mono text-xs leading-[1.2] text-foreground"
-              title={`The next test runs against ${state.target.host ?? 'the Demo Target'}`}
+              title={`The next test runs against ${state.target.host ?? 'the demo shop'}`}
               translate="no"
             >
-              {state.target.host ?? 'Demo Target'}
+              {state.target.host ?? 'Demo shop'}
             </span>
             <Badge variant={state.target.kind === 'verified' ? 'ok' : 'outline'} className="shrink-0 px-2 py-[3px] font-mono text-xs leading-[1.2]">
               {state.target.badgeLabel}
@@ -98,7 +98,7 @@ export function TopContextBar() {
         {state.quota !== null ? (
           <QuotaReadout quota={state.quota} />
         ) : state.quotaLoading ? (
-          <span className="hidden px-1 font-mono text-xs text-muted-foreground min-[1100px]:inline">Loading quota…</span>
+          <span className="hidden px-1 font-mono text-xs text-muted-foreground min-[1100px]:inline">Loading limits…</span>
         ) : null}
 
         <Button type="button" variant="outline" size="sm" onClick={actions.openQuickJump} className={CONTROL_CLASS}>

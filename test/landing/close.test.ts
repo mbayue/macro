@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { home, href, select } from './helpers.ts';
 
 describe('home page closing CTA', () => {
-  test('ends with Measure Safe Capacity before launch day, both theme backdrops, and Test Studio + Probe actions', async () => {
+  test('ends with Know your limit before launch day, both theme backdrops, and Test Studio + Probe actions', async () => {
     const h2 = await select(home, 'main > section.lp-atmo h2');
-    expect(h2.map((h) => h.text)).toEqual(['Measure Safe Capacity before launch day']);
+    expect(h2.map((h) => h.text)).toEqual(['Know your limit before launch day']);
 
     const light = await select(home, 'main > section.lp-atmo img.lp-atmo-bg-light');
     const dark = await select(home, 'main > section.lp-atmo img.lp-atmo-bg-dark');

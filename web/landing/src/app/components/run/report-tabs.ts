@@ -13,7 +13,7 @@ import {
   containmentLabel,
   currentStage,
   elapsedMs,
-  formatElapsed,
+  formatDuration,
   isTerminal,
   isWarnContainment,
   type RunModel,
@@ -133,7 +133,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   }
   const safeNote =
     safe !== null
-      ? `${safeStage ? `from stage ${safeStage.displayIndex} · ` : ''}highest under ${fmtCount(th.p95Ms)} ms p95 and ${th.errorRatePct}% errors`
+      ? `${safeStage ? `from stage ${safeStage.displayIndex} · ` : ''}highest within ${fmtGrouped(th.p95Ms)} ms and ${th.errorRatePct}% errors`
       : 'no stage stayed under both limits';
 
   const brk = report.headline.breakingPoint;
@@ -141,7 +141,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   const breakNote =
     brk !== null
       ? `${breakStage ? `from stage ${breakStage.displayIndex} · ` : ''}first stage over a limit overall`
-      : 'every stage stayed under both limits, all routes together';
+      : 'every stage stayed under both limits, all pages together';
 
   const firstRoute = report.headline.firstDegradedRoute;
   const where = firstRoute
@@ -151,17 +151,17 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   const routePath = model.routes.find((r) => r.id === firstRoute)?.path ?? 'this route';
   const routeNote = where?.r
     ? where.r.raw.p95 > th.p95Ms
-      ? `${routePath} alone: p95 ${where.r.display.p95} ms from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} VUs), limit ${fmtCount(th.p95Ms)} ms`
-      : `${routePath} alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} VUs), limit ${th.errorRatePct}%`
+      ? `${routePath} alone: ${where.r.display.p95} ms from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${fmtCount(th.p95Ms)} ms`
+      : `${routePath} alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${th.errorRatePct}%`
     : firstRoute !== null
-      ? `exceeded stop thresholds (${fmtCount(th.p95Ms)} ms p95 / ${th.errorRatePct}% errors)`
-      : 'no single route went over a limit';
+      ? `over a stop limit (${fmtCount(th.p95Ms)} ms or ${th.errorRatePct}% errors)`
+      : 'no single page went over a limit';
 
   let peakStage: ReportStageView | undefined;
   for (const s of ran) {
     if (!peakStage || s.vus > peakStage.vus) peakStage = s;
   }
-  const elapsed = formatElapsed(elapsedMs(model.run, now));
+  const elapsed = formatDuration(elapsedMs(model.run, now));
   const stageWord = planned === 1 ? 'stage' : 'stages';
   const peakNote = peakStage
     ? `from stage ${peakStage.displayIndex} · ${ran.length} of ${planned} ${stageWord} · ${elapsed} in total`
@@ -170,23 +170,23 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   return [
     {
       id: 'stage-or-safe',
-      label: 'Safe capacity (VUs)',
+      label: 'Safe capacity',
       value: displaySafeCapacity(safe),
-      unit: safe !== null ? 'VUs' : null,
+      unit: safe !== null ? 'users' : null,
       sourceNote: safeNote,
       tone: 'live',
     },
     {
       id: 'p95-or-breaking',
-      label: 'Breaking point (VUs)',
+      label: 'Breaking point',
       value: displayBreakingPoint(brk),
-      unit: brk !== null ? 'VUs' : null,
+      unit: brk !== null ? 'users' : null,
       sourceNote: breakNote,
       tone: brk === null ? 'neutral' : 'bad',
     },
     {
       id: 'error-or-route',
-      label: 'First degraded route',
+      label: 'First page over a limit',
       value: displayFirstDegradedRoute(firstRoute),
       unit: null,
       sourceNote: routeNote,
@@ -196,7 +196,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
       id: 'safe-or-peak',
       label: 'Tested up to',
       value: peakStage ? fmtCount(peakStage.vus) : DASH,
-      unit: peakStage ? 'VUs' : null,
+      unit: peakStage ? 'users' : null,
       sourceNote: peakNote,
       tone: 'neutral',
     },
@@ -236,7 +236,7 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
         : 0;
 
   const p95Note = done
-    ? `from stage ${done.index + 1}${limit ? ` · limit ${fmtMs(limit.p95Ms)} ms` : ''}`
+    ? `from stage ${done.index + 1} · 95% of requests were faster${limit ? ` · limit ${fmtMs(limit.p95Ms)} ms` : ''}`
     : `${limit ? `limit ${fmtMs(limit.p95Ms)} ms · ` : ''}after stage 1 ends`;
 
   const errNote = done
@@ -252,14 +252,14 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
       id: 'stage-or-safe',
       label: cur ? (cur.total !== null ? `Stage ${cur.position} of ${cur.total}` : `Stage ${cur.position}`) : 'Starting',
       value: cur ? fmtCount(cur.vus) : DASH,
-      unit: cur ? 'VUs' : null,
+      unit: cur ? 'users' : null,
       sourceNote: stageNote,
       tone: running ? 'live' : 'neutral',
       ...(progress !== undefined ? { progress } : {}),
     },
     {
       id: 'p95-or-breaking',
-      label: done ? `p95 at stage ${done.index + 1}` : 'p95 latency',
+      label: done ? `Response time at stage ${done.index + 1}` : 'Response time',
       value: m ? `${fmtMs(m.p95)} ms` : DASH,
       unit: null,
       sourceNote: p95Note,
@@ -277,7 +277,7 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
       id: 'safe-or-peak',
       label: 'Safe capacity so far',
       value: safeStage !== null ? fmtCount(safeStage.vus) : DASH,
-      unit: safeStage !== null ? 'VUs' : null,
+      unit: safeStage !== null ? 'users' : null,
       sourceNote: safeNote,
       tone: 'neutral',
     },
@@ -290,10 +290,21 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
  */
 export function plainReason(text: string): string {
   return text
+    // Reasons stored before the server itself wrote them in plain words.
+    .replace('No valid Supervisor_Agent decision was received; the Stage_Verdict was applied alone.', 'The supervisor (AI) gave no usable answer, so the stage result alone decided.')
+    .replace('The Stage_Verdict was fail, which overrode the Supervisor_Agent decision to continue.', 'The stage failed, so the run stopped even though the supervisor (AI) said to continue.')
+    .replace('macro-api restarted', 'Macro restarted during the run.')
+    .replace('first degraded route:', 'first page over a limit:')
+    .replace('failed the Stop_Thresholds', 'went over a stop limit')
+    .replace(/on the Supervisor_Agent's decision/g, 'because the supervisor (AI) decided to stop')
+    // The AI writes p95 and VU counts in its reasons.
+    .replace(/\bp95(?: latency| response time)?\b/g, (_m, at: number, all: string) => (at === 0 || /[.!?] $/.test(all.slice(0, at)) ? 'Response time' : 'response time'))
+    .replace(/\bVUs\b/g, 'users')
+    .replace(/\bVU count\b/g, 'number of users')
     .replace(/the Supervisor_Agent's decision/g, 'the supervisor (AI) decision')
     .replace(/Supervisor_Agent/g, 'supervisor (AI)')
-    .replace(/Stop_Thresholds?/g, 'stop thresholds')
-    .replace(/Stage_Verdicts?/g, 'stage verdict')
+    .replace(/Stop_Thresholds?/g, 'stop limits')
+    .replace(/Stage_Verdicts?/g, 'stage result')
     .replace(/\b([A-Z][a-z]+)_([A-Z][a-z]+)\b/g, (_m, a: string, b: string) => `${a.toLowerCase()} ${b.toLowerCase()}`)
     // Lower case inside a sentence only: "Stopped after stage 2", but "Stage 5 failed" at the start.
     .replace(/(?<=[^\s.!?:] )Stage (\d)/g, 'stage $1');
@@ -307,7 +318,7 @@ export function verdictLine(report: CapacityReport, routes: readonly { id: strin
   const { safeCapacity: safe, breakingPoint: brk, firstDegradedRoute: route } = report.headline;
   const th = report.thresholds;
   const measured = report.stages.filter((s) => s.overall !== null);
-  if (measured.length === 0) return 'No stage produced metrics, so this run has no capacity answer.';
+  if (measured.length === 0) return 'No stage was measured, so this run cannot say how many users the site can take.';
   const fmtN = fmtGrouped;
   const top = Math.max(...measured.map((s) => s.vus));
   const brkStage = brk === null ? undefined : measured.find((s) => s.vus === brk && s.verdict === 'fail');
@@ -386,8 +397,8 @@ export function buildAuditLogModel(model: RunModel): AuditLogModel {
       decision: d.decision,
       decisionTone: d.decision === 'continue' ? 'ok' : 'warn',
       source: d.source,
-      sourceLabel: d.source === 'agent' ? 'supervisor (AI)' : 'fixed fallback rule',
-      reason: d.reason,
+      sourceLabel: d.source === 'agent' ? 'supervisor (AI)' : 'fixed rule',
+      reason: plainReason(d.reason),
       reasonWithheld: d.reasonWithheld,
       withheldNote: d.reasonWithheld ? AI_WITHHELD_NOTE : null,
     }));
@@ -418,7 +429,7 @@ export function buildAuditLogModel(model: RunModel): AuditLogModel {
 
   return {
     gate: {
-      verdictLabel: hasApproval ? 'Accepted by Policy Gate' : 'Not recorded',
+      verdictLabel: hasApproval ? 'Passed the policy gate' : 'Not recorded',
       verdictTone: hasApproval ? 'ok' : 'neutral',
       runId: model.run.id,
       status: model.run.status,

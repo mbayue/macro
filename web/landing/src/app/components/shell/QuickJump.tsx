@@ -60,16 +60,16 @@ export function QuickJump() {
       open={state.quickJumpOpen}
       onOpenChange={actions.setQuickJumpOpen}
       title="Quick Jump"
-      description="Jump to an app route, recent run, or workspace action."
+      description="Go to a screen or a recent run, or start an action."
       initialFocus={inputRef}
       finalFocus={resolveFinalFocus}
     >
       <Command label="Quick Jump" loop>
-        <CommandInput ref={inputRef} autoFocus placeholder="Jump to a route, recent run, or action…" />
+        <CommandInput ref={inputRef} autoFocus placeholder="Go to a screen, recent run, or action…" />
         <CommandList>
-          <CommandEmpty>No matching routes, runs, or actions.</CommandEmpty>
+          <CommandEmpty>Nothing matches.</CommandEmpty>
 
-          <CommandGroup heading="Routes">
+          <CommandGroup heading="Screens">
             <CommandItem
               value="route:test-studio"
               keywords={['home', 'new', 'planner', 'studio']}

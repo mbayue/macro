@@ -34,16 +34,16 @@ export const AuditLog = memo(function AuditLog({
 
         <dl className="m-0 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-0.5 bg-surface px-4 py-3">
-            <dt className="text-xs text-muted-foreground">Target</dt>
+            <dt className="text-xs text-muted-foreground">Site</dt>
             <dd className="m-0 min-w-0 font-mono text-xs break-all text-foreground">
               {gate.target ?? 'Not recorded'}
             </dd>
           </div>
           <div className="flex min-w-0 flex-col gap-0.5 bg-surface px-4 py-3">
-            <dt className="text-xs text-muted-foreground">Stop thresholds</dt>
+            <dt className="text-xs text-muted-foreground">Stop limits</dt>
             <dd className="m-0 min-w-0 font-mono text-xs text-foreground tabular-nums">
               {gate.stopThresholds
-                ? `p95 ${fmtMs(gate.stopThresholds.p95Ms)} ms · errors ${gate.stopThresholds.errorRatePct}%`
+                ? `Response time ${fmtMs(gate.stopThresholds.p95Ms)} ms · errors ${gate.stopThresholds.errorRatePct}%`
                 : 'Not recorded'}
             </dd>
           </div>

@@ -21,12 +21,12 @@ import { fmtUtc } from './format.ts';
 
 export const AI_WITHHELD_NOTE = 'AI explanation withheld: unverified number';
 /** The server reports a removed suggestion with the same note as a withheld explanation; say which it was. */
-export const AI_SUGGESTION_REMOVED_NOTE = 'Number Guard removed a suggestion that used a number this run did not measure.';
+export const AI_SUGGESTION_REMOVED_NOTE = 'One AI suggestion was removed because it used a number this run did not measure.';
 /** The note the reporter puts in `ai.notes` when it removed a suggestion (reports from before this string used AI_WITHHELD_NOTE). */
 const SERVER_SUGGESTION_REMOVED_NOTE = 'AI suggestion removed: unverified number';
 export const AI_UNAVAILABLE_NOTE = 'AI explanation unavailable';
 export const AI_PENDING_NOTE = 'AI explanation pending';
-export const AI_NO_METRICS_NOTE = 'No AI explanation was requested because no Stage produced metrics.';
+export const AI_NO_METRICS_NOTE = 'No AI explanation was requested because no stage was measured.';
 export const MAX_LISTED_RUNS = 20;
 
 // ----------------------------------------------------- pure view model ----
@@ -70,19 +70,19 @@ export function headlineItems(report: CapacityReport): HeadlineItem[] {
   const h = report.headline;
   return [
     {
-      label: 'Safe capacity (VUs)',
+      label: 'Safe capacity (users)',
       value: displaySafeCapacity(h.safeCapacity),
       tone: h.safeCapacity === null ? 'bad' : 'ok',
       key: true,
     },
     {
-      label: 'Breaking point (VUs)',
+      label: 'Breaking point (users)',
       value: displayBreakingPoint(h.breakingPoint),
       tone: h.breakingPoint === null ? 'neutral' : 'bad',
       key: true,
     },
     {
-      label: 'First degraded route',
+      label: 'First page over a limit',
       value: displayFirstDegradedRoute(h.firstDegradedRoute),
       tone: h.firstDegradedRoute === null ? 'neutral' : 'warn',
       key: true,
@@ -94,10 +94,10 @@ export function headlineItems(report: CapacityReport): HeadlineItem[] {
 
 const EVENT_LABELS: Record<ContainmentType, string> = {
   sandbox_created: 'Sandbox created',
-  egress_blocked: 'Egress blocked',
-  memory_cap_hit: 'Memory cap hit',
-  time_cap_hit: 'Time cap hit',
-  sandbox_killed: 'Sandbox killed',
+  egress_blocked: 'Connection blocked',
+  memory_cap_hit: 'Memory limit reached',
+  time_cap_hit: 'Time limit reached',
+  sandbox_killed: 'Sandbox ended',
   sandbox_removed: 'Sandbox removed',
   runner_created: 'Runner created',
   runner_deleted: 'Runner deleted',
@@ -108,7 +108,7 @@ export function isWarningEvent(type: ContainmentType): boolean {
   return type === 'egress_blocked' || type === 'memory_cap_hit' || type === 'time_cap_hit';
 }
 
-/** Plain wording for one Containment_Event, e.g. `Egress blocked: example.com:443`. */
+/** Plain wording for one Containment_Event, e.g. `Connection blocked: example.com:443`. */
 export function eventText(ev: ReportEvent): string {
   const base = EVENT_LABELS[ev.type] ?? String(ev.type);
   const target = ev.host !== undefined ? (ev.port !== undefined ? `${ev.host}:${ev.port}` : ev.host) : null;

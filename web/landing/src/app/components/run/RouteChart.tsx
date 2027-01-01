@@ -1,5 +1,5 @@
 /**
- * p95 latency per route, one point per finished stage, against the plan's stop limit.
+ * Response time per route, one point per finished stage, against the plan's stop limit.
  * The route with the highest latest p95 is drawn in the accent; the others stay quiet.
  * Metrics only exist for finished stages, so a running stage shows no point yet.
  */
@@ -34,8 +34,8 @@ export const RouteChart = memo(function RouteChart({
 
   const desc =
     series.length === 0
-      ? 'No stage has finished yet, so there is no latency to draw.'
-      : `p95 latency in milliseconds per route after each finished stage. Stop limit ${fmtMs(limitMs)} ms. ` +
+      ? 'No stage has finished yet, so there is nothing to draw.'
+      : `Response time in milliseconds per route after each finished stage. Stop limit ${fmtMs(limitMs)} ms. ` +
         series
           .map((s) => {
             const name = routes?.find((r) => r.id === s.route)?.path ?? s.route;
@@ -62,9 +62,9 @@ export const RouteChart = memo(function RouteChart({
       routes={routes}
       titleId="route-chart-title"
       descId="route-chart-desc"
-      title="p95 latency per route"
+      title="Response time per route"
       desc={desc}
-      emptyText="Latency appears here when stage 1 finishes."
+      emptyText="Response times appear here when stage 1 finishes."
       beforePaths={({ margin, plotWidth, y }) => (
         <>
           <line
@@ -77,7 +77,7 @@ export const RouteChart = memo(function RouteChart({
             y2={y(limitMs)}
           />
           <text className="fill-bad font-mono text-[11px] tabular-nums" x={margin.left + 8} y={y(limitMs) - 8}>
-            stop threshold {fmtMs(limitMs)} ms
+            stop limit {fmtMs(limitMs)} ms
           </text>
         </>
       )}

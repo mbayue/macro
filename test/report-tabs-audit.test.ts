@@ -132,7 +132,7 @@ describe('buildKpiStripItems', () => {
       sourceNote: 'preparing the first sandbox',
       progress: 0,
     });
-    expect(items[1]?.label).toBe('p95 latency');
+    expect(items[1]?.label).toBe('Response time');
     expect(items[1]?.value).toBe('\u2013');
     expect(items[1]?.sourceNote).toContain('after stage 1 ends');
     expect(items[1]?.sourceNote).toContain('1200 ms');
@@ -187,14 +187,14 @@ describe('buildKpiStripItems', () => {
     expect(items[0]).toMatchObject({
       label: 'Stage 2 of 3',
       value: '50',
-      unit: 'VUs',
+      unit: 'users',
       tone: 'live',
       progress: 0.5,
     });
     expect(items[0]?.sourceNote).toContain('from stage 2');
     expect(items[0]?.sourceNote).toContain('15 s of 30 s');
 
-    expect(items[1]?.label).toBe('p95 at stage 1');
+    expect(items[1]?.label).toBe('Response time at stage 1');
     expect(items[1]?.value).toBe('320 ms');
     expect(items[1]?.sourceNote).toContain('from stage 1');
     expect(items[1]?.sourceNote).toContain('limit 1200 ms');
@@ -206,7 +206,7 @@ describe('buildKpiStripItems', () => {
 
     expect(items[3]?.label).toBe('Safe capacity so far');
     expect(items[3]?.value).toBe('25');
-    expect(items[3]?.unit).toBe('VUs');
+    expect(items[3]?.unit).toBe('users');
     expect(items[3]?.sourceNote).toContain('from stage 1');
 
     // Between two stages the bar stays, full, and the note says why; both go when the run ends.
@@ -270,23 +270,23 @@ describe('buildKpiStripItems', () => {
     expect(items).toHaveLength(4);
 
     expect(items[0]).toMatchObject({
-      label: 'Safe capacity (VUs)',
+      label: 'Safe capacity',
       value: '50',
-      unit: 'VUs',
+      unit: 'users',
       tone: 'live',
     });
     expect(items[0]?.sourceNote).toContain('from stage 2');
 
     expect(items[1]).toMatchObject({
-      label: 'Breaking point (VUs)',
+      label: 'Breaking point',
       value: '100',
-      unit: 'VUs',
+      unit: 'users',
       tone: 'bad',
     });
     expect(items[1]?.sourceNote).toContain('from stage 3');
 
     expect(items[2]).toMatchObject({
-      label: 'First degraded route',
+      label: 'First page over a limit',
       value: 'store_checkout',
       unit: null,
       tone: 'warn',
@@ -297,12 +297,12 @@ describe('buildKpiStripItems', () => {
     expect(items[3]).toMatchObject({
       label: 'Tested up to',
       value: '100',
-      unit: 'VUs',
+      unit: 'users',
       tone: 'neutral',
     });
     expect(items[3]?.sourceNote).toContain('from stage 3');
     expect(items[3]?.sourceNote).toContain('3 of 3 stages');
-    expect(items[3]?.sourceNote).toContain('01:35');
+    expect(items[3]?.sourceNote).toContain('1 min 35 s');
   });
 
   test('handles report with no safe capacity and no breaking point / degraded route cleanly', () => {
@@ -424,7 +424,7 @@ describe('buildAuditLogModel', () => {
     const audit = buildAuditLogModel(model);
 
     expect(audit.gate).toEqual({
-      verdictLabel: 'Accepted by Policy Gate',
+      verdictLabel: 'Passed the policy gate',
       verdictTone: 'ok',
       runId: 'run_audit_1',
       status: 'halted',
@@ -458,8 +458,8 @@ describe('buildAuditLogModel', () => {
         decision: 'stop',
         decisionTone: 'warn',
         source: 'fallback',
-        sourceLabel: 'fixed fallback rule',
-        reason: 'p95 exceeded threshold',
+        sourceLabel: 'fixed rule',
+        reason: 'Response time exceeded threshold',
         reasonWithheld: true,
         withheldNote: AI_WITHHELD_NOTE,
       },
@@ -482,7 +482,7 @@ describe('buildAuditLogModel', () => {
         ts: Date.UTC(2026, 4, 21, 14, 4, 15),
         utc: '2026-05-21 14:04:15 UTC',
         type: 'egress_blocked',
-        label: 'Egress blocked',
+        label: 'Connection blocked',
         warn: true,
         target: '169.254.169.254:80',
         stageNumber: 2,
@@ -539,9 +539,17 @@ describe('buildAuditLogModel', () => {
 });
 
 describe('plainReason, verdictLine, and revision keys', () => {
+  test('plainReason puts the AI\'s p95 and VUs, and older stored reasons, into plain words', () => {
+    expect(plainReason('p95 410 ms at 200 VUs is fine. p95 latency may climb; the p95 limit is near.')).toBe(
+      'Response time 410 ms at 200 users is fine. Response time may climb; the response time limit is near.',
+    );
+    expect(plainReason('Stage 5 failed the Stop_Thresholds.')).toBe('Stage 5 went over a stop limit.');
+    expect(plainReason('macro-api restarted')).toBe('Macro restarted during the run.');
+  });
+
   test('plainReason translates requirement terms into plain language', () => {
     expect(plainReason("Stopped after Stage 2 by the Supervisor_Agent's decision over Stop_Thresholds.")).toBe(
-      'Stopped after stage 2 by the supervisor (AI) decision over stop thresholds.',
+      'Stopped after stage 2 by the supervisor (AI) decision over stop limits.',
     );
   });
 
@@ -703,14 +711,14 @@ describe('KpiStrip and SignatureTiles rendering', () => {
     expect(stripHtml).not.toContain('sticky');
     expect(stripHtml).toContain('border-bar');
     expect(stripHtml).toContain('flex-wrap');
-    expect(stripHtml).toContain('Safe capacity (VUs)');
-    expect(stripHtml).toContain('50 VUs');
+    expect(stripHtml).toContain('Safe capacity');
+    expect(stripHtml).toContain('50 users');
     expect(stripHtml).toContain('from stage 2');
     expect(stripHtml).toContain('from stage 3');
     expect(stripHtml).not.toMatch(/\sstyle=/i);
 
     const tilesHtml = renderToStaticMarkup(createElement(SignatureTiles, { items, reportMode: true }));
-    expect(tilesHtml).toContain('Safe capacity (VUs)');
+    expect(tilesHtml).toContain('Safe capacity');
     expect(tilesHtml).toContain('from stage 2');
     expect(tilesHtml).not.toMatch(/\sstyle=/i);
   });
@@ -772,7 +780,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     const routeHtml = renderToStaticMarkup(
       createElement(RouteChart, { stages: [stageView], plan, limitMs: 1200, routes }),
     );
-    expect(routeHtml).toContain('p95 latency per route');
+    expect(routeHtml).toContain('Response time per route');
     expect(routeHtml).toContain('font-mono');
     expect(routeHtml).toContain('>/checkout<');
     expect(routeHtml).toContain('>/<');
@@ -781,7 +789,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     const secondHtml = renderToStaticMarkup(
       createElement(SecondChart, { stage: stageView, displayIndex: 1, routes }),
     );
-    expect(secondHtml).toContain('Average latency per second, stage 1');
+    expect(secondHtml).toContain('Average response time each second, stage 1');
     expect(secondHtml).toContain('font-mono');
     expect(secondHtml).toContain('>/checkout<');
     expect(secondHtml).toContain('>/<');
@@ -830,7 +838,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
 
     const html = renderToStaticMarkup(createElement(RouteChart, { stages, plan, limitMs: 1200, routes }));
     expect(html).toContain('aria-labelledby="route-chart-title route-chart-desc"');
-    expect(html).toContain('<title id="route-chart-title">p95 latency per route</title>');
+    expect(html).toContain('<title id="route-chart-title">Response time per route</title>');
     expect(html).toContain('<desc id="route-chart-desc">');
     expect(html).toContain('Stop limit 1200 ms.');
     expect(html).toContain('font-mono text-[11px] tabular-nums');
@@ -839,7 +847,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     expect(html).toContain('>Stage 3<');
     expect(html).toContain('stroke-bad');
     expect(html).toContain('stroke-dasharray="6 5"');
-    expect(html).toContain('stop threshold 1200 ms');
+    expect(html).toContain('stop limit 1200 ms');
     expect(html).toContain('stroke-accent-text');
     expect(html).toContain('fill-accent-text');
     expect(html).toContain('fill-bar');
@@ -870,9 +878,9 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     expect(threeRouteHtml).toContain('>/cart<');
 
     const emptyHtml = renderToStaticMarkup(createElement(RouteChart, { stages: [], plan, limitMs: 1200, routes }));
-    expect(emptyHtml).toContain('No stage has finished yet, so there is no latency to draw.');
-    expect(emptyHtml).toContain('Latency appears here when stage 1 finishes.');
-    expect(emptyHtml).toContain('stop threshold 1200 ms');
+    expect(emptyHtml).toContain('No stage has finished yet, so there is nothing to draw.');
+    expect(emptyHtml).toContain('Response times appear here when stage 1 finishes.');
+    expect(emptyHtml).toContain('stop limit 1200 ms');
     expect(emptyHtml).not.toMatch(/\sstyle=/i);
   });
 
@@ -900,7 +908,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
 
     const html = renderToStaticMarkup(createElement(SecondChart, { stage: stageWithErrors, displayIndex: 2, routes }));
     expect(html).toContain('aria-labelledby="second-chart-title-2 second-chart-desc-2"');
-    expect(html).toContain('<title id="second-chart-title-2">Average latency per second, stage 2</title>');
+    expect(html).toContain('<title id="second-chart-title-2">Average response time each second, stage 2</title>');
     expect(html).toContain('<desc id="second-chart-desc-2">');
     expect(html).toContain('Requests failed during these seconds: 4, 12.');
     expect(html).toContain('font-mono text-[11px] tabular-nums');
@@ -923,8 +931,8 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     const emptyHtml = renderToStaticMarkup(
       createElement(SecondChart, { stage: { ...stageWithErrors, samples: [] }, displayIndex: 2, routes }),
     );
-    expect(emptyHtml).toContain('Stage 2 has no per-second samples.');
-    expect(emptyHtml).toContain('No per-second samples were stored for this stage.');
+    expect(emptyHtml).toContain('Stage 2 has no second-by-second readings.');
+    expect(emptyHtml).toContain('No second-by-second readings were stored for this stage.');
     expect(emptyHtml).not.toMatch(/\sstyle=/i);
   });
 

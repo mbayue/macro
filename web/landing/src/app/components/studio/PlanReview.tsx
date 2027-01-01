@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useApp } from '../../context.tsx';
 import { deckStagesFromPlan } from '../../lib/deck.ts';
 import { fmtGrouped, parseErrorText } from '../../lib/format.ts';
-import { formatElapsed } from '../../lib/run-view.ts';
+import { formatDuration } from '../../lib/run-view.ts';
 import { LoadDeckPanel } from '../deck/LoadDeck.tsx';
 import { TableWrap, ViolationsTable } from '../ui.tsx';
 import {
@@ -59,7 +59,7 @@ export function PlanBrief({
         {text}
       </p>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="text-muted-foreground">Target</span>
+        <span className="text-muted-foreground">Site</span>
         <span className="font-mono text-xs break-all text-foreground">{origin}</span>
       </p>
     </TelemetryPanel>
@@ -91,7 +91,7 @@ export function PlanReview({
   // Announce the outcome and move focus to the review once, when it appears.
   useEffect(() => {
     if (res.parseError) announce('The drafted plan could not be read. It cannot be approved.');
-    else if (plan !== null && rejected) announce('The plan was rejected by the policy gate.');
+    else if (plan !== null && rejected) announce('The plan was rejected because it breaks the rules.');
     else if (approvable) announce('Plan ready for review.');
     heading.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,7 +156,7 @@ export function PlanReview({
             </TelemetryPanel>
           ) : !approvable ? (
             <TelemetryPanel ticks="bar">
-              <p className="text-sm text-foreground">This plan has no policy result, so it cannot be approved.</p>
+              <p className="text-sm text-foreground">This plan was not checked against the rules, so it cannot be approved.</p>
             </TelemetryPanel>
           ) : null}
 
@@ -195,12 +195,12 @@ function PlanDetails({
         heading={plan.name}
         headingId="plan-deck-heading"
         title={`Planned load by stage: ${plan.name}`}
-        aside={`${plan.stages.length} ${plan.stages.length === 1 ? 'stage' : 'stages'}, ${formatElapsed(totalSec * 1000)} of load`}
+        aside={`${plan.stages.length} ${plan.stages.length === 1 ? 'stage' : 'stages'}, ${formatDuration(totalSec * 1000)} of load`}
         stages={stages}
         limits={plan.stopThresholds}
       >
         <p className="m-0 max-w-[72ch] text-sm text-foreground">
-          The run stops early if p95 latency goes over{' '}
+          The run stops early if more than 5% of requests take longer than{' '}
           <strong className="font-mono font-medium tabular-nums">{fmt(plan.stopThresholds.p95Ms)} ms</strong> or the error rate
           goes over <strong className="font-mono font-medium tabular-nums">{plan.stopThresholds.errorRatePct}%</strong>.
         </p>
@@ -218,7 +218,7 @@ function PlanDetails({
 
         <div className="flex flex-col gap-2">
           <h3 className="m-0 font-sans text-[0.8125rem] font-medium tracking-normal text-muted-foreground">
-            What each virtual user does
+            What each user does
           </h3>
           <TableWrap label="Journey">
             {/* Explicit roles: on phones the rows are laid out as cards, which can drop table semantics. */}
@@ -257,7 +257,7 @@ function PlanDetails({
                         </td>
                       ) : (
                         <td className="text-muted-foreground" role="cell" data-wide>
-                          Not in the route catalog
+                          Not a page this test may use
                         </td>
                       )}
                       <td className="num font-mono tabular-nums" role="cell" data-label="Chance (%)">

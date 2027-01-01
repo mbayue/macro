@@ -45,7 +45,7 @@ export const SUPERVISOR_SYSTEM_PROMPT = [
   '- decision "continue" when latency and errors are comfortably inside the thresholds and throughput still grows with the VUs.',
   '- A Stage with verdict fail always ends the run no matter what you answer.',
   '',
-  'reason: plain text of 1 to 500 characters, one or two sentences. Quote numbers exactly as written in the user message, for example "p95 410 ms". Never calculate, round, estimate, or invent a number: do not write sums, differences, ratios, or percent changes. If you are unsure, write the reason without numbers. Call throttled responses "rate-limit responses" and never write the HTTP status code number of a throttled response.',
+  'reason: plain text of 1 to 500 characters, one or two sentences. Quote numbers exactly as written in the user message, for example "410 ms". Say "users", not "VUs", and "response time", not "p95" or "latency". Never calculate, round, estimate, or invent a number: do not write sums, differences, ratios, or percent changes. If you are unsure, write the reason without numbers. Call throttled responses "rate-limit responses" and never write the HTTP status code number of a throttled response.',
 ].join('\n');
 
 export function decideNextStageTool(): ToolDefinition {

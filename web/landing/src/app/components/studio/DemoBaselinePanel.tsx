@@ -20,10 +20,10 @@ export function DemoBaselinePanel({ demoTrends }: DemoBaselinePanelProps) {
           id="demo-baseline-heading"
           className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground"
         >
-          30-day demo baseline
+          The demo shop, last 30 days
         </h2>
         <p className="text-sm text-muted-foreground">
-          Observed across public demo runs over the last 30 days.{' '}
+          Average response time and errors across public demo runs.{' '}
           {shown.some((r) => r.status === 'spiky')
             ? 'Spiky means the slowest request took at least five times the average.'
             : null}
@@ -38,7 +38,7 @@ export function DemoBaselinePanel({ demoTrends }: DemoBaselinePanelProps) {
               <dt className="font-mono text-muted-foreground">{r.route}</dt>
               <dd className="m-0 flex flex-wrap items-center justify-end gap-2 font-mono text-foreground tabular-nums">
                 <span>
-                  {r.avgMs !== null ? `${Math.round(r.avgMs)} ms` : 'n/a'} · {errPct}% err
+                  {r.avgMs !== null ? `${Math.round(r.avgMs)} ms` : 'n/a'} · {errPct}% errors
                 </span>
                 <Badge variant={health === 'degraded' ? 'destructive' : health === 'spiky' ? 'warn' : 'ok'}>
                   {health}

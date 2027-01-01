@@ -70,7 +70,7 @@ describe('Property 25: Run comparison', () => {
       fc.property(arbRun, arbRun, (a, b) => {
         const result = compareRuns(input('run-a', a.startedAt, a.rows, HASH_A), input('run-b', b.startedAt, b.rows, HASH_B));
         expect(result).toEqual({ kind: 'different_plan', message: DIFFERENT_PLAN_MESSAGE });
-        expect(DIFFERENT_PLAN_MESSAGE).toContain('same approved Test_Plan');
+        expect(DIFFERENT_PLAN_MESSAGE).toContain('same approved plan');
       }),
       { numRuns: 100 },
     );

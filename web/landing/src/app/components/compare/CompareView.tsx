@@ -161,7 +161,7 @@ export const CompareView = memo(function CompareView({
         <div className="flex flex-col gap-1.5">
           <p className="m-0 max-w-[72ch] text-sm text-foreground">{plainReason(comparison.message)}</p>
           <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
-            Metrics and stage breakdowns cannot be compared side by side unless both runs used the same approved Test Plan.
+            Metrics and stage breakdowns cannot be compared side by side unless both runs used the same approved plan.
           </p>
         </div>
         <CompareNavigationLinks a={a} b={b} />
@@ -237,7 +237,7 @@ export const CompareView = memo(function CompareView({
           <LoadDeckPanel
             heading="Same load, both runs"
             headingId="compare-deck-heading"
-            title="Load and p95 latency by stage, later run against the baseline"
+            title="Users and response time by stage, later run against the baseline"
             note={
               <>
                 The solid deck is the later run and the dashed one the baseline. The deck that sinks less answered faster under the
@@ -248,14 +248,14 @@ export const CompareView = memo(function CompareView({
             ghostP95={deck.ghostP95}
             limits={limits ?? null}
           >
-            <TableWrap label="p95 latency by stage">
+            <TableWrap label="Response time by stage">
               <table className="data-table w-full min-w-[430px] [&_thead_th]:whitespace-normal">
-                <caption className="sr-only">Overall p95 latency and error rate by stage in both runs</caption>
+                <caption className="sr-only">Overall response time and error rate by stage in both runs</caption>
                 <thead>
                   <tr>
                     <th scope="col">Stage</th>
-                    <th scope="col" className="num">p95 before (ms)</th>
-                    <th scope="col" className="num">p95 later (ms)</th>
+                    <th scope="col" className="num">Response time before (ms)</th>
+                    <th scope="col" className="num">Response time later (ms)</th>
                     <th scope="col" className="num">Change</th>
                     <th scope="col" className="num">Error rate before</th>
                     <th scope="col" className="num">Error rate later</th>
@@ -265,7 +265,7 @@ export const CompareView = memo(function CompareView({
                   {comparison.stages.map((st) => (
                     <tr key={st.index}>
                       <th scope="row" className="font-mono font-normal whitespace-nowrap tabular-nums">
-                        {st.displayIndex} <span className="text-muted-foreground">· {fmtGrouped(st.vus)} VUs</span>
+                        {st.displayIndex} <span className="text-muted-foreground">· {fmtGrouped(st.vus)} users</span>
                       </th>
                       {[
                         st.overall.p95Ms.baseline,
@@ -284,7 +284,7 @@ export const CompareView = memo(function CompareView({
               </table>
             </TableWrap>
             <p className="m-0 max-w-[72ch] text-xs text-muted-foreground">
-              Lower p95 is better. Two runs of the same plan always differ a little, so run it again before trusting a small change.
+              Response time is the time 95% of requests stayed under, so lower is better. Two runs of the same plan always differ a little, so run it again before trusting a small change.
             </p>
           </LoadDeckPanel>
 
@@ -309,7 +309,7 @@ function StageDetail({ stage }: { stage: StageComparison }) {
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <span className="text-sm font-medium text-foreground">Stage {stage.displayIndex}</span>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            {fmtGrouped(stage.vus)} VUs, {stage.routes.length} {stage.routes.length === 1 ? 'route' : 'routes'}
+            {fmtGrouped(stage.vus)} users, {stage.routes.length} {stage.routes.length === 1 ? 'route' : 'routes'}
           </span>
         </span>
         <ChevronDownIcon
@@ -321,7 +321,7 @@ function StageDetail({ stage }: { stage: StageComparison }) {
         <TableWrap label={`Stage ${stage.displayIndex} comparison`}>
           <table className="data-table w-full min-w-[640px]">
             <caption className="sr-only">
-              Stage {stage.displayIndex} ({stage.vus} VUs)
+              Stage {stage.displayIndex} ({fmtGrouped(stage.vus)} users)
             </caption>
             <thead>
               <tr>

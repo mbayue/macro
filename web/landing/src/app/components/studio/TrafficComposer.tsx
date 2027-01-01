@@ -78,7 +78,7 @@ export function TrafficComposer({
         instruction: assistant.remoteConfig.scenarioAssistantInstruction,
         routes: assistantRoutes,
       }),
-      'Refining traffic description with Hybrid AI.',
+      'The AI is refining your description.',
       'Suggestion ready',
     );
   }
@@ -227,8 +227,8 @@ export function TrafficComposer({
                 onClick={refineDirectly}
                 title={
                   count === 0
-                    ? 'The Scenario Assistant (AI) writes a starting description for you to edit'
-                    : 'The Scenario Assistant (AI) suggests a clearer version for you to accept or dismiss'
+                    ? 'The AI writes a starting description for you to edit'
+                    : 'The AI suggests a clearer version for you to accept or dismiss'
                 }
               >
                 <SparklesIcon data-icon="inline-start" />

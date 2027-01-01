@@ -13,7 +13,7 @@ export const HEADLINE_NONE = 'none';
 export const HEADLINE_NOT_REACHED = 'not reached';
 export const NOT_RUN = 'not run';
 export const NOT_AVAILABLE = 'n/a';
-export const DIFFERENT_PLAN_MESSAGE = 'Only Runs of the same approved Test_Plan can be compared.';
+export const DIFFERENT_PLAN_MESSAGE = 'Only runs of the same approved plan can be compared.';
 
 /** Safe_Capacity display (13.2): "none" when no Safe_Capacity was found. */
 export function displaySafeCapacity(v: number | null): string {

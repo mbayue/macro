@@ -44,7 +44,9 @@ export const REPORTER_SYSTEM_PROMPT = [
   '- explanation: plain text, at most 1500 characters. Say where the site stayed healthy, where and why it started to degrade (which route, which metric), and what that means for real traffic. Name each route by the path listed for it. Do not rename a route, and do not mention a catalog, a product, or a database unless that path says so.',
   '- suggestions: at most 5 short, concrete suggestions, each at most 300 characters, for what to check or fix first (for example caching a slow route, or a rate limit that returned rate-limit responses). No markup.',
   '',
-  'Numbers rule: every number you write must appear in the user message exactly as written there (for example "p95 812 ms" or "100 VUs"). Never calculate, round, estimate, or invent a number: do not write sums, differences, ratios, percent changes, dates, or capacities that are not listed. Where you cannot support a claim with a listed number, state it without a number. Call throttled responses "rate-limit responses" and never write the HTTP status code number of a throttled response.',
+  'Wording: write for a site owner. Say "users", not "VUs", and "response time", not "p95" or "latency".',
+  '',
+  'Numbers rule: every number you write must appear in the user message exactly as written there (for example "812 ms" or "100 users" for 100 VUs). Never calculate, round, estimate, or invent a number: do not write sums, differences, ratios, percent changes, dates, or capacities that are not listed. Where you cannot support a claim with a listed number, state it without a number. Call throttled responses "rate-limit responses" and never write the HTTP status code number of a throttled response.',
 ].join('\n');
 
 export function writeReportTool(): ToolDefinition {
@@ -121,7 +123,7 @@ export function templateExplanation(report: CapacityReport): string {
   const h = report.headline;
   const safe = h.safeCapacity === null ? 'none' : `${h.safeCapacity} virtual users`;
   const breaking = h.breakingPoint === null ? 'not reached' : `${h.breakingPoint} virtual users`;
-  return `Safe capacity: ${safe}; breaking point: ${breaking}; first degraded route: ${h.firstDegradedRoute ?? 'none observed'}.`;
+  return `Safe capacity: ${safe}; breaking point: ${breaking}; first page over a limit: ${h.firstDegradedRoute ?? 'none'}.`;
 }
 
 function cut(text: string, max: number): string {

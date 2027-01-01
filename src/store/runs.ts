@@ -497,7 +497,7 @@ export class RunsStore {
   markRunningInterrupted(endedAt: number): number {
     return this.db
       .prepare(
-        "UPDATE runs SET status = 'interrupted', status_reason = 'macro-api restarted', ended_at = ? WHERE status = 'running'",
+        "UPDATE runs SET status = 'interrupted', status_reason = 'Macro restarted during the run.', ended_at = ? WHERE status = 'running'",
       )
       .run(endedAt).changes;
   }

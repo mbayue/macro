@@ -220,7 +220,7 @@ describe('resolveGateStatus', () => {
     const parseErr = resolveGateStatus(makePlanResponse({ parseError: { reason: 'Bad JSON' } }));
     expect(parseErr.state).toBe('parse_error');
     expect(parseErr.tone).toBe('bad');
-    expect(parseErr.label).toBe('Not approvable');
+    expect(parseErr.label).toBe('Cannot be approved');
 
     const noPlan = resolveGateStatus(makePlanResponse({ plan: null, planText: null }));
     expect(noPlan.state).toBe('no_plan');
@@ -236,12 +236,12 @@ describe('resolveGateStatus', () => {
     );
     expect(rejected.state).toBe('rejected');
     expect(rejected.tone).toBe('bad');
-    expect(rejected.label).toBe('Rejected by the policy gate');
+    expect(rejected.label).toBe('Breaks the rules');
 
     const accepted = resolveGateStatus(makePlanResponse());
     expect(accepted.state).toBe('accepted');
     expect(accepted.tone).toBe('ok');
-    expect(accepted.label).toBe('Passed the policy gate');
+    expect(accepted.label).toBe('Passed every check');
 
     const missingGate = resolveGateStatus(makePlanResponse({ gate: null }));
     expect(missingGate.state).toBe('missing_gate');
@@ -442,8 +442,8 @@ describe('DemoBaselinePanel', () => {
         },
       }),
     );
-    expect(html).toContain('30-day demo baseline');
-    expect(html).toContain('Observed across public demo runs over the last 30 days.');
+    expect(html).toContain('The demo shop, last 30 days');
+    expect(html).toContain('Average response time and errors across public demo runs.');
     expect(html).toContain('store_home');
     expect(html).toContain('42 ms');
     expect(html).toContain('0.0% err');
@@ -473,7 +473,7 @@ describe('DemoBaselinePanel', () => {
         },
       }),
     );
-    expect(html).toContain('Observed across public demo runs over the last 30 days.');
+    expect(html).toContain('Average response time and errors across public demo runs.');
     expect(html).not.toContain('Spiky means');
     // The seventh route is beyond the six shown, so neither its name nor a spiky badge is rendered.
     expect(html).not.toContain('>overflow</dt>');
@@ -495,7 +495,7 @@ describe('useFirebaseStudioFeed', () => {
       {
         runId: 'run_abc',
         label: 'View sample report',
-        summary: 'Inspect a completed public demo run with stages, charts, and capacity verdict.',
+        summary: 'See a finished test of the demo shop: every stage, the charts and the answer.',
       },
     ]);
   });
@@ -882,8 +882,8 @@ describe('NewTest Test Studio composition', () => {
   test('renders Test Studio shell, TargetPicker, TrafficComposer, GateSidebar, and zero style= attributes', () => {
     const html = renderStudio();
     expect(html).toContain('Test Studio');
-    expect(html).toContain('Demo Target');
-    expect(html).toContain('Own Site');
+    expect(html).toContain('Demo shop');
+    expect(html).toContain('Your own site');
     expect(html).toContain('Traffic Description');
     expect(html).toContain('Campaign spike');
     expect(html).toContain('Sample report');
@@ -893,7 +893,7 @@ describe('NewTest Test Studio composition', () => {
 
   test('renders runtimeError banner when runtimeError is present', () => {
     const html = renderStudio({ config: { runtimeError: 'Docker socket unavailable' } });
-    expect(html).toContain('Runtime problem');
+    expect(html).toContain('Macro has a problem');
     expect(html).toContain('Runs cannot start until this is fixed: Docker socket unavailable');
     expect(html).not.toContain('style=');
   });

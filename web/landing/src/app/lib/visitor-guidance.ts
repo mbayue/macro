@@ -41,7 +41,7 @@ export function ownSiteStep(input: { target: string; webOrigin: string; me: MeRe
   if (me !== null && me.verifiedOrigin !== null) {
     return {
       title: 'Now test your own site',
-      text: `${me.verifiedOrigin.host} is verified. Choose Own Site in Test Studio and describe the traffic you expect.`,
+      text: `${me.verifiedOrigin.host} is verified. Choose Your own site in Test Studio and describe the traffic you expect.`,
       action: 'Open Test Studio',
       href: '#/',
     };

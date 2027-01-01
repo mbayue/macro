@@ -30,8 +30,8 @@ export const SecondChart = memo(function SecondChart({
 
   const desc =
     series.length === 0
-      ? `Stage ${displayIndex} has no per-second samples.`
-      : `Average latency in milliseconds per second for stage ${displayIndex} (${stage.vus} VUs). ` +
+      ? `Stage ${displayIndex} has no second-by-second readings.`
+      : `Average response time in milliseconds for each second of stage ${displayIndex} (${stage.vus} users). ` +
         series
           .map((s) => `${s.route}: ${s.points.map((p) => `second ${p.x} ${fmtMs(p.y)} ms`).join(', ')}`)
           .join('. ') +
@@ -56,9 +56,9 @@ export const SecondChart = memo(function SecondChart({
       leadRoute={leadRoute}
       titleId={`second-chart-title-${displayIndex}`}
       descId={`second-chart-desc-${displayIndex}`}
-      title={`Average latency per second, stage ${displayIndex}`}
+      title={`Average response time each second, stage ${displayIndex}`}
       desc={desc}
-      emptyText="No per-second samples were stored for this stage."
+      emptyText="No second-by-second readings were stored for this stage."
       beforePaths={({ margin, plotWidth, x }) => (
         <>
           {errorSeconds.map((sec) => (

@@ -334,7 +334,7 @@ export function overLimitWords(stage: DeckStage, limits: { p95Ms: number; errorR
   const p95 = stage.p95Ms !== null && stage.p95Ms > limits.p95Ms;
   const err = stage.errorRatePct !== null && stage.errorRatePct > limits.errorRatePct;
   if (p95 && err) return 'both over limit';
-  if (p95) return 'p95 over limit';
-  if (err) return 'errors over limit';
+  if (p95) return 'too slow';
+  if (err) return 'too many errors';
   return 'over a limit';
 }

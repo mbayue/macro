@@ -8,25 +8,25 @@ import { useApp } from '../context.tsx';
 const HOW_IT_WORKS = [
   {
     icon: SearchIcon,
-    title: 'It finds your routes',
-    body: 'Macro reads your home page and the scripts it links to, and lists the routes a test can visit. It never runs your JavaScript.',
+    title: 'It finds your pages',
+    body: 'Macro reads your home page and the scripts it links to, and lists the pages a test can visit. It never runs your JavaScript.',
   },
   {
     icon: LockIcon,
     title: 'Reports stay private',
-    body: 'Plans, runs and reports of your site are visible only to your account and never feed the public demo baseline.',
+    body: 'Plans, runs and reports of your site are visible only to your account and are never mixed into the public demo figures.',
   },
   {
     icon: ShieldCheckIcon,
     title: 'The load cannot stray',
-    body: 'Each stage runs in a gVisor sandbox that can send HTTPS requests to your verified host and nowhere else.',
+    body: 'Each stage runs in a sealed sandbox that can reach your verified site and nowhere else.',
   },
 ] as const;
 
 const DOMAIN_LIMITS = [
   { term: 'Sites', detail: 'One HTTPS site per account. Remove it to verify another.' },
   { term: 'Proof', detail: 'A DNS TXT record or a file on the site. Some DNS providers add the record for you.' },
-  { term: 'Load', detail: 'Up to 500 virtual users per stage, 1 to 6 stages, 600 s in total.' },
+  { term: 'Load', detail: 'Up to 500 users per stage, 1 to 6 stages, 10 minutes in total.' },
   { term: 'Permission', detail: 'Only verify a site you own or are allowed to test.' },
 ] as const;
 
@@ -57,7 +57,7 @@ export function Domains() {
                   </h2>
                 </div>
                 <p className="m-0 text-sm text-muted-foreground">
-                  Own-site verification and private load tests are tied to your account. The public demo shop still works signed out in Test Studio.
+                  Your verified site and its private reports belong to your account. You can test the demo shop without signing in.
                 </p>
                 <div>
                   <Button render={<a href="#/sign-in" />} nativeButton={false}>
@@ -97,7 +97,7 @@ export function Domains() {
             <DitherBanner
               src="/landing/img/dither/sanok-static.webp"
               label="Domain rules & limits"
-              meta="Single-origin allowlist"
+              meta="One site per account"
             />
             <h2 id="domains-limits-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
               Domain rules &amp; limits

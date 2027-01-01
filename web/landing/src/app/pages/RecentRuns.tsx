@@ -317,7 +317,7 @@ export function RecentRunsPage() {
                         ) : null}
                         <th scope="col" role="columnheader">Run</th>
                         <th scope="col" role="columnheader" className="w-[120px]">Status</th>
-                        <th scope="col" role="columnheader" className="w-[30%]">Safe capacity (VUs)</th>
+                        <th scope="col" role="columnheader" className="w-[30%]">Safe capacity (users)</th>
                         <th scope="col" role="columnheader" className="num w-[130px]">Breaking point</th>
                         <th scope="col" role="columnheader" className="num w-[150px]">Started (UTC)</th>
                       </tr>
@@ -365,7 +365,7 @@ export function RecentRunsPage() {
                                 <StatusBadge status={row.status} />
                               )}
                             </td>
-                            <td role="cell" data-label="Safe capacity (VUs)" data-wide={row.kind === 'probe' ? undefined : true}>
+                            <td role="cell" data-label="Safe capacity (users)" data-wide={row.kind === 'probe' ? undefined : true}>
                               {row.kind === 'probe' ? (
                                 <span className="text-xs text-muted-foreground">sends no load</span>
                               ) : (
@@ -379,7 +379,7 @@ export function RecentRunsPage() {
                             </td>
                             <td
                               role="cell"
-                              data-label="Breaking point (VUs)"
+                              data-label="Breaking point (users)"
                               className={cn('num font-mono text-xs tabular-nums', row.breakingPoint === null ? 'text-muted-foreground' : 'text-foreground')}
                             >
                               {formatCapacityCell('breakingPoint', row.breakingPoint, row.hasReport)}
@@ -397,7 +397,7 @@ export function RecentRunsPage() {
                 </TableWrap>
                 {visibleRows.some((r) => rowHasReport(r)) ? (
                   <p className="m-0 text-xs text-muted-foreground">
-                    Bars share one scale, 0 to <span className="font-mono tabular-nums">{fmtGrouped(gaugeMax)}</span> VUs. A red mark is the
+                    Bars share one scale, 0 to <span className="font-mono tabular-nums">{fmtGrouped(gaugeMax)}</span> users. A red mark is the
                     breaking point.
                   </p>
                 ) : null}

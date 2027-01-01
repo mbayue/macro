@@ -284,7 +284,7 @@ describe('Runs Table filtering and search', () => {
       'All',
       'Completed',
       'Running',
-      'Stopped / Halted',
+      'Stopped',
       'Failed',
     ]);
     expect(KIND_FILTER_OPTIONS.map((o) => o.label)).toEqual(['All', 'Load tests', 'Probes']);
@@ -433,7 +433,7 @@ describe('CompareView component states', () => {
     );
     expect(html).toContain('Different plans');
     // The server's fixed sentence, without its internal requirement term (DESIGN.md).
-    expect(html).toContain('Only Runs of the same approved test plan can be compared.');
+    expect(html).toContain('Only runs of the same approved plan can be compared.');
     expect(html).not.toContain('Test_Plan');
     expect(html).toContain('#/run/run_alpha');
     expect(html).toContain('#/run/run_beta');
@@ -483,13 +483,13 @@ describe('CompareView component states', () => {
     expect(html).toContain('Later run');
     expect(html).toContain('run_base');
     expect(html).toContain('run_later');
-    expect(html).toContain('Safe capacity (VUs)');
-    expect(html).toContain('Breaking point (VUs)');
-    expect(html).toContain('First degraded route');
+    expect(html).toContain('Safe capacity (users)');
+    expect(html).toContain('Breaking point (users)');
+    expect(html).toContain('First page over a limit');
     expect(html).toContain('Stage 1');
     expect(html).toContain('Overall');
     expect(html).toContain('store_home');
-    expect(html).toContain('p95 latency (ms)');
+    expect(html).toContain('Response time (ms)');
     expect(html).toContain('+70');
     expect(html).toContain('+25.0%');
     expect(html).toContain('font-mono');

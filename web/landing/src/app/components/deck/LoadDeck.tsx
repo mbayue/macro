@@ -70,18 +70,22 @@ function describeStage(s: DeckStage): string {
 
 function Stack({ bay, safe }: { bay: DeckBay; safe: boolean }) {
   const { state } = bay.stage;
-  const solid =
-    state === 'fail' ? 'fill-bad' : state === 'running' || safe ? 'fill-accent-text' : state === 'pass' ? 'fill-bar' : null;
+  // The one live stack: spring green in both themes, like its tile, outlined so it also holds on a light page.
+  const marked = state === 'running' || (safe && state === 'pass');
+  const solid = state === 'fail' ? 'fill-bad' : marked ? 'fill-primary' : state === 'pass' ? 'fill-bar' : null;
   return (
     <>
       {bay.blocks.map((b, i) => {
         const filled = solid === null ? 0 : state === 'running' ? b.fill : 1;
         return (
           <g key={i}>
-            {filled < 1 ? (
+            {filled > 0 && solid !== null ? (
+              <rect className={solid} x={bay.x} y={b.y} width={bay.width * filled} height={b.height} rx={1.5} />
+            ) : null}
+            {filled < 1 || marked ? (
               <rect
                 className={cn(
-                  state === 'running' ? 'fill-none stroke-accent-text' : 'stroke-bar',
+                  marked ? 'stroke-accent-text' : 'stroke-bar',
                   state === 'planned' ? 'fill-foreground/6' : 'fill-none',
                   state === 'skipped' && 'opacity-60',
                 )}
@@ -93,9 +97,6 @@ function Stack({ bay, safe }: { bay: DeckBay; safe: boolean }) {
                 height={Math.max(0.5, b.height - 1)}
                 rx={1.5}
               />
-            ) : null}
-            {filled > 0 && solid !== null ? (
-              <rect className={solid} x={bay.x} y={b.y} width={bay.width * filled} height={b.height} rx={1.5} />
             ) : null}
           </g>
         );

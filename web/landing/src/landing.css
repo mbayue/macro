@@ -301,7 +301,7 @@
   .lp-deck svg { display: block; width: 100%; margin-bottom: 26px; }
   .lp-deck path { fill: none; stroke: var(--ink); stroke-width: 3; }
   .lp-deck .lp-deck-load { fill: var(--bar); stroke: none; }
-  .lp-deck .lp-deck-load[data-on="true"] { fill: var(--accent-text); }
+  .lp-deck .lp-deck-load[data-on="true"] { fill: var(--accent); stroke: var(--accent-text); stroke-width: 1; }
   .lp-deck .lp-deck-limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 6 5; }
   .lp-deck-stages { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
   .lp-deck-stages button { display: grid; place-items: end center; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.72rem; cursor: pointer; }

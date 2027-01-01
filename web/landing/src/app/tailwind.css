@@ -153,6 +153,7 @@
     --ap-glass: rgba(253, 255, 245, 0.88);
     --ap-glass-border: rgba(0, 30, 43, 0.15);
     --ap-line-strong: rgba(0, 30, 43, 0.22);
+    --ap-edge: rgba(0, 30, 43, 0.12);
     --ap-scrim:
       radial-gradient(ellipse 68% 58% at 32% 30%, rgba(253, 255, 245, 0.90) 0%, rgba(253, 255, 245, 0.64) 58%, rgba(253, 255, 245, 0.24) 100%),
       linear-gradient(180deg, rgba(253, 255, 245, 0.24) 0%, var(--bg) 100%);
@@ -163,6 +164,7 @@
     --ap-glass: rgba(6, 22, 33, 0.88);
     --ap-glass-border: rgba(255, 255, 255, 0.14);
     --ap-line-strong: rgba(255, 255, 255, 0.18);
+    --ap-edge: rgba(255, 255, 255, 0.18);
     --ap-scrim:
       radial-gradient(ellipse 68% 55% at 50% 25%, rgba(0, 30, 43, 0.88) 0%, rgba(0, 30, 43, 0.56) 60%, rgba(0, 30, 43, 0.2) 100%),
       linear-gradient(180deg, rgba(0, 30, 43, 0.2) 0%, var(--bg) 100%);
@@ -469,8 +471,8 @@
     background:
       linear-gradient(to right, var(--surface) 40%, transparent) left / 32px 100% no-repeat local,
       linear-gradient(to left, var(--surface) 40%, transparent) right / 32px 100% no-repeat local,
-      linear-gradient(to right, var(--ap-line-strong), transparent) left / 12px 100% no-repeat scroll,
-      linear-gradient(to left, var(--ap-line-strong), transparent) right / 12px 100% no-repeat scroll;
+      linear-gradient(to right, var(--ap-edge), transparent) left / 10px 100% no-repeat scroll,
+      linear-gradient(to left, var(--ap-edge), transparent) right / 10px 100% no-repeat scroll;
   }
 
   /*

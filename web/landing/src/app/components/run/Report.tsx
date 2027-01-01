@@ -598,7 +598,7 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
                             type="checkbox"
                             checked={on}
                             disabled={picked.length >= 2 && !on}
-                            aria-label={`Select the run started ${r.started}`}
+                            aria-label={`Select run ${r.runId.slice(0, 8)}, started ${r.started}`}
                             onChange={(e) => toggle(r.runId, e.target.checked)}
                             className="size-6 cursor-pointer rounded-sm align-middle accent-[var(--accent-text)] focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45 min-[861px]:size-[18px]"
                           />

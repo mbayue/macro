@@ -101,7 +101,7 @@ The `Ctrl/Cmd+K` menu that jumps to app routes and recent runs and runs a few gl
 _Avoid_: Command palette, search, spotlight
 
 **Top Context Bar**:
-The sticky desktop bar displaying the screen name, the next test's target host and `Demo` / `Verified` badge, `/api/quota` counters, Quick Jump trigger, theme toggle, and account link.
+The sticky desktop bar (from `861px`) displaying the screen name, the next test's target host and `Demo` / `Verified` badge on screens that start a test (not on a run, comparison or probe), `/api/quota` counters, Quick Jump trigger, theme toggle, and account link.
 _Avoid_: Navbar, toolbar
 
 **Load Deck**:

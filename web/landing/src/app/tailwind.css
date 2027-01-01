@@ -477,7 +477,7 @@
    * Phone layout for tables that hold text: each row becomes a card, with the column name from `data-label`
    * above the value. Use with explicit table roles, because changing `display` drops table semantics.
    */
-  @media (max-width: 860px) {
+  @media screen and (max-width: 860px) {
     .data-table--stack thead {
       position: absolute;
       width: 1px;

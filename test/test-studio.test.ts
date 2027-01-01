@@ -357,6 +357,12 @@ describe('TrafficComposer draft button', () => {
     expect(draftButton(render({ busy: 'planning' }))).toContain(' disabled="');
     expect(draftButton(render({ busy: 'approving' }))).toContain(' disabled="');
   });
+
+  test('tells assistive technology its keyboard shortcut; the printed keys are hidden from it', () => {
+    const html = render({});
+    expect(draftButton(html)).toContain('aria-keyshortcuts="Control+Enter"');
+    expect(draftButton(html)).toContain('title="Ctrl+Enter"');
+  });
 });
 describe('TargetPicker verified own site', () => {
   function render(overrides: Partial<TargetPickerProps>): string {
@@ -450,6 +456,24 @@ describe('DemoBaselinePanel', () => {
     expect(html).toContain('degraded');
     expect(html).toContain('font-mono');
     expect(html).toContain('tabular-nums');
+    // The spiky explanation belongs to a route on screen; here it is one of the six shown.
+    expect(html).toContain('Spiky means the slowest request took at least five times the average.');
+  });
+
+  test('does not explain "spiky" when only a hidden route is spiky', () => {
+    const steady = (route: string) => ({ route, avgMs: 10, maxMs: 20, errors: 0, errorRatePct: 0, requests: 10, status: 'steady' as const });
+    const html = renderToStaticMarkup(
+      createElement(DemoBaselinePanel, {
+        demoTrends: {
+          available: true,
+          windowDays: 30,
+          routes: [...['a', 'b', 'c', 'd', 'e', 'f'].map(steady), { ...steady('overflow'), status: 'spiky' as const }],
+        },
+      }),
+    );
+    expect(html).toContain('Observed across public demo runs over the last 30 days.');
+    expect(html).not.toContain('Spiky means');
+    expect(html).not.toContain('>overflow<');
     expect(html).not.toContain('r7_overflow');
     expect(html).not.toContain('style=');
   });

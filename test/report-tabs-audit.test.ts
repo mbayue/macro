@@ -934,6 +934,28 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     expect(html).toContain('data-slot="after"');
     expect(html).toContain('data-route="r_lead"');
     expect(html).toContain('stroke-dasharray="7 4"');
+    // A run-wide lead route missing from this chart falls back to the chart's own slowest route.
+    const fallback = renderToStaticMarkup(
+      createElement(LatencyLineChart, {
+        series: [
+          { route: 'r_a', points: [{ x: 0, y: 100 }, { x: 1, y: 200 }] },
+          { route: 'r_b', points: [{ x: 0, y: 120 }, { x: 1, y: 400 }] },
+        ],
+        leadRoute: 'r_not_here',
+        height: 260,
+        xPosition: (val, pw, left) => left + pw * val,
+        xTicks: [{ value: 0, label: 'Start' }, { value: 1, label: 'End' }],
+        routes: [{ id: 'r_a', path: '/a' }, { id: 'r_b', path: '/b' }],
+        titleId: 't',
+        descId: 'd',
+        title: 'Fallback lead',
+        desc: 'Fallback',
+        emptyText: 'No points.',
+        renderPoints: ({ series, isLead }) => createElement('circle', { key: series.route, r: 3, 'data-lead': String(isLead) }),
+      }),
+    );
+    expect(fallback).toContain('data-lead="true"');
+    expect(fallback).toContain('stroke-accent-text');
     expect(html).toContain('>/a<');
     expect(html).toContain('>/b<');
     expect(html).toContain('>/c<');

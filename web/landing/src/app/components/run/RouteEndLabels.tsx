@@ -44,6 +44,7 @@ export function RouteEndLabels({ labels, routes }: { labels: readonly RouteEndLa
               x={l.x + 35}
               y={l.y}
             >
+              <title>{name}</title>
               {fitLabel(name)}
             </text>
           </g>
@@ -62,7 +63,7 @@ export function RouteLegend({
   routes: RouteNames;
 }) {
   return (
-    <ul className="m-0 mt-1 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0" aria-hidden="true">
+    <ul className="m-0 mt-1 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0">
       {items.map((it) => (
         <li key={it.route} className="flex min-w-0 items-center gap-1.5">
           <svg className="h-2 w-5 shrink-0" viewBox="0 0 20 8">
@@ -76,7 +77,10 @@ export function RouteLegend({
               strokeDasharray={it.dash}
             />
           </svg>
-          <span className={cn('truncate font-mono text-[11px]', it.lead ? 'text-foreground' : 'text-muted-foreground')}>
+          <span
+            className={cn('truncate font-mono text-[11px]', it.lead ? 'text-foreground' : 'text-muted-foreground')}
+            title={nameOf(routes, it.route)}
+          >
             {fitLabel(nameOf(routes, it.route), 34)}
           </span>
         </li>

@@ -105,11 +105,18 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
   );
 }
 
-/** A rule between groups while nothing is typed. Decorative: `role="separator"` is not allowed inside the listbox. */
-function CommandSeparator({ className }: { className?: string }) {
+/**
+ * A rule between groups while nothing is typed. Decorative: `role="separator"` is not allowed inside the listbox.
+ * `alwaysRender` keeps the rule even while searching; other props go to the element.
+ */
+function CommandSeparator({
+  className,
+  alwaysRender = false,
+  ...props
+}: React.ComponentProps<'div'> & { alwaysRender?: boolean }) {
   const searching = useCommandState((state) => state.search !== '');
-  if (searching) return null;
-  return <div data-slot="command-separator" aria-hidden="true" className={cn('-mx-1 h-px bg-border', className)} />;
+  if (searching && !alwaysRender) return null;
+  return <div data-slot="command-separator" aria-hidden="true" className={cn('-mx-1 h-px bg-border', className)} {...props} />;
 }
 
 function CommandItem({ className, children, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {

@@ -460,7 +460,8 @@
   }
   @media (max-width: 640px) {
     .lp-kpi-val { font-size: 1.25rem; }
-    .lp-table thead { display: none; }
+    /* Visually hidden, not removed: screen readers still announce Mode, Target and Verification. */
+    .lp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .lp-table tr, .lp-table td { display: block; }
     .lp-table td { padding: 3px 0; border: 0; }
     .lp-table tr + tr { margin-top: 18px; }

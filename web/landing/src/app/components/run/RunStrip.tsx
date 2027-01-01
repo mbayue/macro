@@ -39,6 +39,12 @@ function clock(sec: number): string {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
+/** Time ticks for a run of `total` seconds. The last second is total - 1, so no tick lands past the plot. */
+export function runTicks(total: number): { value: number; label: string }[] {
+  const step = TICK_STEPS.find((t) => total / t <= 10) ?? 600;
+  return Array.from({ length: Math.floor(Math.max(0, total - 1) / step) + 1 }, (_, i) => ({ value: i * step, label: clock(i * step) }));
+}
+
 function WholeRun({
   stages,
   bands,
@@ -63,8 +69,7 @@ function WholeRun({
   });
   const series = groupLatencySeries(samples, (s) => s);
   const errorSeconds = [...new Set(samples.filter((s) => s.errors > 0).map((s) => s.x))].sort((a, b) => a - b);
-  const step = TICK_STEPS.find((t) => total / t <= 10) ?? 600;
-  const xTicks = Array.from({ length: Math.floor(total / step) + 1 }, (_, i) => ({ value: i * step, label: clock(i * step) }));
+  const xTicks = runTicks(total);
 
   const desc =
     `Average latency in milliseconds per second of load, ${bands.length} ${bands.length === 1 ? 'stage' : 'stages'} on one scale. ` +

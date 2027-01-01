@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { plainReason } from '../web/landing/src/app/components/run/report-tabs.ts';
 import type { ConfigResponse, MeResponse, RunListItem, RunSnapshot } from '../src/api-types.ts';
 import { buildReport } from '../src/report/build.ts';
 import { compareRuns, DIFFERENT_PLAN_MESSAGE } from '../src/report/compare.ts';
@@ -434,7 +433,7 @@ describe('CompareView component states', () => {
     );
     expect(html).toContain('Different plans');
     // The server's fixed sentence, without its internal requirement term (DESIGN.md).
-    expect(html).toContain(plainReason(DIFFERENT_PLAN_MESSAGE));
+    expect(html).toContain('Only Runs of the same approved test plan can be compared.');
     expect(html).not.toContain('Test_Plan');
     expect(html).toContain('#/run/run_alpha');
     expect(html).toContain('#/run/run_beta');

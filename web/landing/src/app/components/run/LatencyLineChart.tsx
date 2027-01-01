@@ -151,7 +151,8 @@ export function LatencyLineChart({
     route: s.route,
     points: [...s.points].sort((a, b) => a.x - b.x),
   }));
-  const leadId = leadRoute ?? leadRouteOf(sortedSeries);
+  // The run-wide lead keeps one accent across charts, but a stage without that route falls back to its own.
+  const leadId = leadRoute !== undefined && sortedSeries.some((s) => s.route === leadRoute) ? leadRoute : leadRouteOf(sortedSeries);
   const lead = sortedSeries.find((s) => s.route === leadId) ?? null;
   const quietSeries = sortedSeries.filter((s) => s !== lead);
 

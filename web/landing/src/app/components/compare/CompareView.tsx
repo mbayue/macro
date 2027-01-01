@@ -257,8 +257,8 @@ export const CompareView = memo(function CompareView({
                     <th scope="col" className="num">p95 before (ms)</th>
                     <th scope="col" className="num">p95 later (ms)</th>
                     <th scope="col" className="num">Change</th>
-                    <th scope="col" className="num">Errors before</th>
-                    <th scope="col" className="num">Errors later</th>
+                    <th scope="col" className="num">Error rate before</th>
+                    <th scope="col" className="num">Error rate later</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -18,7 +18,7 @@ export function CapacityGauge({ safe, breaking, max }: { safe: number | null; br
         <line className="stroke-bad" strokeWidth={1} strokeDasharray="2 2" x1={pct(safe ?? 0, max)} x2={pct(breaking, max)} y1="7" y2="7" />
       ) : null}
       {safe !== null ? <rect className="fill-bar" x="0" y="4" width={pct(safe, max)} height="6" rx="1.5" /> : null}
-      {breaking !== null ? <rect className="fill-bad" x={pct(breaking, max)} y="1" width="2.5" height="12" rx="1" transform="translate(-2.5 0)" /> : null}
+      {breaking !== null ? <rect className="fill-bad" x={pct(breaking, max)} y="1" width="2.5" height="12" rx="1" transform="translate(-1.25 0)" /> : null}
     </svg>
   );
 }

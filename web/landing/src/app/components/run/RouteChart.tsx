@@ -36,7 +36,12 @@ export const RouteChart = memo(function RouteChart({
     series.length === 0
       ? 'No stage has finished yet, so there is no latency to draw.'
       : `p95 latency in milliseconds per route after each finished stage. Stop limit ${fmtMs(limitMs)} ms. ` +
-        series.map((s) => `${s.route}: ${s.points.map((p) => `stage ${p.x + 1} ${fmtMs(p.y)} ms`).join(', ')}`).join('. ') +
+        series
+          .map((s) => {
+            const name = routes?.find((r) => r.id === s.route)?.path ?? s.route;
+            return `${name}: ${s.points.map((p) => `stage ${p.x + 1} ${fmtMs(p.y)} ms`).join(', ')}`;
+          })
+          .join('. ') +
         '.';
 
   const xTicks = Array.from({ length: total }, (_, i) => ({

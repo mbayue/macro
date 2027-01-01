@@ -62,7 +62,8 @@ export function TrafficComposer({
   onApplyAssistant,
 }: TrafficComposerProps) {
   const idle = busy === null;
-  const submitKeys = useOptionalShell()?.meta.shortcutHint.startsWith('⌘') ? '⌘ Enter' : 'Ctrl+Enter';
+  const apple = useOptionalShell()?.meta.shortcutHint.startsWith('⌘') ?? false;
+  const submitKeys = apple ? '⌘ Enter' : 'Ctrl+Enter';
   // Set when the user submits text that cannot be drafted; the error then shows even for an empty box.
   const [attempted, setAttempted] = useState(false);
   const assistant = useHybridPrompt();
@@ -235,7 +236,13 @@ export function TrafficComposer({
               </Button>
             ) : null}
             {/* Green goes to the next step: verifying the site first, or Approve & Run once a plan waits. */}
-            <Button type="submit" disabled={!idle} variant={hasReview || ownNeedsVerify ? 'secondary' : 'default'} title={submitKeys}>
+            <Button
+              type="submit"
+              disabled={!idle}
+              variant={hasReview || ownNeedsVerify ? 'secondary' : 'default'}
+              title={submitKeys}
+              aria-keyshortcuts={apple ? 'Meta+Enter' : 'Control+Enter'}
+            >
               {hasReview ? 'Draft again' : 'Draft a plan'}
               <kbd className="font-mono text-[11px] font-normal opacity-80 pointer-coarse:hidden max-[860px]:hidden" aria-hidden="true">
                 {submitKeys}

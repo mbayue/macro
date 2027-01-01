@@ -172,7 +172,9 @@ function upsertStage(stages: StageView[], incoming: StageView): void {
   const existing = stages[at];
   // A replayed stage_start must not undo a stage that already ended.
   if (existing && existing.status !== 'running' && incoming.status === 'running') return;
-  stages[at] = incoming;
+  // Stage events carry no per-second samples; an update must not wipe the ones the snapshot brought.
+  stages[at] =
+    incoming.samples === undefined && existing?.samples !== undefined ? { ...incoming, samples: existing.samples } : incoming;
 }
 
 function upsertDecision(decisions: DecisionView[], incoming: DecisionView): void {

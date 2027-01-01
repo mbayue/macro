@@ -229,7 +229,7 @@ export const LoadDeck = memo(function LoadDeck({ stages, limits, ghostP95, live 
               >
                 {s.p95Ms !== null
                   ? `${fmtMs(s.p95Ms)}${compact ? '' : ' ms'}${b.clipped ? '+' : ''}`
-                  : quiet && !measuredAny
+                  : quiet && !measuredAny && s.durationSec > 0
                     ? `${s.durationSec} s`
                     : compact
                       ? '\u2013'

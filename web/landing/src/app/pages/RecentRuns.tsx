@@ -144,7 +144,8 @@ export function RecentRunsPage() {
   }, []);
 
   const gaugeMax = useMemo(() => gaugeScale(rows), [rows]);
-  const comparable = useMemo(() => rows.filter((r) => rowHasReport(r)).length > 1, [rows]);
+  // The table shows its selection column and tray for the rows in view; an active selection keeps the tray.
+  const visibleComparable = useMemo(() => visibleRows.filter((r) => rowHasReport(r)).length > 1, [visibleRows]);
   const canCompare = useMemo(() => canComparePickedRuns(rows, picked), [rows, picked]);
   const comparePair = useMemo(() => getPickedComparePair(rows, picked), [rows, picked]);
   const selectionHint = useMemo(() => compareSelectionHint(rows, picked), [rows, picked]);
@@ -305,11 +306,11 @@ export function RecentRunsPage() {
             ) : (
               <>
                 <TableWrap label="Runs">
-                  <table className={cn('data-table data-table--stack w-full min-[861px]:min-w-[780px]', comparable && 'data-table--pick')} role="table">
+                  <table className={cn('data-table data-table--stack w-full min-[861px]:min-w-[780px]', visibleComparable && 'data-table--pick')} role="table">
                     <caption className="sr-only">{source === 'account' ? 'Account runs' : 'Browser recent runs'}</caption>
                     <thead role="rowgroup">
                       <tr role="row">
-                        {comparable ? (
+                        {visibleComparable ? (
                           <th scope="col" role="columnheader" className="w-11">
                             <span className="sr-only">Select</span>
                           </th>
@@ -327,7 +328,7 @@ export function RecentRunsPage() {
                         const href = row.kind === 'probe' ? probeHref(row.runId) : runHref(row.runId);
                         return (
                           <tr key={row.runId} role="row" className={cn(selected && 'bg-surface-2')}>
-                            {comparable ? (
+                            {visibleComparable ? (
                               <td role="cell">
                                 {/* Only runs with a report can be compared, so only they can be picked. */}
                                 {rowHasReport(row) ? (
@@ -404,7 +405,7 @@ export function RecentRunsPage() {
             )}
           </TelemetryPanel>
 
-          {comparable ? (
+          {visibleComparable || picked.length > 0 ? (
             <div
               className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-md border border-bar bg-surface px-4 py-3 data-[active=true]:sticky data-[active=true]:bottom-3 data-[active=true]:z-20 sm:px-6"
               data-active={picked.length > 0}
@@ -421,7 +422,7 @@ export function RecentRunsPage() {
                 </Button>
               ) : null}
               <p className="m-0 text-xs text-muted-foreground" aria-live="polite">
-                {selectionHint} {picked.length < 2 ? 'Both must be runs of the same plan.' : ''}
+                {selectionHint}
               </p>
             </div>
           ) : null}

@@ -41,14 +41,16 @@ export function SampleReport({ runs }: { runs: readonly FeaturedRunItem[] }) {
   const first = runs[0];
   const panel = useRef<HTMLElement>(null);
   const runId = first?.runId;
-  const [run, setRun] = useState<RunSnapshot | null>(() => seen.get(runId ?? '') ?? null);
+  const [cached, setCached] = useState<RunSnapshot | null>(() => seen.get(runId ?? '') ?? null);
+  // Keyed by id: when the featured list changes, the old snapshot is not shown under the new run's links.
+  const run = cached !== null && cached.run.id === runId ? cached : null;
 
   useEffect(() => {
     const el = panel.current;
     if (!el || runId === undefined || typeof IntersectionObserver === 'undefined') return;
     const known = seen.get(runId);
     if (known) {
-      setRun(known);
+      setCached(known);
       return;
     }
     const abort = new AbortController();
@@ -58,7 +60,7 @@ export function SampleReport({ runs }: { runs: readonly FeaturedRunItem[] }) {
       void getRun(runId, abort.signal).then((res) => {
         if (abort.signal.aborted || !res.ok || res.data.report === null) return;
         seen.set(runId, res.data);
-        setRun(res.data);
+        setCached(res.data);
       });
     });
     io.observe(el);

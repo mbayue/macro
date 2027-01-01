@@ -20,6 +20,7 @@ export const MAX_EXPLANATION_CHARS = 1500;
 export const MAX_SUGGESTION_CHARS = 300;
 export const NOTE_UNAVAILABLE = 'AI explanation unavailable';
 export const NOTE_WITHHELD = 'AI explanation withheld: unverified number';
+export const NOTE_SUGGESTION_REMOVED = 'AI suggestion removed: unverified number';
 const TOOL_NAME = 'write_report';
 
 export interface ReporterDeps {
@@ -196,7 +197,7 @@ export async function writeReport(
       else removed = true;
     }
 
-    const notes = withheld || removed ? [NOTE_WITHHELD] : [];
+    const notes = [...(withheld ? [NOTE_WITHHELD] : []), ...(removed ? [NOTE_SUGGESTION_REMOVED] : [])];
     return { status: withheld ? 'withheld' : 'ok', explanation: explanationOut, suggestions: kept, notes };
   } catch {
     return unavailable;

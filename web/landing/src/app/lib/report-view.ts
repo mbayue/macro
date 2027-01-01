@@ -22,6 +22,8 @@ import { fmtUtc } from './format.ts';
 export const AI_WITHHELD_NOTE = 'AI explanation withheld: unverified number';
 /** The server reports a removed suggestion with the same note as a withheld explanation; say which it was. */
 export const AI_SUGGESTION_REMOVED_NOTE = 'Number Guard removed a suggestion that used a number this run did not measure.';
+/** The note the reporter puts in `ai.notes` when it removed a suggestion (reports from before this string used AI_WITHHELD_NOTE). */
+const SERVER_SUGGESTION_REMOVED_NOTE = 'AI suggestion removed: unverified number';
 export const AI_UNAVAILABLE_NOTE = 'AI explanation unavailable';
 export const AI_PENDING_NOTE = 'AI explanation pending';
 export const AI_NO_METRICS_NOTE = 'No AI explanation was requested because no Stage produced metrics.';
@@ -152,7 +154,7 @@ export function aiModel(report: Pick<CapacityReport, 'ai' | 'noStageMetrics'>): 
       suggestions: [],
     };
   }
-  // A withheld explanation has its own message, so its note is only for suggestions that were removed.
+  // A withheld explanation has its own message; a separate note says when a suggestion was removed as well.
   const withheld = ai.status === 'withheld';
   const notes: string[] = [];
   const add = (n: string): void => {
@@ -160,8 +162,8 @@ export function aiModel(report: Pick<CapacityReport, 'ai' | 'noStageMetrics'>): 
   };
   if (ai.status === 'unavailable') add(AI_UNAVAILABLE_NOTE);
   for (const n of ai.notes ?? []) {
-    if (n !== AI_WITHHELD_NOTE) add(n);
-    else if (!withheld) add(AI_SUGGESTION_REMOVED_NOTE);
+    if (n === SERVER_SUGGESTION_REMOVED_NOTE || (n === AI_WITHHELD_NOTE && !withheld)) add(AI_SUGGESTION_REMOVED_NOTE);
+    else if (n !== AI_WITHHELD_NOTE) add(n);
   }
   return {
     withheld,

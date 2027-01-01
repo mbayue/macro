@@ -416,10 +416,10 @@ export function ProbeBody({
                           <span className="font-mono text-xs text-muted-foreground">({row.id})</span> {row.label}
                         </span>
                       </th>
-                      <td role="cell" data-wide className="text-muted-foreground">
+                      <td role="cell" data-wide data-label="What it tried" className="text-muted-foreground">
                         {row.target}
                       </td>
-                      <td role="cell" data-wide className="end">
+                      <td role="cell" data-wide data-label="Result" className="end">
                         <Badge variant={resultBadgeVariant(row.result)}>{row.badgeText}</Badge>
                       </td>
                     </tr>

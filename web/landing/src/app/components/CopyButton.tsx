@@ -49,7 +49,15 @@ export function CopyButton({
       aria-label={label === undefined ? `Copy ${what}` : undefined}
     >
       <Icon data-icon={label === undefined ? undefined : 'inline-start'} />
-      {label === undefined ? null : copied ? 'Copied' : label}
+      {label === undefined ? null : (
+        // Both words share one cell, so the button keeps the wider width and its neighbour does not move.
+        <span className="inline-grid">
+          <span className="invisible col-start-1 row-start-1" aria-hidden="true">
+            {label}
+          </span>
+          <span className="col-start-1 row-start-1">{copied ? 'Copied' : label}</span>
+        </span>
+      )}
     </Button>
   );
 }

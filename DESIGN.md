@@ -178,7 +178,7 @@ The workspace uses three primary responsive thresholds checked across `1440px`, 
 Flat by default: zero box shadows anywhere (`@theme` zeroes all `--shadow-*` and `--inset-shadow-*`). Depth is strictly tonal (`bg`, `surface`, `surface-2`) plus 1px hairline framing:
 - **1px Hairline Grid Frames:** Structural separators (`--surface-2`) frame the rail, top context bar, meta strips, KPI strip dividers, and table rows; interactive controls, inputs, and overlay surfaces (`Dialog`, `Sheet`, `DropdownMenu`) use `1px` `--bar` borders (or `--bar-hover` on `surface-2` backgrounds to keep >= 3:1 non-text contrast).
 - **Corner Ticks (`CornerTicks`):** Key `TelemetryPanel` frames, KPI tiles, and verdict banners use subtle 1px hairline corner ticks (`--bar`, `--accent-text`, `--bad`, or `--primary-foreground/60` on spring green) to anchor readings like a bench oscilloscope.
-- **Tabulated Monospace Readouts:** Quotas (`N of M` left), IDs, hostnames, durations, latencies, and chart axis ticks use **Geist Mono** (`tabular-nums`) so numbers never jitter as digits update. Readouts (tables, tiles, charts, the Load Deck) print plain digits, `1500 ms`; sentences group thousands, `1,500 ms`.
+- **Tabulated Monospace Readouts:** Quotas (`N of M` left), IDs, hostnames, durations, latencies, and chart axis ticks use **Geist Mono** (`tabular-nums`) so numbers never jitter as digits update. Latency readouts (tables, tiles, charts, the Load Deck) print the measured digits plain, `2410 ms`; counts and sentences group thousands, `1,500`.
 
 ## The Load Deck
 

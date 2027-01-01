@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { ConfigResponse, PlanResponse, StageView, VerifyStartResponse } from '../src/api-types.ts';
+import type { ConfigResponse, PlanResponse, RunSnapshot, StageView, VerifyStartResponse } from '../src/api-types.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { Comparison } from '../src/report/compare.ts';
 import type { StageMetrics, TestPlan } from '../src/types.ts';
@@ -13,12 +13,14 @@ import { LoadDeck } from '../web/landing/src/app/components/deck/LoadDeck.tsx';
 import { leadRouteOf, thinTicks } from '../web/landing/src/app/components/run/LatencyLineChart.tsx';
 import { AiSection } from '../web/landing/src/app/components/run/Report.tsx';
 import { fitLabel } from '../web/landing/src/app/components/run/RouteEndLabels.tsx';
-import { RunStrip, stripBands } from '../web/landing/src/app/components/run/RunStrip.tsx';
+import { RouteLegend } from '../web/landing/src/app/components/run/RouteEndLabels.tsx';
+import { RunStrip, runTicks, stripBands } from '../web/landing/src/app/components/run/RunStrip.tsx';
 import { parentCrumb, showsNextTarget } from '../web/landing/src/app/components/shell/shell-view.ts';
 import { GateSidebar } from '../web/landing/src/app/components/studio/GateSidebar.tsx';
 import { ProofSteps } from '../web/landing/src/app/components/VerifyPanel.tsx';
 import { AppContext, type AppContextValue } from '../web/landing/src/app/context.tsx';
 import { compareVerdict, comparisonDeck } from '../web/landing/src/app/lib/compare-view.ts';
+import { applyEvent, modelFromSnapshot } from '../web/landing/src/app/lib/run-view.ts';
 import {
   blockUnit,
   type DeckStage,
@@ -274,6 +276,41 @@ describe('Load Deck stages from a run', () => {
     expect(html).toContain('both over limit');
     expect(html).not.toMatch(/\sstyle=/i);
   });
+
+  test('a comparison stage with no duration reads "not run", never "0 s"', () => {
+    // comparisonDeck uses durationSec: 0 for stages it cannot time; a baseline-only comparison has no readings.
+    const html = renderToStaticMarkup(
+      createElement(LoadDeck, {
+        title: 'Load by stage',
+        limits: LIMITS,
+        stages: [deckStage({ position: 1, durationSec: 0, state: 'skipped' }), deckStage({ position: 2, durationSec: 0, state: 'skipped' })],
+      }),
+    );
+    expect(html).toContain('not run');
+    expect(html).not.toContain('0 s');
+  });
+});
+
+describe('a stage event keeps the per-second samples', () => {
+  test('stage_end without samples does not wipe what the snapshot brought', () => {
+    const samples = [{ second: 0, route: 'store_home', requests: 5, errors: 0, avgMs: 20, maxMs: 40 }];
+    const snap: RunSnapshot = {
+      run: { id: 'r1', kind: 'run', planHash: 'h', status: 'running', statusReason: null, runtime: 'runsc', startedAt: 1, endedAt: null, visibility: 'public', probeResult: null },
+      plan: PLAN,
+      stages: [stage(0, { status: 'running', verdict: null, metrics: null, startedAt: 1, endedAt: null, samples })],
+      decisions: [],
+      events: [],
+      report: null,
+      modelCalls: [],
+      routes: [],
+    };
+    const model = modelFromSnapshot(snap);
+    const payload = { index: 0, vus: 50, durationSec: 60, status: 'done', errorReason: null, verdict: 'pass', metrics: metrics(31), startedAt: 1, endedAt: 61_000 };
+    const result = applyEvent(model, { id: 7, type: 'stage_end', runId: 'r1', stageIdx: 0, ts: 61_000, payload });
+    expect(result.applied).toBe(true);
+    expect(model.stages[0]?.status).toBe('done');
+    expect(model.stages[0]?.samples).toEqual(samples);
+  });
 });
 
 describe('Run Compare answer', () => {
@@ -352,6 +389,26 @@ describe('charts across a run', () => {
     expect(renderToStaticMarkup(createElement(RunStrip, { stages: [stage(0)], routes: [] }))).toBe('');
   });
 
+  test('time ticks never pass the last second of a run', () => {
+    expect(runTicks(60).map((t) => t.value)).toEqual([0, 10, 20, 30, 40, 50]);
+    expect(runTicks(61).map((t) => t.value)).toEqual([0, 10, 20, 30, 40, 50, 60]);
+    expect(runTicks(600).map((t) => t.value)).toEqual([0, 60, 120, 180, 240, 300, 360, 420, 480, 540]);
+    expect(runTicks(1).map((t) => t.value)).toEqual([0]);
+  });
+
+  test('the route legend is readable by assistive tech and names the full path on hover', () => {
+    const long = '/assets/products/2026/very-long-product-image-name-blue.jpg';
+    const html = renderToStaticMarkup(
+      createElement(RouteLegend, {
+        items: [{ route: 'r1', lead: true, dash: undefined }, { route: 'r2', lead: false, dash: '5 4' }],
+        routes: [{ id: 'r1', path: long }, { id: 'r2', path: '/cart' }],
+      }),
+    );
+    expect(html).not.toContain('aria-hidden');
+    expect(html).toContain(`title="${long}"`);
+    expect(html).toContain('>/cart<');
+  });
+
   test('keeps labels apart and both ends of a long path', () => {
     const ticks = [0, 30, 60, 90, 120].map((value) => ({ value }));
     expect(thinTicks(ticks, (v) => v, 40).map((t) => t.value)).toEqual([0, 60, 120]);
@@ -379,6 +436,8 @@ describe('Runs Table gauge', () => {
     const html = renderToStaticMarkup(createElement(CapacityGauge, { safe: 250, breaking: 400, max: 500 }));
     expect(html).toContain('width="50.00%"');
     expect(html).toContain('x="80.00%"');
+    // Centered on the coordinate, not ending on it.
+    expect(html).toContain('transform="translate(-1.25 0)"');
     expect(html).not.toMatch(/\sstyle=/i);
   });
 });
@@ -433,6 +492,19 @@ describe('text that must not overclaim', () => {
     const r = report({ status: 'ok', explanation: 'It held.', suggestions: [], notes: [AI_WITHHELD_NOTE] });
     expect(aiModel(r)).toMatchObject({ withheld: false, notes: [AI_SUGGESTION_REMOVED_NOTE] });
     expect(renderToStaticMarkup(createElement(AiSection, { report: r }))).toContain('>Explanation<');
+  });
+
+  test('when both the explanation and a suggestion fail Number Guard, both are said', () => {
+    const r = report({
+      status: 'withheld',
+      explanation: 'Safe capacity: 50 virtual users.',
+      suggestions: [],
+      notes: [AI_WITHHELD_NOTE, 'AI suggestion removed: unverified number'],
+    });
+    expect(aiModel(r)).toMatchObject({ withheld: true, notes: [AI_SUGGESTION_REMOVED_NOTE] });
+    const html = renderToStaticMarkup(createElement(AiSection, { report: r }));
+    expect(html).toContain('Number Guard withheld the AI explanation');
+    expect(html).toContain(AI_SUGGESTION_REMOVED_NOTE);
   });
 
   test('the approval panel states what will run and no invented rule count', () => {
@@ -498,5 +570,15 @@ describe('app stylesheet', () => {
     for (const [name, px] of [['sm', 640], ['md', 768], ['lg', 1024], ['xl', 1280], ['2xl', 1536]] as const) {
       expect(css).toContain(`--breakpoint-${name}: ${px}px;`);
     }
+  });
+
+  test('the card layout for text tables is for screens only, so a printed page keeps real table headers', () => {
+    const css = readFileSync(join(import.meta.dir, '../web/landing/src/app/tailwind.css'), 'utf8');
+    expect(css).toContain('@media screen and (max-width: 860px) {');
+    expect(css).not.toContain('@media (max-width: 860px) {\n    .data-table--stack');
+    const landing = readFileSync(join(import.meta.dir, '../web/landing/src/landing.css'), 'utf8');
+    // Phones lay the limits table out as blocks; its header is hidden visually, not from screen readers.
+    expect(landing).not.toContain('.lp-table thead { display: none; }');
+    expect(landing).toContain('.lp-table thead { position: absolute;');
   });
 });

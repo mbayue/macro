@@ -115,6 +115,7 @@ export function TopContextBar() {
                 size="icon-sm"
                 onClick={actions.toggleTheme}
                 aria-label={state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-pressed={state.theme === 'dark'}
                 className={cn(CONTROL_CLASS, 'w-[34px]')}
               />
             }

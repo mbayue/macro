@@ -214,7 +214,9 @@ export const LoadDeck = memo(function LoadDeck({ stages, limits, ghostP95, live 
               <line className="stroke-border" strokeWidth={1} x1={b.cx} x2={b.cx} y1={deck.labelY + 5} y2={Math.max(deck.labelY + 5, b.topY - 3)} />
               <Stack bay={b} safe={s.position === safe} />
               <text
-                className={cn('font-mono text-xs tabular-nums', s.state === 'fail' ? 'fill-bad' : s.position === safe || s.state === 'running' ? 'fill-accent-text' : 'fill-foreground')}
+                className={cn('stroke-surface font-mono text-xs tabular-nums [paint-order:stroke]', s.state === 'fail' ? 'fill-bad' : s.position === safe || s.state === 'running' ? 'fill-accent-text' : 'fill-foreground')}
+                strokeWidth={6}
+                strokeLinejoin="round"
                 x={b.cx}
                 y={deck.labelY}
                 textAnchor="middle"

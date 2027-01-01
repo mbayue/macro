@@ -571,6 +571,39 @@ describe('plainReason, verdictLine, and revision keys', () => {
     );
   });
 
+  test('verdictLine names the limit that was crossed, and only past the limit', () => {
+    const plan = makePlan();
+    const limit = plan.stopThresholds;
+    const say = (p95: number, err: number) =>
+      verdictLine(
+        buildReport({
+          runId: 'run_verdict_3',
+          planHash: 'hash_v3',
+          status: 'halted',
+          runtime: 'runc',
+          plan,
+          stages: [
+            { index: 0, vus: 25, durationSec: 30, status: 'done', metrics: makeMetrics(280, 0.1), verdict: 'pass' },
+            {
+              index: 1,
+              vus: 50,
+              durationSec: 30,
+              status: 'done',
+              metrics: makeMetrics(p95, err),
+              verdict: p95 > limit.p95Ms || err > limit.errorRatePct ? 'fail' : 'pass',
+            },
+          ],
+          decisions: [],
+          events: [],
+          routeOrder: ['store_home', 'store_checkout'],
+        }),
+      );
+    expect(say(limit.p95Ms, limit.errorRatePct)).toContain('handled 50 users at once, the most this run tested');
+    expect(say(limit.p95Ms + 10, 0)).toContain('At 50, it got too slow.');
+    expect(say(300, limit.errorRatePct + 1)).toContain(`At 50, ${(limit.errorRatePct + 1).toFixed(1)}% of requests failed.`);
+    expect(say(limit.p95Ms + 10, limit.errorRatePct + 1)).toContain('it got too slow and ');
+  });
+
   test('verdictLine says the limits judge all routes together when one route goes over but every stage holds', () => {
     const plan = makePlan();
     const s1 = makeMetrics(280, 0.1);

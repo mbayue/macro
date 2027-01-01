@@ -137,12 +137,14 @@ describe('Load Deck geometry', () => {
       deckStage({ vus: 300, p95Ms: 1180 }),
       deckStage({ position: 2, vus: 400, p95Ms: 2410, state: 'fail' }),
     ];
+    const settled = layoutDeck({ stages, limitMs: 1500, width: 900 });
+    for (const b of settled.bays) expect(settled.labelY).toBeLessThan(b.topY);
+    // The row stays put and inside the crop while the stacks are still sinking to their readings.
     for (const settle of [[0, 0], [1, 0.4], [1, 1]]) {
       const deck = layoutDeck({ stages, limitMs: 1500, width: 900, settle });
-      for (const b of deck.bays) expect(deck.labelY).toBeLessThan(b.topY);
+      expect(deck.labelY).toBe(settled.labelY);
+      expect(deck.labelY - 12).toBeGreaterThanOrEqual(deck.top);
     }
-    const settled = layoutDeck({ stages, limitMs: 1500, width: 900 });
-    expect(settled.labelY - 12).toBeGreaterThanOrEqual(settled.top);
   });
 
   test('marks a reading that is deeper than the drawing, and keeps one size while the deck settles', () => {

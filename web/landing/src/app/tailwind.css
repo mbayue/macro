@@ -595,6 +595,7 @@
       --ap-glass: #fdfff5;
       --ap-glass-border: #e4e8e0;
       --ap-line-strong: #c8cfc4;
+      --ap-edge: transparent;
       --ap-scrim: none;
     }
 

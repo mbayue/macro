@@ -3,8 +3,9 @@
  *
  *   bun run build:web && bun run test:ui
  *
- * Serves web/dist with fixture API responses (no network, nothing is started), opens every
+ * Serves web/dist with fixture API responses (requests to other hosts are blocked, nothing is started), opens every
  * screen in headless Chrome at 1440 and 390 px in both themes and at 870 px (just above the phone layout), and fails when:
+ *   - the expected screen did not load,
  *   - axe-core reports a violation (WCAG A/AA and best practices),
  *   - content is cut off at the side of the screen or the page scrolls sideways,
  *   - the two halves of the Top Context Bar overlap,
@@ -81,23 +82,33 @@ const base: Record<string, unknown> = {
 interface Scene {
   name: string;
   path: string;
+  /** Words only the finished screen shows, so an error page or a blank one cannot pass. */
+  sees: string;
   set?: Record<string, unknown>;
   sess?: Record<string, string>;
 }
 
 const scenes: Scene[] = [
-  { name: 'studio', path: '/app/#/' },
-  { name: 'studio-plan', path: '/app/#/', sess: review(f.review) },
-  { name: 'runs', path: '/app/#/runs', set: signed(f.me.verified) },
-  { name: 'run-report', path: `/app/#/run/${f.IDS.broke}` },
-  { name: 'run-stages', path: `/app/#/run/${f.IDS.broke}?tab=stages` },
-  { name: 'run-live', path: `/app/#/run/${f.IDS.live}` },
-  { name: 'compare', path: `/app/#/compare/${f.IDS.broke}/${f.IDS.later}`, set: { 'GET /api/compare': f.comparison(broke, later) } },
-  { name: 'probe', path: '/app/#/probe' },
-  { name: 'domains', path: '/app/#/domains', set: signed(f.me.pending, { 'GET /api/verify/pending': f.verify.cloudflare }) },
-  { name: 'sign-in', path: '/app/#/sign-in' },
-  { name: 'not-found', path: '/app/#/zzz' },
-  { name: 'home', path: '/' },
+  { name: 'studio', path: '/app/#/', sees: 'Traffic Description' },
+  {
+    name: 'studio-sample',
+    path: '/app/#/',
+    sees: 'View sample report',
+    set: { 'GET /api/config': { ...CONFIG, sampleRunId: f.SAMPLE }, [G(f.SAMPLE)]: f.snapshot(f.SAMPLE, { status: 'halted', count: 5 }) },
+  },
+  { name: 'studio-plan', path: '/app/#/', sees: 'Ready for your approval', sess: review(f.review) },
+  { name: 'runs', path: '/app/#/runs', sees: '12 of 12 runs', set: signed(f.me.verified) },
+  { name: 'run-report', path: `/app/#/run/${f.IDS.broke}`, sees: 'How the site took the load' },
+  { name: 'run-stages', path: `/app/#/run/${f.IDS.broke}?tab=stages`, sees: 'Second by second' },
+  { name: 'run-completed', path: `/app/#/run/${f.IDS.later}`, sees: 'the most this run tested' },
+  { name: 'run-failed', path: `/app/#/run/${f.IDS.failed}`, sees: 'There is no capacity report for it.' },
+  { name: 'run-live', path: `/app/#/run/${f.IDS.live}`, sees: 'Load on the site' },
+  { name: 'compare', path: `/app/#/compare/${f.IDS.broke}/${f.IDS.later}`, sees: 'Same load, both runs', set: { 'GET /api/compare': f.comparison(broke, later) } },
+  { name: 'probe', path: '/app/#/probe', sees: 'Escape attempt' },
+  { name: 'domains', path: '/app/#/domains', sees: 'Verify your site', set: signed(f.me.pending, { 'GET /api/verify/pending': f.verify.cloudflare }) },
+  { name: 'sign-in', path: '/app/#/sign-in', sees: 'With a link by email' },
+  { name: 'not-found', path: '/app/#/zzz', sees: 'Page not found' },
+  { name: 'home', path: '/', sees: 'See what a finished test tells you' },
 ];
 
 const setups = [
@@ -150,6 +161,8 @@ const ev = async (expression: string): Promise<any> => {
 };
 await send('Runtime.enable');
 await send('Page.enable');
+await send('Network.enable');
+await send('Network.setBlockedURLs', { urls: ['https://*'] });
 
 const MEASURE = `(() => {
   const o = document.documentElement;
@@ -157,7 +170,7 @@ const MEASURE = `(() => {
   const cut = [...document.querySelectorAll('main *, header *')]
     .filter((e) => {
       const r = e.getBoundingClientRect();
-      return vis(e) && r.right > o.clientWidth + 1 && !e.closest('[role=region],.overflow-x-auto,svg,[data-slot=table-wrap]');
+      return vis(e) && (r.right > o.clientWidth + 1 || r.left < -1) && !e.closest('.sr-only') && !e.closest('[role=region],.overflow-x-auto,svg,[data-slot=table-wrap]');
     })
     .slice(0, 4)
     .map((e) => e.tagName + '.' + String(e.className).slice(0, 44));
@@ -190,6 +203,9 @@ try {
       const problems: string[] = [];
       const iw = await ev('innerWidth');
       if (setup.w > 500 && iw !== setup.w) problems.push(`viewport is ${iw}px instead of ${setup.w}px`);
+      if ((await ev(`document.body.innerText.includes(${JSON.stringify(scene.sees)})`)) !== true) {
+        problems.push(`the screen did not load: "${scene.sees}" is not on it`);
+      }
       const m = await ev(MEASURE);
       if (m?.__err) problems.push(`measure failed: ${String(m.__err).slice(0, 160)}`);
       if (m?.over > 0) problems.push(`page scrolls sideways by ${m.over}px`);

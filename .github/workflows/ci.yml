@@ -36,7 +36,7 @@ jobs:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - run: bun run build:web
-      # Offline fixtures (scripts/ui): 12 screens at 1440 and 390 px in both themes and at 870 px, axe-core and overflow checks.
+      # Offline fixtures (scripts/ui): 15 screens at 1440 and 390 px in both themes and at 870 px, axe-core and overflow checks.
       - run: bun run test:ui
 
   vm:

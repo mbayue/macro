@@ -53,7 +53,7 @@ export function SignatureTiles({
           <div
             key={item.id}
             className={cn(
-              'relative flex min-h-[140px] min-w-0 flex-col justify-start gap-1 overflow-hidden rounded-md border p-3.5 sm:min-h-[104px] sm:p-4',
+              'relative flex min-h-[142px] min-w-0 flex-col justify-start gap-1 overflow-hidden rounded-md border p-3.5 sm:min-h-[104px] sm:p-4',
               item.progress !== undefined && 'pb-7 sm:pb-7',
               isLive
                 ? 'border-primary bg-primary text-primary-foreground'

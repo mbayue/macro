@@ -951,10 +951,13 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
         title: 'Fallback lead',
         desc: 'Fallback',
         emptyText: 'No points.',
-        renderPoints: ({ series, isLead }) => createElement('circle', { key: series.route, r: 3, 'data-lead': String(isLead) }),
+        renderPoints: ({ series, isLead }) =>
+          createElement('circle', { key: series.route, r: 3, 'data-route': series.route, 'data-lead': String(isLead) }),
       }),
     );
-    expect(fallback).toContain('data-lead="true"');
+    // r_b is the slowest route in this chart; r_a stays quiet.
+    expect(fallback).toContain('<circle r="3" data-route="r_b" data-lead="true">');
+    expect(fallback).toContain('<circle r="3" data-route="r_a" data-lead="false">');
     expect(fallback).toContain('stroke-accent-text');
     expect(html).toContain('>/a<');
     expect(html).toContain('>/b<');

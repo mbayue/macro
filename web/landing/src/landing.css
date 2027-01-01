@@ -119,24 +119,23 @@
   .lp-container { width: min(1200px, calc(100% - 2 * var(--margin))); margin-inline: auto; }
 
   /* Shared buttons (44px touch-safe, tactile 0.97 press) */
-  .site-btn, .lp-btn {
+  .lp-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 44px; padding: 0 20px; border-radius: var(--radius);
     font-family: var(--text); font-size: 0.9375rem; font-weight: 500; text-decoration: none;
     cursor: pointer; border: 1px solid transparent;
     transition: background-color 160ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease), transform 140ms var(--ease);
   }
-  .site-btn { background: var(--accent); color: var(--accent-ink); }
-  .site-btn--ink, .lp-btn-ink { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .lp-btn-ink { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .lp-btn-primary { background: var(--accent); color: var(--accent-ink); }
   .lp-btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
   .lp-btn-compact { min-height: 40px; padding: 0 14px; font-size: 0.875rem; white-space: nowrap; }
-  .site-btn:active, .lp-btn:active, .press:active { transform: scale(0.97); }
+  .lp-btn:active, .press:active { transform: scale(0.97); }
   .press { transition: transform 140ms var(--ease); }
 
   @media (hover: hover) and (pointer: fine) {
-    .site-btn:hover, .lp-btn-primary:hover { background: var(--accent-hover); }
-    .site-btn--ink:hover, .lp-btn-ink:hover { opacity: 0.88; }
+    .lp-btn-primary:hover { background: var(--accent-hover); }
+    .lp-btn-ink:hover { opacity: 0.88; }
     .lp-btn-secondary:hover { background: var(--surface-2); }
   }
 
@@ -192,7 +191,7 @@
 
   /* Typography scales */
   .lp-display { font-family: var(--display); font-weight: 600; font-size: clamp(2.75rem, 6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
-  .lp-h2, .section-title { font-family: var(--display); font-weight: 600; font-size: clamp(1.85rem, 1.3rem + 2vw, 2.85rem); line-height: 1.06; letter-spacing: -0.036em; text-wrap: balance; }
+  .lp-h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.85rem, 1.3rem + 2vw, 2.85rem); line-height: 1.06; letter-spacing: -0.036em; text-wrap: balance; }
   .lp-lead { font-size: clamp(1rem, 0.95rem + 0.35vw, 1.1875rem); line-height: 1.55; color: var(--muted); max-width: 58ch; }
   .lp-hero-lead { max-width: 52ch; color: var(--hero-lead); }
 
@@ -426,8 +425,8 @@
   .js [data-reveal][data-shown] { opacity: 1; translate: none; }
   @media (prefers-reduced-motion: reduce) {
     .js [data-reveal] { translate: none; transition-property: opacity; transition-duration: 400ms; }
-    .site-btn, .lp-btn, .press, .lp-tab, .lp-node, .lp-photo-thumb, .lp-rail-btn, .lp-mini-btn { transition: none; }
-    .site-btn:active, .lp-btn:active, .press:active, .lp-tab:active, .lp-node:active, .lp-photo-thumb:active, .lp-rail-btn:active, .lp-mini-btn:active { transform: none; }
+    .lp-btn, .press, .lp-tab, .lp-node, .lp-photo-thumb, .lp-rail-btn, .lp-mini-btn { transition: none; }
+    .lp-btn:active, .press:active, .lp-tab:active, .lp-node:active, .lp-photo-thumb:active, .lp-rail-btn:active, .lp-mini-btn:active { transform: none; }
   }
   [data-i="1"] { --i: 1; } [data-i="2"] { --i: 2; } [data-i="3"] { --i: 3; } [data-i="4"] { --i: 4; }
 

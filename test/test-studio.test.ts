@@ -458,6 +458,8 @@ describe('DemoBaselinePanel', () => {
     expect(html).toContain('tabular-nums');
     // The spiky explanation belongs to a route on screen; here it is one of the six shown.
     expect(html).toContain('Spiky means the slowest request took at least five times the average.');
+    expect(html).not.toContain('r7_overflow');
+    expect(html).not.toContain('style=');
   });
 
   test('does not explain "spiky" when only a hidden route is spiky', () => {
@@ -473,9 +475,9 @@ describe('DemoBaselinePanel', () => {
     );
     expect(html).toContain('Observed across public demo runs over the last 30 days.');
     expect(html).not.toContain('Spiky means');
-    expect(html).not.toContain('>overflow<');
-    expect(html).not.toContain('r7_overflow');
-    expect(html).not.toContain('style=');
+    // The seventh route is beyond the six shown, so neither its name nor a spiky badge is rendered.
+    expect(html).not.toContain('>overflow</dt>');
+    expect(html).not.toContain('>spiky</span>');
   });
 });
 

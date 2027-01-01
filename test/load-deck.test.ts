@@ -283,11 +283,17 @@ describe('Load Deck stages from a run', () => {
       createElement(LoadDeck, {
         title: 'Load by stage',
         limits: LIMITS,
-        stages: [deckStage({ position: 1, durationSec: 0, state: 'skipped' }), deckStage({ position: 2, durationSec: 0, state: 'skipped' })],
+        stages: [
+          deckStage({ position: 1, durationSec: 0, state: 'skipped', p95Ms: null, errorRatePct: null }),
+          deckStage({ position: 2, durationSec: 0, state: 'skipped', p95Ms: null, errorRatePct: null }),
+        ],
       }),
     );
-    expect(html).toContain('not run');
+    // Both stage labels read "not run": no invented p95 and no "0 s" duration.
+    expect(html.match(/>not run</g)).toHaveLength(2);
     expect(html).not.toContain('0 s');
+    expect(html).not.toContain('200 ms');
+    expect(html).not.toContain('both over limit');
   });
 });
 

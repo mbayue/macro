@@ -463,7 +463,7 @@ export function RunPage({ id }: { id: string }) {
   );
 }
 
-const LIVE_HEADS = ['p95 (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
+const LIVE_HEADS = ['Response time (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
 
 /** Live stage table, including planned stages not started yet ("pending", or "not run" after an early end). */
 const LiveStages = memo(function LiveStages({
@@ -487,7 +487,7 @@ const LiveStages = memo(function LiveStages({
         Stages
       </h2>
       <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-        p95 is the response time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
+        Response time is the time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
       </p>
       {model.stages.length === 0 && unstarted.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">No stage has started yet.</p>

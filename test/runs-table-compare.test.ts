@@ -20,6 +20,7 @@ import {
   mapBrowserRunRow,
   prunePickedRuns,
   rowHasReport,
+  showPickColumn,
   type RunsTableRow,
   STATUS_FILTER_OPTIONS,
   togglePickedRun,
@@ -372,6 +373,18 @@ describe('Runs Table selection and compare gating', () => {
     expect(compareSelectionHint(rows, ['run_completed_1', 'run_halted_2'])).toContain('Ready to compare');
 
     expect(prunePickedRuns(rows, ['run_completed_1', 'deleted_run'])).toEqual(['run_completed_1']);
+  });
+
+  test('showPickColumn needs two visible reports, or an active selection', () => {
+    const rows = sampleRows();
+    const withReport = rows.filter((r) => rowHasReport(r));
+    const oneReport = [...withReport.slice(0, 1), ...rows.filter((r) => !rowHasReport(r))];
+
+    expect(showPickColumn(withReport, 0)).toBe(true);
+    expect(showPickColumn(oneReport, 0)).toBe(false);
+    expect(showPickColumn([], 0)).toBe(false);
+    // Run A is picked, then a filter leaves only run B in view: B still needs its checkbox.
+    expect(showPickColumn(oneReport, 1)).toBe(true);
   });
 });
 

@@ -351,7 +351,7 @@ export function RecentRunsPage() {
                                 >
                                   {row.title}
                                 </a>
-                                <span className="font-mono text-xs font-normal text-muted-foreground" title={row.runId} translate="no">
+                                <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums" title={row.runId} translate="no">
                                   {row.runId.slice(0, 8)}
                                 </span>
                               </span>

@@ -7,7 +7,7 @@
 import { memo, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cn, reducedMotion } from '@/lib/utils';
 import { useWidth } from '../../hooks/useWidth.ts';
-import { type DeckBay, type DeckFrame, type DeckStage, layoutDeck, overLimitWords, safeStagePosition, settleDeck } from '../../lib/deck.ts';
+import { blockUnit, type DeckBay, type DeckFrame, type DeckStage, layoutDeck, overLimitWords, safeStagePosition, settleDeck } from '../../lib/deck.ts';
 import { fmtGrouped, fmtMs } from '../../lib/format.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 
@@ -272,7 +272,7 @@ export function LoadDeckPanel({
   className?: string | undefined;
   children?: ReactNode;
 }) {
-  const unit = layoutDeck({ stages: deck.stages, limitMs: null, width: 960 }).unit;
+  const unit = blockUnit(Math.max(1, ...deck.stages.map((s) => s.vus)));
   const measured = deck.stages.some((s) => s.p95Ms !== null);
   return (
     <TelemetryPanel aria-labelledby={headingId} className={cn('gap-3', className)}>

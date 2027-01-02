@@ -194,7 +194,7 @@ export function Workbench() {
                 <div className="lp-window-split">
                   <div className="lp-subpanel">
                     <div className="lp-subpanel-head">
-                      <span>Stage {stage.id}: {stage.vus} users, {stage.p95Ms.toLocaleString()} ms</span>
+                      <span>Stage {stage.id}: {stage.vus} users, {stage.p95Ms.toLocaleString('en-US')} ms</span>
                       <span className={`lp-tag ${stage.status === 'pass' ? 'lp-tag-ok' : ''}`}>
                         {stage.status === 'pass' ? 'Continue' : 'Stop here'}
                       </span>

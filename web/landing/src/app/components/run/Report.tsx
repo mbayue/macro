@@ -72,6 +72,9 @@ export const ReportStages = memo(function ReportStages({ report, routes = [] }: 
           {report.stages.length} {report.stages.length === 1 ? 'stage' : 'stages'}
         </span>
       </div>
+      <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
+        p95 is the response time 95% of requests stayed under; p50 is the median and p99 is the slowest 1%.
+      </p>
       <TableWrap label="Stages">
         <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">
           <caption className="sr-only">Stages</caption>
@@ -613,7 +616,7 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
                         </a>
                         {r.runId === report.runId ? <span className="text-xs text-muted-foreground"> this run</span> : null}
                       </th>
-                      <td role="cell" data-label="Run ID" className="font-mono text-xs text-muted-foreground" title={r.runId}>
+                      <td role="cell" data-label="Run ID" className="font-mono text-xs text-muted-foreground tabular-nums" title={r.runId}>
                         {r.runId.slice(0, 8)}
                       </td>
                       <td role="cell" data-label="Status">

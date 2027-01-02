@@ -48,7 +48,7 @@ export function CopyButton({
       title={label === undefined ? `Copy ${what}` : undefined}
       aria-label={label === undefined ? `Copy ${what}` : undefined}
     >
-      <Icon data-icon={label === undefined ? undefined : 'inline-start'} />
+      <Icon data-icon={label === undefined ? undefined : 'inline-start'} aria-hidden="true" />
       {label === undefined ? null : (
         // Both words share one cell, so the button keeps the wider width and its neighbour does not move.
         <span className="inline-grid">

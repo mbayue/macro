@@ -498,7 +498,7 @@ export function VerifyPanel({
                 >
                   Add the record for me
                   <span className="sr-only"> (opens in new tab)</span>
-                  <ExternalLinkIcon data-icon="inline-end" />
+                  <ExternalLinkIcon data-icon="inline-end" aria-hidden="true" />
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -527,7 +527,7 @@ export function VerifyPanel({
                 >
                   Open Cloudflare DNS
                   <span className="sr-only"> (opens in new tab)</span>
-                  <ExternalLinkIcon data-icon="inline-end" />
+                  <ExternalLinkIcon data-icon="inline-end" aria-hidden="true" />
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">

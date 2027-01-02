@@ -164,6 +164,7 @@ export function TrafficComposer({
 
         <textarea
           id="traffic-event"
+          name="trafficEvent"
           ref={textareaRef}
           rows={5}
           autoComplete="off"
@@ -172,7 +173,7 @@ export function TrafficComposer({
           aria-labelledby="traffic-event-label"
           aria-describedby="traffic-event-hint traffic-event-count traffic-event-problem"
           aria-invalid={invalid}
-          placeholder="Example: a banner goes live at noon and 300 people open the shop within ten minutes. Most browse a few products, about 5% order."
+          placeholder="Example: a banner goes live at noon and 300 people open the shop within ten minutes. Most browse a few products, about 5% order…"
           className={cn(
             'min-h-32 w-full resize-y rounded-md border bg-background px-3.5 py-3 text-[0.9375rem] leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[2px] focus-visible:outline-offset-[1px] focus-visible:outline-ring read-only:opacity-70',
             invalid ? 'border-bad' : 'border-bar',

@@ -40,7 +40,7 @@ import { AlertRegion, ApiErrorText, ConfirmButton, DASH, KeyValues, PageSkeleton
 import { useApp } from '../context.tsx';
 import { useRun } from '../hooks/useRun.ts';
 import { deckStagesFromRun, loadSecondsLeft } from '../lib/deck.ts';
-import { fmtCount, fmtMs, fmtUtc } from '../lib/format.ts';
+import { fmtCount, fmtGrouped, fmtMs, fmtUtc } from '../lib/format.ts';
 import { elapsedMs, formatDuration, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
 import { feedbackHref, queueWaitText } from '../lib/visitor-guidance.ts';
 import { runHref, type RunTab, useRunTab } from '../router.ts';
@@ -222,7 +222,7 @@ export function RunPage({ id }: { id: string }) {
             </span>
             <span>
               Run{' '}
-              <span className="font-mono text-foreground" title={model.run.id} translate="no">
+              <span className="font-mono text-foreground tabular-nums" title={model.run.id} translate="no">
                 {model.run.id.slice(0, 8)}
               </span>
             </span>
@@ -486,6 +486,9 @@ const LiveStages = memo(function LiveStages({
       <h2 id="live-stages-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
         Stages
       </h2>
+      <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
+        p95 is the response time 95% of requests stayed under; p50 is the median and p99 is the slowest 1%.
+      </p>
       {model.stages.length === 0 && unstarted.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">No stage has started yet.</p>
       ) : (
@@ -526,7 +529,7 @@ const LiveStages = memo(function LiveStages({
                     <th scope="row" className="idx font-mono tabular-nums">
                       {s.index + 1}
                     </th>
-                    <td className="num font-mono tabular-nums">{s.vus}</td>
+                    <td className="num font-mono tabular-nums">{fmtGrouped(s.vus)}</td>
                     <td>
                       {s.status === 'error' ? (
                         <Badge variant="destructive">error</Badge>
@@ -566,7 +569,7 @@ const LiveStages = memo(function LiveStages({
                   <th scope="row" className="idx font-mono tabular-nums">
                     {p.index + 1}
                   </th>
-                  <td className="num font-mono tabular-nums">{p.vus}</td>
+                  <td className="num font-mono tabular-nums">{fmtGrouped(p.vus)}</td>
                   <td>{pending}</td>
                   {dash}
                   <td className="num font-mono tabular-nums">{p.durationSec} s</td>

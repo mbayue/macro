@@ -102,7 +102,7 @@ export function TopContextBar() {
         ) : null}
 
         <Button type="button" variant="outline" size="sm" onClick={actions.openQuickJump} className={CONTROL_CLASS}>
-          <SearchIcon data-icon="inline-start" />
+          <SearchIcon data-icon="inline-start" aria-hidden="true" />
           <span className="sr-only min-[1180px]:not-sr-only">Quick Jump </span>
           <kbd className="font-mono text-xs font-normal text-muted-foreground">{meta.shortcutHint}</kbd>
         </Button>
@@ -121,7 +121,7 @@ export function TopContextBar() {
               />
             }
           >
-            {state.theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            {state.theme === 'dark' ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
           </TooltipTrigger>
           <TooltipContent side="bottom">
             {state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -136,7 +136,7 @@ export function TopContextBar() {
           className={cn(CONTROL_CLASS, 'max-w-[120px] min-[1100px]:max-w-[200px]')}
           title={state.identityLabel ?? undefined}
         >
-          <UserIcon data-icon="inline-start" />
+          <UserIcon data-icon="inline-start" aria-hidden="true" />
           <span className="truncate">{state.identityLabel ?? 'Sign in'}</span>
         </Button>
       </div>

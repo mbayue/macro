@@ -75,7 +75,7 @@ export function EmailLinkPanel({
             name="email"
             autoComplete="email"
             spellCheck={false}
-            placeholder="you@company.com"
+            placeholder="you@company.com…"
             required
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}

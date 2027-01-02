@@ -52,11 +52,12 @@ git clone https://github.com/mbayue/macro.git /opt/macro && cd /opt/macro
 sudo bash deploy/macro/install-gvisor.sh
 cp .env.example .env && chmod 600 .env   # fill secrets
 # Cloudflare Origin CA cert/key to /etc/macro/tls/origin.pem and origin.key
+# Apply the firewall now, before the next command opens ports 80 and 443 (see TLS and edge)
 docker compose -f deploy/macro/docker-compose.yml up -d --build
 curl https://macro.my.id/healthz         # {"ok":true}
 ```
 
-Then apply the firewall rules from [TLS and edge](#tls-and-edge).
+The firewall commands are in [TLS and edge](#tls-and-edge). They can run from any machine with AWS access, such as the owner's PC.
 
 See the README configuration table and [`.env.example`](../.env.example) for settings. `K6_IMAGE` must be pinned with `@sha256:`.
 

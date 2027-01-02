@@ -11,6 +11,13 @@ export const BROWSERS = [
   '/usr/bin/chromium',
 ];
 
+const LAUNCH_TIMEOUT_MS = 30_000;
+
+interface CdpTarget {
+  type: string;
+  webSocketDebuggerUrl: string;
+}
+
 export function findBrowserExecutable(): string {
   const exe = BROWSERS.find((p): p is string => p !== undefined && existsSync(p));
   if (exe === undefined) throw new Error('No Edge or Chrome found; set CHROME_PATH.');
@@ -36,17 +43,19 @@ export async function launchCdp(port: number, profilePrefix = 'macro-cdp'): Prom
     'about:blank',
   ]);
 
-  let targets: { type: string; webSocketDebuggerUrl: string }[] = [];
-  for (let i = 0; i < 40 && targets.length === 0; i++) {
+  // A busy CI runner can take over 10 s to start the browser. The wait ends as soon as a page is ready.
+  let page: CdpTarget | undefined;
+  const deadline = Date.now() + LAUNCH_TIMEOUT_MS;
+  while (page === undefined && Date.now() < deadline) {
     await Bun.sleep(250);
     try {
-      targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as typeof targets;
+      const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(2_000) });
+      page = ((await res.json()) as CdpTarget[]).find((t) => t.type === 'page');
     } catch {}
   }
-  const page = targets.find((t) => t.type === 'page');
   if (page === undefined) {
     browser.kill();
-    throw new Error(`The browser did not open a debugging port on ${port}.`);
+    throw new Error(`The browser did not open a debugging port on ${port} within ${LAUNCH_TIMEOUT_MS / 1000} s.`);
   }
 
   const ws = new WebSocket(page.webSocketDebuggerUrl);

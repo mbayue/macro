@@ -38,7 +38,7 @@ import { TurnstileBox, useTurnstile } from '../Turnstile.tsx';
 import { AlertRegion, Busy, StatusBadge, TableWrap } from '../ui.tsx';
 
 /** What decides a verdict comes first, so it is on screen before the table scrolls sideways on a phone. */
-const METRIC_HEADS = ['p95 (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
+const METRIC_HEADS = ['Response time (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
 
 function MetricCells({ m }: { m: MetricsView }) {
   const d = m.display;
@@ -73,7 +73,7 @@ export const ReportStages = memo(function ReportStages({ report, routes = [] }: 
         </span>
       </div>
       <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-        p95 is the response time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
+        Response time is the time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
       </p>
       <TableWrap label="Stages">
         <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">

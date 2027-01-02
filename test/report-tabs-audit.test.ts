@@ -6,6 +6,7 @@ import { buildReport } from '../src/report/build.ts';
 import type { StageMetrics, TestPlan } from '../src/types.ts';
 import { KpiStrip, SignatureTiles } from '../web/landing/src/app/components/run/KpiStrip.tsx';
 import { LatencyLineChart } from '../web/landing/src/app/components/run/LatencyLineChart.tsx';
+import { ReportStages } from '../web/landing/src/app/components/run/Report.tsx';
 import { RouteChart } from '../web/landing/src/app/components/run/RouteChart.tsx';
 import { SecondChart } from '../web/landing/src/app/components/run/SecondChart.tsx';
 import { AI_WITHHELD_NOTE } from '../web/landing/src/app/lib/report-view.ts';
@@ -436,6 +437,27 @@ describe('buildKpiStripItems', () => {
     expect(fItems[0]).toMatchObject({ label: 'Run failed', value: '\u2013', tone: 'neutral', sourceNote: 'ended before stage 1 started' });
     expect(fItems[1]?.sourceNote).toContain('no stage finished');
     expect(fItems[3]?.sourceNote).toBe('no stage passed');
+  });
+});
+
+describe('ReportStages', () => {
+  test('calls p95 latency response time in the table heads and explains it above the table', () => {
+    const plan = makePlan();
+    const report = buildReport({
+      runId: 'run_heads',
+      planHash: 'hash_plan_01',
+      status: 'completed',
+      runtime: 'runc',
+      plan,
+      stages: [{ index: 0, vus: 25, durationSec: 30, status: 'done', verdict: 'pass', metrics: makeMetrics(200, 0) }],
+      decisions: [],
+      events: [],
+      routeOrder: ['store_home', 'store_checkout'],
+    });
+    const html = renderToStaticMarkup(createElement(ReportStages, { report }));
+    expect(html).toContain('>Response time (ms)</th>');
+    expect(html).toContain('Response time is the time 95% of requests stayed under');
+    expect(html).not.toContain('p95');
   });
 });
 

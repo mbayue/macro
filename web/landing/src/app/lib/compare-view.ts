@@ -208,35 +208,35 @@ export function comparisonDeck(c: OkComparison): { stages: DeckStage[]; ghostP95
   };
 }
 
-/** The comparison in one or two plain sentences, from the displayed values only. */
-export function compareVerdict(c: OkComparison): string {
+/** Whether a run has any reading at all; only asked when it has no Safe Capacity. */
+function wasMeasured(c: OkComparison, side: 'baseline' | 'later'): boolean {
+  return c[side].breakingPoint !== null || c.stages.some((s) => shownNumber(s.overall.p95Ms[side]) !== null);
+}
+
+/** How many users each run held, or why it has no such number. */
+function heldSentence(c: OkComparison): string {
+  const n = fmtGrouped;
   const a = c.baseline.safeCapacity;
   const b = c.later.safeCapacity;
-  const aMeasured =
-    a !== null || c.baseline.breakingPoint !== null || c.stages.some((s) => shownNumber(s.overall.p95Ms.baseline) !== null);
-  const bMeasured =
-    b !== null || c.later.breakingPoint !== null || c.stages.some((s) => shownNumber(s.overall.p95Ms.later) !== null);
+  if (a !== null && b !== null) {
+    return a === b ? `The site handled ${n(a)} users at once in both runs.` : `The site now handles ${n(b)} users at once, ${b > a ? 'up' : 'down'} from ${n(a)}.`;
+  }
+  const why = (side: 'baseline' | 'later') => (wasMeasured(c, side) ? 'no stage stayed within the limits' : 'no stage was measured');
+  if (b !== null) return `In the later run the site handled ${n(b)} users at once. In the earlier one ${why('baseline')}.`;
+  if (a !== null) return `In the later run ${why('later')}. In the earlier one the site handled ${n(a)} users at once.`;
+
+  const earlierMeasured = wasMeasured(c, 'baseline');
+  const laterMeasured = wasMeasured(c, 'later');
+  if (earlierMeasured && laterMeasured) return 'No stage stayed within the limits in either run.';
+  if (earlierMeasured) return 'No stage was measured in the later run. In the earlier one no stage stayed within the limits.';
+  if (laterMeasured) return 'No stage was measured in the earlier run. In the later one no stage stayed within the limits.';
+  return 'No stage was measured in either run.';
+}
+
+/** The comparison in one or two plain sentences, from the displayed values only. */
+export function compareVerdict(c: OkComparison): string {
   const n = fmtGrouped;
-  const held =
-    a === null && b === null
-      ? !aMeasured && !bMeasured
-        ? 'No stage was measured in either run.'
-        : !aMeasured
-          ? 'No stage was measured in the earlier run. In the later one no stage stayed within the limits.'
-          : !bMeasured
-            ? 'No stage was measured in the later run. In the earlier one no stage stayed within the limits.'
-            : 'No stage stayed within the limits in either run.'
-      : a === null
-        ? !aMeasured
-          ? `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage was measured.`
-          : `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage stayed within the limits.`
-        : b === null
-          ? !bMeasured
-            ? `In the later run no stage was measured. In the earlier one the site handled ${n(a)} users at once.`
-            : `In the later run no stage stayed within the limits. In the earlier one the site handled ${n(a)} users at once.`
-          : a === b
-            ? `The site handled ${n(a)} users at once in both runs.`
-            : `The site now handles ${n(b)} users at once, ${b > a ? 'up' : 'down'} from ${n(a)}.`;
+  const held = heldSentence(c);
 
   const shared = c.stages.filter((s) => shownNumber(s.overall.p95Ms.baseline) !== null && shownNumber(s.overall.p95Ms.later) !== null);
   const top = shared.reduce<StageComparison | null>((best, s) => (best === null || s.vus > best.vus ? s : best), null);

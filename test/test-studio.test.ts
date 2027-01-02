@@ -70,6 +70,16 @@ function makePlanResponse(overrides?: Partial<PlanResponse>): PlanResponse {
   };
 }
 
+function memoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    store,
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  };
+}
+
 describe('isApprovable', () => {
   test('returns true only when parseError is null, plan and planText exist, and gate is accepted', () => {
     expect(isApprovable(makePlanResponse())).toBe(true);
@@ -602,16 +612,6 @@ describe('useFirebaseStudioFeed', () => {
 });
 
 describe('useStudioDraftSync', () => {
-  function memoryStorage() {
-    const store = new Map<string, string>();
-    return {
-      store,
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
-    };
-  }
-
   test('resolveInitialStudioDraft restores matching stashed review or signed-out draft', () => {
     const storage = memoryStorage();
     stashSignedOutDraft('Signed-out traffic description', storage);
@@ -912,15 +912,10 @@ describe('NewTest Test Studio composition', () => {
   });
 
   test('a plan drafted for another target cannot be approved, in the panel or the phone bar', () => {
-    const store = new Map<string, string>();
     const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
     Object.defineProperty(globalThis, 'sessionStorage', {
       configurable: true,
-      value: {
-        getItem: (k: string) => store.get(k) ?? null,
-        setItem: (k: string, v: string) => void store.set(k, v),
-        removeItem: (k: string) => void store.delete(k),
-      },
+      value: memoryStorage(),
     });
     try {
       const me: MeResponse = {

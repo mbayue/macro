@@ -121,7 +121,7 @@ export function NewTest() {
   const showRetry = planError?.code === 'planning_failed' && !changedSinceDraft;
   const approvable = review !== null && isApprovable(review);
   // The plan belongs to the text and the target it was drafted for.
-  const staleReview = review !== null && editing && (changedSinceDraft || targetMode !== draftedTargetMode);
+  const staleReview = editing && (changedSinceDraft || targetMode !== draftedTargetMode);
   const canApproveNow = approvable && !staleReview;
   const showComposer = review === null || editing;
   const { verifiedOrigin, ownNeedsVerify, activeOrigin } = resolveTargetState({

@@ -97,6 +97,9 @@ function compactStripSource(sourceNote: string): string {
   const stageMatch = /\bfrom stage \d+\b/i.exec(sourceNote);
   if (stageMatch) return stageMatch[0].toLowerCase();
   if (sourceNote.includes('after stage 1 ends')) return 'after stage 1 ends';
+  if (sourceNote.includes('starts after queue')) return 'starts after queue';
+  if (sourceNote.includes('no stage finished')) return 'no stage finished';
+  if (sourceNote.startsWith('no stage was measured')) return 'no stage measured';
   if (sourceNote.startsWith('no stage stayed')) return 'no stage passed';
   if (sourceNote.startsWith('every stage stayed')) return 'within limits';
   if (sourceNote.startsWith('no single route')) return 'within limits';

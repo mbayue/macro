@@ -346,6 +346,97 @@ describe('buildKpiStripItems', () => {
     expect(passItems[2]?.tone).toBe('neutral');
     expect(passItems[3]?.sourceNote).toContain('1 of 1 stage');
   });
+
+  test('does not contradict itself when a stopped run has zero measured stages', () => {
+    const plan = makePlan();
+    const zeroReport = buildReport({
+      runId: 'run_zero',
+      planHash: 'hash_plan_01',
+      status: 'stopped',
+      runtime: 'runc',
+      plan,
+      stages: [{ index: 0, vus: 25, durationSec: 30, status: 'error', errorReason: 'Stopped by user.' }],
+      decisions: [],
+      events: [],
+      routeOrder: ['store_home', 'store_checkout'],
+    });
+    const model = modelFromSnapshot(
+      makeSnapshot({
+        run: {
+          id: 'run_zero',
+          kind: 'run',
+          planHash: 'hash_plan_01',
+          status: 'stopped',
+          statusReason: null,
+          runtime: 'runc',
+          startedAt: 1_700_000_000_000,
+          endedAt: 1_700_000_012_000,
+          visibility: 'public',
+          probeResult: null,
+        },
+        plan,
+        report: zeroReport,
+      }),
+    );
+
+    const items = buildKpiStripItems(model, 1_700_000_020_000);
+    expect(items[0]).toMatchObject({ label: 'Safe capacity', value: 'none', tone: 'neutral', sourceNote: 'no stage was measured' });
+    expect(items[1]).toMatchObject({ label: 'Breaking point', value: 'not reached', tone: 'neutral', sourceNote: 'no stage was measured' });
+    expect(items[2]).toMatchObject({ label: 'First route over a limit', value: 'none', tone: 'neutral', sourceNote: 'no stage was measured' });
+    expect(items[3]).toMatchObject({ label: 'Tested up to', value: '\u2013', unit: null, tone: 'neutral' });
+    expect(items[3]?.sourceNote).toContain('no stage was measured');
+    expect(items[3]?.sourceNote).toContain('0 of 3 stages');
+
+    const stripHtml = renderToStaticMarkup(createElement(KpiStrip, { items }));
+    expect(stripHtml).toContain('no stage measured');
+    expect(stripHtml).not.toContain('no stage passed');
+    expect(stripHtml).not.toContain('within limits');
+  });
+
+  test('uses honest non-live wording in KpiStrip for queued and failed runs without a report', () => {
+    const queued = modelFromSnapshot(
+      makeSnapshot({
+        run: {
+          id: 'run_q',
+          kind: 'run',
+          planHash: 'hash_plan_01',
+          status: 'queued',
+          statusReason: null,
+          runtime: 'runc',
+          startedAt: 1_700_000_000_000,
+          endedAt: null,
+          visibility: 'public',
+          queuePosition: 2,
+          probeResult: null,
+        },
+      }),
+    );
+    const qItems = buildKpiStripItems(queued, 1_700_000_010_000);
+    expect(qItems[0]).toMatchObject({ label: 'Queued', value: '#2', tone: 'neutral', sourceNote: 'waiting for the active run to finish' });
+    expect(qItems[1]?.sourceNote).toContain('starts after queue');
+    expect(qItems[3]?.sourceNote).toBe('run has not started yet');
+
+    const failed = modelFromSnapshot(
+      makeSnapshot({
+        run: {
+          id: 'run_f',
+          kind: 'run',
+          planHash: 'hash_plan_01',
+          status: 'failed',
+          statusReason: 'Sandbox failed.',
+          runtime: 'runc',
+          startedAt: 1_700_000_000_000,
+          endedAt: 1_700_000_005_000,
+          visibility: 'public',
+          probeResult: null,
+        },
+      }),
+    );
+    const fItems = buildKpiStripItems(failed, 1_700_000_010_000);
+    expect(fItems[0]).toMatchObject({ label: 'Run failed', value: '\u2013', tone: 'neutral', sourceNote: 'ended before stage 1 started' });
+    expect(fItems[1]?.sourceNote).toContain('no stage finished');
+    expect(fItems[3]?.sourceNote).toBe('no stage passed');
+  });
 });
 
 describe('buildAuditLogModel', () => {

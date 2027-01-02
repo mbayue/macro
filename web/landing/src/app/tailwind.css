@@ -180,7 +180,7 @@
   }
 
   /* Keyboard focus and anchor jumps land below the sticky bars: the phone header (61px), or on
-     desktop the Top Context Bar (53px) plus the one-line KPI Strip on run pages. */
+     desktop the Top Context Bar (59px) plus the one-line KPI Strip on run pages. */
   html {
     scroll-padding-top: 76px;
   }

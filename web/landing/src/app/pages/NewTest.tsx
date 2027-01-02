@@ -120,6 +120,7 @@ export function NewTest() {
   const changedSinceDraft = lastSubmitted !== null && text.trim() !== lastSubmitted;
   const showRetry = planError?.code === 'planning_failed' && !changedSinceDraft;
   const approvable = review !== null && isApprovable(review);
+  const staleReview = review !== null && editing && changedSinceDraft;
   const showComposer = review === null || editing;
   const { verifiedOrigin, ownNeedsVerify, activeOrigin } = resolveTargetState({
     targetMode,
@@ -209,7 +210,7 @@ export function NewTest() {
   };
 
   return (
-    <div className={cn('mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-5', approvable && 'max-[1179px]:pb-24')}>
+    <div className={cn('mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-5', approvable && !staleReview && 'max-[1179px]:pb-24')}>
       <header className="flex flex-col justify-between gap-4 min-[861px]:flex-row min-[861px]:items-end">
         <div className="grid gap-1.5">
           <StageBand />
@@ -320,6 +321,7 @@ export function NewTest() {
 
         <GateSidebar
           review={review}
+          stale={staleReview}
           activeOrigin={activeOrigin}
           targetMode={targetMode}
           verifiedOrigin={verifiedOrigin}
@@ -343,7 +345,7 @@ export function NewTest() {
       {approvable && review?.plan ? (
         <ApproveBar
           plan={review.plan}
-          hidden={panelInView}
+          hidden={panelInView || staleReview}
           disabled={!idle}
           needsRevise={pendingRouteIds !== null}
           onApprove={() => startFromBar.current?.()}

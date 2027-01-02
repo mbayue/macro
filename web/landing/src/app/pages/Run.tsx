@@ -41,7 +41,7 @@ import { useApp } from '../context.tsx';
 import { useRun } from '../hooks/useRun.ts';
 import { deckStagesFromRun, loadSecondsLeft } from '../lib/deck.ts';
 import { fmtCount, fmtGrouped, fmtMs, fmtUtc } from '../lib/format.ts';
-import { elapsedMs, formatDuration, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
+import { elapsedMs, formatDuration, formatElapsed, isTerminal, reportExpected, statusWords, type RunModel } from '../lib/run-view.ts';
 import { feedbackHref, queueWaitText } from '../lib/visitor-guidance.ts';
 import { runHref, type RunTab, useRunTab } from '../router.ts';
 
@@ -274,7 +274,7 @@ export function RunPage({ id }: { id: string }) {
       {noReportEnd ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-md border border-bad bg-surface px-4 py-3.5 text-sm text-foreground" role="alert">
           <div className="grid gap-1">
-            <p className="m-0 font-medium">Run {model.run.status}</p>
+            <p className="m-0 font-medium">Run {statusWords(model.run.status)}</p>
             <p className="m-0 text-muted-foreground">{reason ?? 'No reason was recorded.'} There is no capacity report for it.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -303,12 +303,12 @@ export function RunPage({ id }: { id: string }) {
             under the sticky header and cover about a quarter of the screen, so it scrolls with the page. */}
         {activeTab === 'overview' ? (
           !queued && !tilesInView ? (
-            <div className="hidden min-[861px]:sticky min-[861px]:top-[53px] min-[861px]:z-20 min-[861px]:block min-[861px]:h-0 min-[861px]:overflow-visible print:hidden">
+            <div className="hidden min-[861px]:sticky min-[861px]:top-[59px] min-[861px]:z-20 min-[861px]:block min-[861px]:h-0 min-[861px]:overflow-visible print:hidden">
               <KpiStrip items={kpiItems} />
             </div>
           ) : null
         ) : (
-          <div className="mb-4 min-[861px]:sticky min-[861px]:top-[53px] min-[861px]:z-20 print:hidden">
+          <div className="mb-4 min-[861px]:sticky min-[861px]:top-[59px] min-[861px]:z-20 print:hidden">
             <KpiStrip items={kpiItems} />
           </div>
         )}

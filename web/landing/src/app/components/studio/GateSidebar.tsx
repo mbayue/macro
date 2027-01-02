@@ -25,6 +25,8 @@ const TAG_CLASS = 'px-2 py-[3px] font-mono text-xs leading-[1.2]';
 
 export interface GateSidebarProps {
   review: PlanResponse | null;
+  /** True when the Traffic Description changed after this plan was drafted. */
+  stale?: boolean | undefined;
   activeOrigin: string;
   targetMode: TargetMode;
   verifiedOrigin: { origin: string; host: string } | null;
@@ -48,6 +50,7 @@ export interface GateSidebarProps {
  */
 export function GateSidebar({
   review,
+  stale = false,
   activeOrigin,
   targetMode,
   verifiedOrigin,
@@ -70,12 +73,13 @@ export function GateSidebar({
   return (
     <aside
       className={cn('flex min-w-0 flex-col gap-4', review !== null && 'min-[1180px]:sticky min-[1180px]:top-20')}
-      aria-label={approvable && review?.plan ? 'Review the plan and Approve & Run' : 'Main limits for a plan'}
+      aria-label={approvable && !stale && review?.plan ? 'Review the plan and Approve & Run' : 'Main limits for a plan'}
     >
       {review !== null ? (
         <VerdictAndApprovePanel
           key={reviewSeq}
           review={review}
+          stale={stale}
           approvable={approvable}
           gateStatus={gateStatus}
           verdictTone={verdictTone}
@@ -108,6 +112,7 @@ export function GateSidebar({
 
 function VerdictAndApprovePanel({
   review,
+  stale,
   approvable,
   gateStatus,
   verdictTone,
@@ -124,6 +129,7 @@ function VerdictAndApprovePanel({
   pendingRouteIds,
 }: {
   review: PlanResponse;
+  stale: boolean;
   approvable: boolean;
   gateStatus: ReturnType<typeof resolveGateStatus>;
   verdictTone: 'ok' | 'destructive' | 'outline';
@@ -148,12 +154,13 @@ function VerdictAndApprovePanel({
   const planText = review.planText;
   const idle = busy === null;
   const canApprove = approvable && plan !== null && planText !== null;
+  const readyToApprove = canApprove && !stale;
   const needsRevise = pendingRouteIds !== null;
 
   const rejectedCount = review.gate?.status === 'rejected' ? review.gate.violations.length : 0;
 
   async function approve() {
-    if (!canApprove || !idle || needsRevise) return;
+    if (!readyToApprove || !idle || needsRevise) return;
     setBusy('approving');
     setError(null);
     announce('Starting the run.');
@@ -186,7 +193,7 @@ function VerdictAndApprovePanel({
   // The bottom bar starts the same approval here, after bringing this panel into view, so a
   // verification challenge, the busy line and any error are on screen.
   useEffect(() => {
-    if (!canApprove) {
+    if (!readyToApprove) {
       startFromBar.current = null;
       return;
     }
@@ -203,14 +210,14 @@ function VerdictAndApprovePanel({
   // The bottom bar only shows while this panel is off screen.
   useEffect(() => {
     const el = section.current;
-    if (!el || !canApprove || typeof IntersectionObserver === 'undefined') return;
+    if (!el || !readyToApprove || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(([entry]) => onInView(entry?.isIntersecting ?? true), { threshold: 0.25 });
     io.observe(el);
     return () => {
       io.disconnect();
       onInView(true);
     };
-  }, [canApprove, onInView]);
+  }, [readyToApprove, onInView]);
 
   return (
     <TelemetryPanel
@@ -227,49 +234,53 @@ function VerdictAndApprovePanel({
           tabIndex={-1}
           className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground"
         >
-          {canApprove ? 'Ready for your approval' : 'This plan cannot run yet'}
+          {readyToApprove ? 'Ready for your approval' : canApprove ? 'Description changed' : 'This plan cannot run yet'}
         </h2>
-        <Badge variant={verdictTone} className={TAG_CLASS}>
-          {canApprove ? 'Passed' : rejectedCount > 0 ? 'Rejected' : gateStatus.label}
+        <Badge variant={canApprove && stale ? 'warn' : verdictTone} className={TAG_CLASS}>
+          {readyToApprove ? 'Passed' : canApprove ? 'Out of date' : rejectedCount > 0 ? 'Rejected' : gateStatus.label}
         </Badge>
       </div>
 
       <p className="m-0 text-sm text-muted-foreground">
-        {canApprove
+        {readyToApprove
           ? 'The policy gate checked every rule and this plan passed. Nothing has been sent yet: the load starts when you approve.'
-          : rejectedCount > 0
-            ? `The plan breaks ${rejectedCount} fixed ${rejectedCount === 1 ? 'rule' : 'rules'}, so it cannot be approved. Change the description and draft again.`
-            : gateStatus.summary}
+          : canApprove
+            ? 'You changed the description after this plan was drafted. Draft again to update it, or keep the current plan before approving.'
+            : rejectedCount > 0
+              ? `The plan breaks ${rejectedCount} fixed ${rejectedCount === 1 ? 'rule' : 'rules'}, so it cannot be approved. Change the description and draft again.`
+              : gateStatus.summary}
       </p>
 
       {canApprove ? <WhatWillRun plan={plan} /> : null}
 
       {canApprove ? (
         <>
-          <TurnstileBox boxRef={turnstile.box} />
+          {readyToApprove ? <TurnstileBox boxRef={turnstile.box} /> : null}
 
           <div className="flex flex-col gap-2">
-            {needsRevise ? (
-              <Button
-                type="button"
-                variant="ink"
-                disabled={!idle}
-                onClick={() => onRevise(pendingRouteIds)}
-                className="w-full"
-              >
-                {busy === 'planning' ? 'Revising plan…' : 'Revise the plan'}
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="default"
-                disabled={!idle}
-                onClick={() => void approve()}
-                className="w-full"
-              >
-                Approve &amp; Run
-              </Button>
-            )}
+            {readyToApprove ? (
+              needsRevise ? (
+                <Button
+                  type="button"
+                  variant="ink"
+                  disabled={!idle}
+                  onClick={() => onRevise(pendingRouteIds)}
+                  className="w-full"
+                >
+                  {busy === 'planning' ? 'Revising plan…' : 'Revise the plan'}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="default"
+                  disabled={!idle}
+                  onClick={() => void approve()}
+                  className="w-full"
+                >
+                  Approve &amp; Run
+                </Button>
+              )
+            ) : null}
 
             <ConfirmButton
               label="Cancel"

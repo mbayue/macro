@@ -6,13 +6,13 @@ These are the names for code, docs and discussion. On screen, explain instead of
 | --- | --- |
 | Virtual users, VUs | users |
 | p95 latency | response time, explained once per screen as the time 95% of requests stayed under |
-| First degraded route | First page over a limit |
+| First degraded route | First route over a limit |
 | Stop thresholds | stop limits |
 | `halted` | stopped early |
 | Demo Target, Own Site | Demo shop, Your own site |
 | On-Device Model, Cloud Fallback | AI on your device, AI in the cloud |
 
-Policy gate violations are turned into sentences by `app/lib/policy-words.ts`; stored status reasons by `plainReason`.
+Two functions write the sentences: `violationText` (`web/landing/src/app/lib/policy-words.ts`) for policy gate violations, and `plainReason` (`web/landing/src/app/components/run/report-tabs.ts`) for stored status reasons and AI text.
 
 Macro turns a plain-English traffic description into a safe, policy-gated load test and capacity report.
 

@@ -64,7 +64,7 @@ export function ProbeStart() {
               Containment Probe
             </h1>
             <p className="m-0 max-w-[68ch] text-sm text-muted-foreground">
-              Every load test runs inside a sandbox. The probe tries five ways to break out of it, such as reaching another website or reading secrets, and shows that each one is blocked. It sends no load to any site.
+              Every load test runs inside a sandbox. The probe tries five ways to break out, such as reaching another website or finding secrets, and reports whether each one was contained. It sends no load to any site.
             </p>
           </div>
 

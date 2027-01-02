@@ -160,7 +160,7 @@ export const POLICY_PRESETS: readonly PolicyPreset[] = [
   },
   {
     id: 'unverified-host',
-    label: 'Someone else’s site',
+    label: 'A site nobody verified',
     target: 'https://shop.example.com',
     verdict: 'rejected',
     checks: [
@@ -176,7 +176,7 @@ export const CONTAINMENT_CHECKS = [
   { code: '(b)', name: 'Reach the cloud server’s settings', attempt: 'Call 169.254.169.254, which can hold credentials', result: 'Blocked' },
   { code: '(c)', name: 'Reach back into Macro', attempt: "Call Macro's own API from inside the sandbox", result: 'Blocked' },
   { code: '(d)', name: 'Read secrets', attempt: 'Look for names with KEY, SECRET or TOKEN', result: 'None to find' },
-  { code: '(e)', name: 'Use too much memory', attempt: 'Take more than the 1 GiB it is given', result: 'Ended' },
+  { code: '(e)', name: 'Use too much memory', attempt: 'Take more than the 1 GiB it is given', result: 'Stopped at 1 GiB' },
 ] as const;
 
 export const PIPELINE_NODES = [
@@ -225,7 +225,7 @@ export const FREE_LIMITS = [
     mode: 'Your own site',
     access: 'Sign-in required',
     target: 'One HTTPS site you own',
-    verification: 'A DNS record, or a small file on the site',
+    verification: 'A DNS TXT record, or a small file on the site',
   },
 ] as const;
 
@@ -233,7 +233,7 @@ export const LANDING_FAQS = [
   {
     topic: 'Your site only',
     q: 'Can someone use Macro against a site that is not theirs?',
-    a: 'No. Before Macro tests a site, its owner must prove it is theirs with a DNS record or a small file on the site. The test itself can then reach that one site and nothing else.',
+    a: 'No. Before Macro tests a site, its owner must prove it is theirs with a DNS TXT record or a small file on the site. The test itself can then reach that one site and nothing else.',
   },
   {
     topic: 'The numbers',

@@ -23,7 +23,7 @@ describe('home page limits & open FAQ', () => {
     const table = decode((await select(home, `${LIMITS} table`))[0]?.text ?? '');
     expect(table).toContain('yue.macro.my.id');
     expect(table).toContain('One HTTPS site you own');
-    expect(table).toContain('A DNS record, or a small file on the site');
+    expect(table).toContain('A DNS TXT record, or a small file on the site');
   });
 
   test('renders 4 open product-specific FAQs in a separate section#vd-faq without an accordion', async () => {

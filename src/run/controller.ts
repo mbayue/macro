@@ -213,7 +213,7 @@ function loadApprovedPlan(
     const gate = evaluatePlan(parsed.plan, config.target.allowlist);
     if (gate.status === 'rejected') {
       const summary = gate.violations.map((v) => `[${v.rule}] ${v.path}: ${v.message}`).join('; ');
-      return { ok: false, reason: `The plan no longer meets the limits: ${clip(summary)}` };
+      return { ok: false, reason: `The plan no longer passes the checks: ${clip(summary)}` };
     }
     return {
       ok: true,
@@ -230,7 +230,7 @@ function loadApprovedPlan(
   const gate = evaluatePlan(parsed.plan, [stored.webOrigin], stored.routes);
   if (gate.status === 'rejected') {
     const summary = gate.violations.map((v) => `[${v.rule}] ${v.path}: ${v.message}`).join('; ');
-    return { ok: false, reason: `The plan no longer meets the limits: ${clip(summary)}` };
+    return { ok: false, reason: `The plan no longer passes the checks: ${clip(summary)}` };
   }
   return {
     ok: true,

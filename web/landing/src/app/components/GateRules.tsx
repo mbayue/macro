@@ -9,8 +9,8 @@ import { cn } from '@/lib/utils';
 import { useApp } from '../context.tsx';
 import { TelemetryPanel } from './studio/TelemetryFrame.tsx';
 
-const TITLE = 'Limits every plan must meet';
-const NOTE = 'The policy gate is fixed code that checks every plan against these limits before you can approve it. The AI cannot change them.';
+const TITLE = 'Main limits for a plan';
+const NOTE = 'The policy gate is fixed code that checks every plan before you can approve it. The AI cannot change its rules.';
 
 function Rules({ targetOrigin, unverified }: { targetOrigin?: string | null | undefined; unverified: boolean }) {
   const { config } = useApp();

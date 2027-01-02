@@ -163,7 +163,7 @@ export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): Hea
   return [
     { label: 'Safe capacity (users)', ...c.headline.safeCapacity },
     { label: 'Breaking point (users)', ...c.headline.breakingPoint },
-    { label: 'First page over a limit', ...c.headline.firstDegradedRoute },
+    { label: 'First route over a limit', ...c.headline.firstDegradedRoute },
   ];
 }
 
@@ -203,11 +203,11 @@ export function compareVerdict(c: OkComparison): string {
   const n = fmtGrouped;
   const held =
     a === null && b === null
-      ? 'The site did not hold any load in either run.'
+      ? 'No stage stayed within the limits in either run.'
       : a === null
-        ? `In the later run the site handled ${n(b!)} users at once. In the earlier one it held no load.`
+        ? `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage stayed within the limits.`
         : b === null
-          ? `In the later run the site held no load. In the earlier one it handled ${n(a)} users at once.`
+          ? `In the later run no stage stayed within the limits. In the earlier one the site handled ${n(a)} users at once.`
           : a === b
             ? `The site handled ${n(a)} users at once in both runs.`
             : `The site now handles ${n(b)} users at once, ${b > a ? 'up' : 'down'} from ${n(a)}.`;

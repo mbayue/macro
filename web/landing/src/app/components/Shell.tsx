@@ -120,7 +120,9 @@ function ShellLayout({
                 <p className="m-0">
                   {me?.verifiedOrigin
                     ? `You can load-test ${typeof me.verifiedOrigin === 'string' ? me.verifiedOrigin : me.verifiedOrigin.host} (verified) or the public demo shop.`
-                    : 'You can test the demo shop without signing in. To test your own site, sign in and verify it.'}
+                    : me
+                      ? 'You can test the public demo shop. To test your own site, verify it first.'
+                      : 'You can test the demo shop without signing in. To test your own site, sign in and verify it.'}
                 </p>
                 <a
                   href={feedbackHref()}

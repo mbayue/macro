@@ -27,7 +27,7 @@ const RULES: readonly (readonly [RegExp, (...m: string[]) => string])[] = [
   [/^target origin (\S+) is not in/, (o) => `The plan aims at ${o}, which is not the site this test may reach.`],
   [/^target host (\S+) is on/, (h) => `The plan aims at ${h}, which Macro never tests.`],
   [/^target /, () => 'The site address is not valid. It must look like https://shop.example.com.'],
-  [/^route "?(.+?)"? is not in/, (r) => `The plan visits ${r}, which is not a page this test may use.`],
+  [/^route "(.*)" is not in the (?:Route_Catalog|discovered routes)$/, (r) => `The plan visits ${r}, which is not a page this test may use.`],
 ];
 
 /** What is wrong with the plan and what is allowed instead. */
@@ -44,6 +44,7 @@ export function violationPlace(v: Pick<PolicyViolationView, 'path'>): string {
   const at = /^(stages|journey)\[(\d+)\]/.exec(v.path);
   if (at) return `${at[1] === 'stages' ? 'Stage' : 'Visit step'} ${Number(at[2]) + 1}`;
   if (v.path === 'target') return 'Site';
+  if (v.path === 'stages') return 'Stages';
   if (v.path === 'journey') return 'Visit';
   if (v.path.startsWith('stopThresholds')) return 'Stop limits';
   return 'Whole plan';

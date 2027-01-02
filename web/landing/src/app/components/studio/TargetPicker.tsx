@@ -81,7 +81,7 @@ export function TargetPicker({
                 (<span className="font-mono tabular-nums" translate="no">{verifiedOrigin.host}</span>)
               </>
             ) : (
-              '(verified)'
+              '(not verified yet)'
             )}
           </span>
           {verifiedOrigin !== null ? (

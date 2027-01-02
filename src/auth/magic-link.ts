@@ -28,7 +28,7 @@ export const INVITE_BODY = [
   '',
   'You asked to hear when Macro could take you, and that time is now.',
   '',
-  'Macro turns the traffic you expect into a staged load test. You describe the event in plain words, an AI drafts the plan, fixed rules check it, and Macro runs it from a sandbox that can reach only the site under test. The report shows how many users the site can take, where it breaks, and which page struggled first.',
+  'Macro turns the traffic you expect into a staged load test. You describe the event in plain words, an AI drafts the plan, fixed rules check it, and Macro runs it from a sandbox that can reach only the site under test. The report shows how many users the site can take, where it breaks, and which part struggled first.',
   '',
   'Start here: https://macro.my.id/app/',
   '',

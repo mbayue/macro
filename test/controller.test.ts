@@ -394,7 +394,7 @@ describe('the stored plan is re-checked before any Sandbox starts', () => {
       },
     });
     await runToEnd(h);
-    expectNoSandbox(h, /no longer meets the limits/);
+    expectNoSandbox(h, /no longer passes the checks/);
   });
 });
 

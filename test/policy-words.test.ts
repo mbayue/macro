@@ -30,7 +30,12 @@ describe('plan violations in plain words', () => {
   });
 
   test('every rule the gate can report has its own plain sentence', () => {
-    expect(all.length).toBeGreaterThanOrEqual(15);
+    // One entry per kind of message the gate writes: the text up to its first value.
+    expect([...new Set(all.map((v) => v.message.replace(/ (?:"|\d|https?:|-).*/, '')))].sort()).toEqual([
+      'VU count', 'duration', 'error rate limit', 'journey length', 'only one order_create step is allowed', 'order_create probability',
+      'p95 limit', 'probability', 'route', 'stage count', 'target host', 'target is not an absolute URL with an authority',
+      'target origin', 'think time', 'total duration',
+    ]);
     for (const v of all) {
       expect(violationText(v)).not.toBe(v.message);
       expect(violationText(v)).not.toMatch(/VU|p95|probability|Target_|Route_Catalog|undefined|NaN/);
@@ -47,6 +52,20 @@ describe('plan violations in plain words', () => {
   test('shows text it does not know as it is', () => {
     expect(violationText({ message: 'a new rule' })).toBe('a new rule');
     expect(violationPlace({ path: '' })).toBe('Whole plan');
+  });
+
+  test('names the part of the plan for every path the gate uses', () => {
+    expect(Object.fromEntries([...new Set(all.map((v) => v.path))].map((path) => [path, violationPlace({ path })]))).toEqual({
+      target: 'Site', stages: 'Stages', journey: 'Visit',
+      'stages[0].vus': 'Stage 1', 'stages[0].durationSec': 'Stage 1', 'stages[1].vus': 'Stage 2', 'stages[1].durationSec': 'Stage 2',
+      'journey[0].route': 'Visit step 1', 'journey[0].probability': 'Visit step 1', 'journey[0].thinkMs': 'Visit step 1',
+      'journey[1].probability': 'Visit step 2', 'journey[2].route': 'Visit step 3',
+      'stopThresholds.p95Ms': 'Stop limits', 'stopThresholds.errorRatePct': 'Stop limits',
+    });
+  });
+
+  test('keeps an odd route name whole', () => {
+    expect(violationText({ message: 'route "a is not in b" is not in the Route_Catalog' })).toContain('visits a is not in b, which');
   });
 });
 

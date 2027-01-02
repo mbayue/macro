@@ -108,7 +108,7 @@ const scenes: Scene[] = [
   { name: 'probe', path: '/app/#/probe', sees: 'Escape attempt' },
   { name: 'domains', path: '/app/#/domains', sees: 'Verify your site', set: signed(f.me.pending, { 'GET /api/verify/pending': f.verify.cloudflare }) },
   { name: 'sign-in', path: '/app/#/sign-in', sees: 'With a link by email' },
-  { name: 'account', path: '/app/#/sign-in', sees: 'You are signed in', set: signed(f.me.verified) },
+  { name: 'account', path: '/app/#/account', sees: 'You are signed in', set: signed(f.me.verified) },
   { name: 'not-found', path: '/app/#/zzz', sees: 'Page not found' },
   { name: 'home', path: '/', sees: 'See what a finished test tells you' },
 ];

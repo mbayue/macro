@@ -322,7 +322,7 @@ export function Workbench() {
                   <img src={sanokDitherSrc('workers')} width={1920} height={1280} loading="lazy" alt="" aria-hidden="true" />
                   <div className="lp-wb-banner-cap">
                     <span>Five attempts to break out of the sandbox</span>
-                    <strong>All 5 blocked</strong>
+                    <strong>All 5 contained</strong>
                   </div>
                 </div>
                 <div className="lp-subpanel-head">

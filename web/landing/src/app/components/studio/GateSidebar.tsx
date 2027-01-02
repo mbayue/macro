@@ -70,7 +70,7 @@ export function GateSidebar({
   return (
     <aside
       className={cn('flex min-w-0 flex-col gap-4', review !== null && 'min-[1180px]:sticky min-[1180px]:top-20')}
-      aria-label={approvable && review?.plan ? 'Review the plan and Approve & Run' : 'Limits every plan must meet'}
+      aria-label={approvable && review?.plan ? 'Review the plan and Approve & Run' : 'Main limits for a plan'}
     >
       {review !== null ? (
         <VerdictAndApprovePanel
@@ -292,7 +292,7 @@ function VerdictAndApprovePanel({
       ) : null}
 
       <div className={cn(!canApprove && 'border-t border-border pt-3.5')}>
-        <h3 className="m-0 font-sans text-xs font-medium tracking-normal text-muted-foreground">Limits every plan must meet</h3>
+        <h3 className="m-0 font-sans text-xs font-medium tracking-normal text-muted-foreground">Main limits for a plan</h3>
         <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 font-mono text-xs">
           <li className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <span className="font-sans text-muted-foreground">Stages</span>

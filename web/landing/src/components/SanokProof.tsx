@@ -70,7 +70,7 @@ export function SanokProof() {
         <div data-reveal data-i="1">
           <h2 className="lp-h2">The AI explains. The numbers are measured.</h2>
           <p className="lp-lead mt-3">
-            Every figure in a report comes from the test itself, like a gauge on the bridge. The AI drafts your plan and explains the result in words. If its explanation uses a number the test did not measure, Macro holds it back.
+            Every result in a report is measured by the test itself, like a gauge on the bridge. The AI drafts your plan and explains the result in words. If its explanation uses a number the test did not measure, Macro holds it back.
           </p>
 
           <div className="lp-quote-box mt-5">

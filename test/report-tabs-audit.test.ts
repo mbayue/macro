@@ -286,7 +286,7 @@ describe('buildKpiStripItems', () => {
     expect(items[1]?.sourceNote).toContain('from stage 3');
 
     expect(items[2]).toMatchObject({
-      label: 'First page over a limit',
+      label: 'First route over a limit',
       value: 'store_checkout',
       unit: null,
       tone: 'warn',
@@ -447,7 +447,7 @@ describe('buildAuditLogModel', () => {
         decisionTone: 'ok',
         source: 'agent',
         sourceLabel: 'supervisor (AI)',
-        reason: 'Latency stayed well below stop threshold.',
+        reason: 'Latency stayed well below stop limit.',
         reasonWithheld: false,
         withheldNote: null,
       },
@@ -459,7 +459,7 @@ describe('buildAuditLogModel', () => {
         decisionTone: 'warn',
         source: 'fallback',
         sourceLabel: 'fixed rule',
-        reason: 'Response time exceeded threshold',
+        reason: 'Response time exceeded limit',
         reasonWithheld: true,
         withheldNote: AI_WITHHELD_NOTE,
       },
@@ -544,6 +544,7 @@ describe('plainReason, verdictLine, and revision keys', () => {
       'Response time 410 ms at 200 users is fine. Response time may climb; the response time limit is near.',
     );
     expect(plainReason('Stage 5 failed the Stop_Thresholds.')).toBe('Stage 5 went over a stop limit.');
+    expect(plainReason('The slowest route is /reports/p95 and /p95-chart.')).toBe('The slowest route is /reports/p95 and /p95-chart.');
     expect(plainReason('macro-api restarted')).toBe('Macro restarted during the run.');
   });
 

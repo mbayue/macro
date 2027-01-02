@@ -371,8 +371,8 @@ describe('Run Compare answer', () => {
       'The site now handles 200 users at once, down from 300. At 200 users it got slower: 900 ms instead of 400 ms.',
     );
     expect(compareVerdict(comparison(200, 200, [[200, '400', '400', '0.0%']]))).toBe('The site handled 200 users at once in both runs. At 200 users it answered just as fast, in 400 ms.');
-    expect(compareVerdict(comparison(null, null, []))).toBe('The site did not hold any load in either run.');
-    expect(compareVerdict(comparison(null, 100, []))).toContain('In the earlier one it held no load.');
+    expect(compareVerdict(comparison(null, null, []))).toBe('No stage stayed within the limits in either run.');
+    expect(compareVerdict(comparison(null, 100, []))).toContain('In the earlier one no stage stayed within the limits.');
   });
 
   test('draws the later run with the baseline behind it, and no reading where a run did not go', () => {
@@ -563,7 +563,7 @@ describe('text that must not overclaim', () => {
       ),
     );
     expect(html).toContain('yue.macro.my.id');
-    expect(html).toContain('Most users at once');
+    expect(html).toMatch(/Most users at once<\/dt><dd[^>]*>400<\/dd>/);
     expect(html).toContain('3 min 30 s in 3 stages');
     expect(html).toContain('slower than 1,500 ms or over 2% errors');
     expect(html).toContain('Approve &amp; Run');

@@ -106,7 +106,7 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
                 <th scope="row" className="idx font-mono tabular-nums">
                   {s.displayIndex}
                 </th>
-                <td className="num font-mono tabular-nums">{s.vus}</td>
+                <td className="num font-mono tabular-nums">{fmtGrouped(s.vus)}</td>
                 <td>{verdictBadge(s)}</td>
                 {s.overall !== null ? (
                   <MetricCells m={s.overall} />

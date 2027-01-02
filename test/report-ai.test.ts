@@ -134,8 +134,8 @@ describe('Report_Writer examples', () => {
     const out = await writeWith({ explanation: 'It broke at 4242424 VUs.', suggestions: [] });
     expect(out.status).toBe('withheld');
     expect(out.explanation).toBe(templateExplanation(REPORT));
-    expect(out.explanation).toContain('Safe capacity: 20 virtual users');
-    expect(out.explanation).toContain('breaking point: 30 virtual users');
+    expect(out.explanation).toContain('Safe capacity: 20 users');
+    expect(out.explanation).toContain('breaking point: 30 users');
     expect(out.explanation).toContain('catalog_list');
     expect(out.notes).toEqual([NOTE_WITHHELD]);
   });

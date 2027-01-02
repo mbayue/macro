@@ -32,7 +32,7 @@ export const ModelCalls = memo(function ModelCalls({ calls }: { calls: readonly 
 
       <div>
         {rows.length === 0 ? (
-          <p className="m-0 text-sm text-muted-foreground">No AI calls were recorded.</p>
+          <p className="m-0 text-sm text-muted-foreground">No model calls were recorded.</p>
         ) : (
           <TableWrap label="Model calls">
             <table className="data-table w-full min-w-[940px] table-fixed print:min-w-0 print:table-auto">
@@ -46,7 +46,7 @@ export const ModelCalls = memo(function ModelCalls({ calls }: { calls: readonly 
                 <col className="w-[116px]" />
                 <col className="w-[112px]" />
               </colgroup>
-              <caption className="sr-only">AI calls in request order</caption>
+              <caption className="sr-only">Model calls in request order</caption>
               <thead>
                 <tr>
                   <th scope="col">#</th>

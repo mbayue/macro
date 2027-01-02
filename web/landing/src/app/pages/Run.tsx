@@ -383,7 +383,7 @@ export function RunPage({ id }: { id: string }) {
                           <h2 id="route-chart-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
                             Response time per route
                           </h2>
-                          <span className="text-xs text-muted-foreground">After each finished stage, in ms. 95% of requests were faster than this.</span>
+                          <span className="text-xs text-muted-foreground">After each finished stage, in ms. 95% of requests took this long or less.</span>
                         </div>
                         <RouteChart stages={stagesMemo} plan={model.plan} limitMs={limit?.p95Ms ?? 1500} routes={model.routes} />
                         {report?.noRouteExceeded ? (

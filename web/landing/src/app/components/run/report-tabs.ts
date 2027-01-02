@@ -141,7 +141,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   const breakNote =
     brk !== null
       ? `${breakStage ? `from stage ${breakStage.displayIndex} · ` : ''}first stage over a limit overall`
-      : 'every stage stayed under both limits, all pages together';
+      : 'every stage stayed under both limits, all routes together';
 
   const firstRoute = report.headline.firstDegradedRoute;
   const where = firstRoute
@@ -155,7 +155,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
       : `${routePath} alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${th.errorRatePct}%`
     : firstRoute !== null
       ? `over a stop limit (${fmtCount(th.p95Ms)} ms or ${th.errorRatePct}% errors)`
-      : 'no single page went over a limit';
+      : 'no single route went over a limit';
 
   let peakStage: ReportStageView | undefined;
   for (const s of ran) {
@@ -186,7 +186,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
     },
     {
       id: 'error-or-route',
-      label: 'First page over a limit',
+      label: 'First route over a limit',
       value: displayFirstDegradedRoute(firstRoute),
       unit: null,
       sourceNote: routeNote,
@@ -236,7 +236,7 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
         : 0;
 
   const p95Note = done
-    ? `from stage ${done.index + 1} · 95% of requests were faster${limit ? ` · limit ${fmtMs(limit.p95Ms)} ms` : ''}`
+    ? `from stage ${done.index + 1} · 95% took this or less${limit ? ` · limit ${fmtMs(limit.p95Ms)} ms` : ''}`
     : `${limit ? `limit ${fmtMs(limit.p95Ms)} ms · ` : ''}after stage 1 ends`;
 
   const errNote = done
@@ -294,16 +294,17 @@ export function plainReason(text: string): string {
     .replace('No valid Supervisor_Agent decision was received; the Stage_Verdict was applied alone.', 'The supervisor (AI) gave no usable answer, so the stage result alone decided.')
     .replace('The Stage_Verdict was fail, which overrode the Supervisor_Agent decision to continue.', 'The stage failed, so the run stopped even though the supervisor (AI) said to continue.')
     .replace('macro-api restarted', 'Macro restarted during the run.')
-    .replace('first degraded route:', 'first page over a limit:')
+    .replace('first degraded route:', 'first route over a limit:')
     .replace('failed the Stop_Thresholds', 'went over a stop limit')
     .replace(/on the Supervisor_Agent's decision/g, 'because the supervisor (AI) decided to stop')
     // The AI writes p95 and VU counts in its reasons.
-    .replace(/\bp95(?: latency| response time)?\b/g, (_m, at: number, all: string) => (at === 0 || /[.!?] $/.test(all.slice(0, at)) ? 'Response time' : 'response time'))
-    .replace(/\bVUs\b/g, 'users')
+    .replace(/(?<![\w/.-])p95(?: latency| response time)?(?![\w/-])/g, (_m, at: number, all: string) => (at === 0 || /[.!?] $/.test(all.slice(0, at)) ? 'Response time' : 'response time'))
+    .replace(/(?<![\w/.-])VUs(?![\w/-])/g, 'users')
     .replace(/\bVU count\b/g, 'number of users')
     .replace(/the Supervisor_Agent's decision/g, 'the supervisor (AI) decision')
     .replace(/Supervisor_Agent/g, 'supervisor (AI)')
     .replace(/Stop_Thresholds?/g, 'stop limits')
+    .replace(/(?<![\w/.-])threshold(s?)(?![\w/-])/g, 'limit$1')
     .replace(/Stage_Verdicts?/g, 'stage result')
     .replace(/\b([A-Z][a-z]+)_([A-Z][a-z]+)\b/g, (_m, a: string, b: string) => `${a.toLowerCase()} ${b.toLowerCase()}`)
     // Lower case inside a sentence only: "Stopped after stage 2", but "Stage 5 failed" at the start.

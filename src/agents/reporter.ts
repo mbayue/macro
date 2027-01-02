@@ -121,9 +121,9 @@ function allowedForWriter(report: CapacityReport, routes: readonly ReportRoute[]
 /** Fixed sentence that replaces a failing explanation (no LLM-written numbers). */
 export function templateExplanation(report: CapacityReport): string {
   const h = report.headline;
-  const safe = h.safeCapacity === null ? 'none' : `${h.safeCapacity} virtual users`;
-  const breaking = h.breakingPoint === null ? 'not reached' : `${h.breakingPoint} virtual users`;
-  return `Safe capacity: ${safe}; breaking point: ${breaking}; first page over a limit: ${h.firstDegradedRoute ?? 'none'}.`;
+  const safe = h.safeCapacity === null ? 'none' : `${h.safeCapacity} users`;
+  const breaking = h.breakingPoint === null ? 'not reached' : `${h.breakingPoint} users`;
+  return `Safe capacity: ${safe}; breaking point: ${breaking}; first route over a limit: ${h.firstDegradedRoute ?? 'none'}.`;
 }
 
 function cut(text: string, max: number): string {

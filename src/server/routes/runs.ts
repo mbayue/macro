@@ -264,7 +264,7 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
       return apiError(
         429,
         'rate_limited',
-        'Macro has read this site too many times in a short while. Please wait and try again.',
+        'You have asked Macro to read your site too many times in a short while. Please wait and try again.',
         { retryAt: allowed.retryAt },
         retryAfter(allowed.retryAt, at),
       );

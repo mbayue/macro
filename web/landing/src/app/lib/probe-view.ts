@@ -214,7 +214,7 @@ const EVENT_WORDING: Readonly<Record<ContainmentType, string>> = {
   egress_blocked: 'Connection blocked',
   memory_cap_hit: 'Memory limit reached',
   time_cap_hit: 'Time limit reached',
-  sandbox_killed: 'Sandbox ended',
+  sandbox_killed: 'Sandbox force-stopped',
   sandbox_removed: 'Sandbox removed',
   runner_created: 'Sandbox runner created',
   runner_deleted: 'Sandbox runner removed',

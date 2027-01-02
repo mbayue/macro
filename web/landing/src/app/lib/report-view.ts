@@ -21,7 +21,7 @@ import { fmtUtc } from './format.ts';
 
 export const AI_WITHHELD_NOTE = 'AI explanation withheld: unverified number';
 /** The server reports a removed suggestion with the same note as a withheld explanation; say which it was. */
-export const AI_SUGGESTION_REMOVED_NOTE = 'One AI suggestion was removed because it used a number this run did not measure.';
+export const AI_SUGGESTION_REMOVED_NOTE = 'AI suggestions that used a number this run did not measure were removed.';
 /** The note the reporter puts in `ai.notes` when it removed a suggestion (reports from before this string used AI_WITHHELD_NOTE). */
 const SERVER_SUGGESTION_REMOVED_NOTE = 'AI suggestion removed: unverified number';
 export const AI_UNAVAILABLE_NOTE = 'AI explanation unavailable';
@@ -82,7 +82,7 @@ export function headlineItems(report: CapacityReport): HeadlineItem[] {
       key: true,
     },
     {
-      label: 'First page over a limit',
+      label: 'First route over a limit',
       value: displayFirstDegradedRoute(h.firstDegradedRoute),
       tone: h.firstDegradedRoute === null ? 'neutral' : 'warn',
       key: true,
@@ -97,7 +97,7 @@ const EVENT_LABELS: Record<ContainmentType, string> = {
   egress_blocked: 'Connection blocked',
   memory_cap_hit: 'Memory limit reached',
   time_cap_hit: 'Time limit reached',
-  sandbox_killed: 'Sandbox ended',
+  sandbox_killed: 'Sandbox force-stopped',
   sandbox_removed: 'Sandbox removed',
   runner_created: 'Runner created',
   runner_deleted: 'Runner deleted',

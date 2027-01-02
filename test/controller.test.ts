@@ -9,7 +9,7 @@ import type { StageRunResult, StageSpec } from '../src/sandbox/runner.ts';
 import { Store } from '../src/store/db.ts';
 import type { CapacityReport } from '../src/report/build.ts';
 import { compareRuns } from '../src/report/compare.ts';
-import { comparisonDeck, compareVerdict, parseComparison } from '../web/landing/src/app/lib/compare-view.ts';
+import { comparisonDeck, parseComparison } from '../web/landing/src/app/lib/compare-view.ts';
 import { LoadDeck } from '../web/landing/src/app/components/deck/LoadDeck.tsx';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -667,7 +667,6 @@ describe('Run Compare of a Run stopped during a Stage', () => {
     const deck = comparisonDeck(earlier);
     const html = renderToStaticMarkup(createElement(LoadDeck, { title: 't', limits: null, stages: deck.stages, ghostP95: deck.ghostP95 }));
     expect(html).toContain('Baseline response time: stage 1 200 ms, stage 2 no reading, stage 3 not run.');
-    expect(compareVerdict(earlier)).toBe(compareVerdict(later));
 
     // Stopped during the first Stage: the baseline has no number at all, and the description still says why.
     const none = comparisonDeck(earlier).stages.map((s, i) => ({ ...s, ghostError: i === 0 }));

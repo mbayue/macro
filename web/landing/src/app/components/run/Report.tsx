@@ -38,7 +38,16 @@ import { TurnstileBox, useTurnstile } from '../Turnstile.tsx';
 import { AlertRegion, Busy, StatusBadge, TableWrap } from '../ui.tsx';
 
 /** What decides a verdict comes first, so it is on screen before the table scrolls sideways on a phone. */
-const METRIC_HEADS = ['Response time (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
+export const METRIC_HEADS = ['Response time (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
+
+/** Explains the time columns of `METRIC_HEADS` once, above the table. */
+export function MetricHeadsNote() {
+  return (
+    <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
+      Response time is the time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
+    </p>
+  );
+}
 
 function MetricCells({ m }: { m: MetricsView }) {
   const d = m.display;
@@ -72,9 +81,7 @@ export const ReportStages = memo(function ReportStages({ report, routes = [] }: 
           {report.stages.length} {report.stages.length === 1 ? 'stage' : 'stages'}
         </span>
       </div>
-      <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-        Response time is the time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
-      </p>
+      <MetricHeadsNote />
       <TableWrap label="Stages">
         <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">
           <caption className="sr-only">Stages</caption>

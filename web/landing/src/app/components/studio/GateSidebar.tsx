@@ -158,6 +158,29 @@ function VerdictAndApprovePanel({
   const needsRevise = pendingRouteIds !== null;
 
   const rejectedCount = review.gate?.status === 'rejected' ? review.gate.violations.length : 0;
+  const verdict = readyToApprove
+    ? {
+        heading: 'Ready for your approval',
+        badge: 'Passed',
+        variant: verdictTone,
+        summary: 'The policy gate checked every rule and this plan passed. Nothing has been sent yet: the load starts when you approve.',
+      }
+    : canApprove
+      ? {
+          heading: 'Draft again or keep this plan',
+          badge: 'Out of date',
+          variant: 'warn' as const,
+          summary: 'You changed the description or the site after this plan was drafted. Draft again to update it, or keep the current plan before approving.',
+        }
+      : {
+          heading: 'This plan cannot run yet',
+          badge: rejectedCount > 0 ? 'Rejected' : gateStatus.label,
+          variant: verdictTone,
+          summary:
+            rejectedCount > 0
+              ? `The plan breaks ${rejectedCount} fixed ${rejectedCount === 1 ? 'rule' : 'rules'}, so it cannot be approved. Change the description and draft again.`
+              : gateStatus.summary,
+        };
 
   async function approve() {
     if (!readyToApprove || !idle || needsRevise) return;
@@ -234,22 +257,14 @@ function VerdictAndApprovePanel({
           tabIndex={-1}
           className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground"
         >
-          {readyToApprove ? 'Ready for your approval' : canApprove ? 'Draft again or keep this plan' : 'This plan cannot run yet'}
+          {verdict.heading}
         </h2>
-        <Badge variant={canApprove && stale ? 'warn' : verdictTone} className={TAG_CLASS}>
-          {readyToApprove ? 'Passed' : canApprove ? 'Out of date' : rejectedCount > 0 ? 'Rejected' : gateStatus.label}
+        <Badge variant={verdict.variant} className={TAG_CLASS}>
+          {verdict.badge}
         </Badge>
       </div>
 
-      <p className="m-0 text-sm text-muted-foreground">
-        {readyToApprove
-          ? 'The policy gate checked every rule and this plan passed. Nothing has been sent yet: the load starts when you approve.'
-          : canApprove
-            ? 'You changed the description or the site after this plan was drafted. Draft again to update it, or keep the current plan before approving.'
-            : rejectedCount > 0
-              ? `The plan breaks ${rejectedCount} fixed ${rejectedCount === 1 ? 'rule' : 'rules'}, so it cannot be approved. Change the description and draft again.`
-              : gateStatus.summary}
-      </p>
+      <p className="m-0 text-sm text-muted-foreground">{verdict.summary}</p>
 
       {canApprove ? <WhatWillRun plan={plan} /> : null}
 

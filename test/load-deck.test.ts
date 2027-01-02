@@ -552,12 +552,13 @@ describe('text that must not overclaim', () => {
       modelCalls: [],
       routes: [],
     };
-    const html = renderToStaticMarkup(
+    const renderPanel = (stale: boolean) => renderToStaticMarkup(
       createElement(
         AppContext.Provider,
         { value: app() },
         createElement(GateSidebar, {
           review,
+          stale,
           activeOrigin: PLAN.target,
           targetMode: 'demo',
           verifiedOrigin: null,
@@ -574,6 +575,7 @@ describe('text that must not overclaim', () => {
         }),
       ),
     );
+    const html = renderPanel(false);
     expect(html).toContain('yue.macro.my.id');
     expect(html).toMatch(/Most users at once<\/dt><dd[^>]*>400<\/dd>/);
     expect(html).toContain('3 min 30 s in 3 stages');
@@ -582,29 +584,7 @@ describe('text that must not overclaim', () => {
     expect(html).not.toContain('Approved Plan');
     expect(html).not.toMatch(/\d\/\d rules/);
 
-    const staleHtml = renderToStaticMarkup(
-      createElement(
-        AppContext.Provider,
-        { value: app() },
-        createElement(GateSidebar, {
-          review,
-          stale: true,
-          activeOrigin: PLAN.target,
-          targetMode: 'demo',
-          verifiedOrigin: null,
-          busy: null,
-          reviewSeq: 1,
-          pendingRouteIds: null,
-          alive: { current: true },
-          startFromBar: { current: null },
-          onBusyChange: () => {},
-          onCancelPlan: () => {},
-          onRevisePlan: () => {},
-          onStarted: () => {},
-          onInViewChange: () => {},
-        }),
-      ),
-    );
+    const staleHtml = renderPanel(true);
     expect(staleHtml).toContain('Draft again or keep this plan');
     expect(staleHtml).toContain('Out of date');
     expect(staleHtml).not.toContain('Ready for your approval');

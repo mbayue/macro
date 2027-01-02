@@ -416,6 +416,10 @@ describe('buildKpiStripItems', () => {
     expect(qItems[0]).toMatchObject({ label: 'Queued', value: '#2', tone: 'neutral', sourceNote: 'waiting for the active run to finish' });
     expect(qItems[1]?.sourceNote).toContain('starts after queue');
     expect(qItems[3]?.sourceNote).toBe('run has not started yet');
+    expect(renderToStaticMarkup(createElement(KpiStrip, { items: qItems }))).toContain('>starts after queue</span>');
+    // The short note is its own text, not something worked out from the full one.
+    const ownNote = { ...qItems[1]!, sourceNote: 'limit 1,200 ms · starts after queue', shortNote: 'queue wait' };
+    expect(renderToStaticMarkup(createElement(KpiStrip, { items: [ownNote] }))).toContain('>queue wait</span>');
 
     const failed = modelFromSnapshot(
       makeSnapshot({

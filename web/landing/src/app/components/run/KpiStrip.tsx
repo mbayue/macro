@@ -93,19 +93,6 @@ export function SignatureTiles({
   );
 }
 
-function compactStripSource(sourceNote: string): string {
-  const stageMatch = /\bfrom stage \d+\b/i.exec(sourceNote);
-  if (stageMatch) return stageMatch[0].toLowerCase();
-  if (sourceNote.includes('after stage 1 ends')) return 'after stage 1 ends';
-  if (sourceNote.includes('starts after queue')) return 'starts after queue';
-  if (sourceNote.includes('no stage finished')) return 'no stage finished';
-  if (sourceNote.startsWith('no stage was measured')) return 'no stage measured';
-  if (sourceNote.startsWith('no stage stayed')) return 'no stage passed';
-  if (sourceNote.startsWith('every stage stayed')) return 'within limits';
-  if (sourceNote.startsWith('no single route')) return 'within limits';
-  return sourceNote;
-}
-
 /** Sticky KPI strip shown above tabs when Overview tiles scroll out of view or on non-Overview tabs. */
 export const KpiStrip = memo(function KpiStrip({ items }: { items: readonly KpiStripItem[] }) {
   return (
@@ -117,7 +104,6 @@ export const KpiStrip = memo(function KpiStrip({ items }: { items: readonly KpiS
         {items.map((item, idx) => {
           const isLive = item.tone === 'live';
           const readout = item.unit ? `${item.value} ${item.unit}` : item.value;
-          const compactSource = compactStripSource(item.sourceNote);
           return (
             <div
               key={item.id}
@@ -136,7 +122,7 @@ export const KpiStrip = memo(function KpiStrip({ items }: { items: readonly KpiS
                   {readout}
                 </span>
                 <span className="truncate text-xs text-muted-foreground" title={item.sourceNote}>
-                  {compactSource}
+                  {item.shortNote ?? item.sourceNote}
                 </span>
               </span>
             </div>

@@ -117,6 +117,7 @@
   :root {
     --warn: #7a4e00;
     --rail: 240px;
+    --topbar: 59px;
     --background: var(--bg);
     --foreground: var(--ink);
     --card: var(--surface);
@@ -180,7 +181,7 @@
   }
 
   /* Keyboard focus and anchor jumps land below the sticky bars: the phone header (61px), or on
-     desktop the Top Context Bar (59px) plus the one-line KPI Strip on run pages. */
+     desktop the Top Context Bar (--topbar) plus the one-line KPI Strip on run pages. */
   html {
     scroll-padding-top: 76px;
   }

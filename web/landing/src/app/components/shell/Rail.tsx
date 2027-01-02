@@ -81,7 +81,7 @@ export function DesktopRail() {
     >
       <div
         className={cn(
-          'flex h-[59px] w-full shrink-0 items-center border-b border-rail-line',
+          'flex h-[var(--topbar)] w-full shrink-0 items-center border-b border-rail-line',
           collapsed ? 'justify-center' : 'justify-between gap-2',
         )}
       >

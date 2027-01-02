@@ -45,7 +45,7 @@ export function TopContextBar() {
     <section
       data-slot="shell-context-bar"
       aria-label="Workspace status"
-      className="shell-glass-bar hidden min-h-[59px] items-center justify-between gap-4 border-b border-border px-10 py-2.5 min-[861px]:sticky min-[861px]:top-0 min-[861px]:z-20 min-[861px]:flex print:hidden"
+      className="shell-glass-bar hidden min-h-[var(--topbar)] items-center justify-between gap-4 border-b border-border px-10 py-2.5 min-[861px]:sticky min-[861px]:top-0 min-[861px]:z-20 min-[861px]:flex print:hidden"
     >
       <div className="flex min-w-0 items-center gap-3">
         <p className="m-0 flex shrink-0 items-center gap-2 font-mono text-[0.9375rem] whitespace-nowrap">

@@ -15,7 +15,7 @@ import { fmtPct, fmtRps } from '../../../../../src/run/format.ts';
 import { Feed } from '../components/run/Feed.tsx';
 import { AuditLog } from '../components/run/AuditLog.tsx';
 import { KpiStrip, SignatureTiles } from '../components/run/KpiStrip.tsx';
-import { AiSection, ReportDetails, ReportStages, RunsPanel } from '../components/run/Report.tsx';
+import { AiSection, METRIC_HEADS, MetricHeadsNote, ReportDetails, ReportStages, RunsPanel } from '../components/run/Report.tsx';
 const LazyReportQa = lazy(() => import('../components/run/ReportQa.tsx').then((m) => ({ default: m.ReportQa })));
 import { ReportNext } from '../components/run/ReportNext.tsx';
 import { leadRouteOf } from '../components/run/LatencyLineChart.tsx';
@@ -303,12 +303,12 @@ export function RunPage({ id }: { id: string }) {
             under the sticky header and cover about a quarter of the screen, so it scrolls with the page. */}
         {activeTab === 'overview' ? (
           !queued && !tilesInView ? (
-            <div className="hidden min-[861px]:sticky min-[861px]:top-[59px] min-[861px]:z-20 min-[861px]:block min-[861px]:h-0 min-[861px]:overflow-visible print:hidden">
+            <div className="hidden min-[861px]:sticky min-[861px]:top-[var(--topbar)] min-[861px]:z-20 min-[861px]:block min-[861px]:h-0 min-[861px]:overflow-visible print:hidden">
               <KpiStrip items={kpiItems} />
             </div>
           ) : null
         ) : (
-          <div className="mb-4 min-[861px]:sticky min-[861px]:top-[59px] min-[861px]:z-20 print:hidden">
+          <div className="mb-4 min-[861px]:sticky min-[861px]:top-[var(--topbar)] min-[861px]:z-20 print:hidden">
             <KpiStrip items={kpiItems} />
           </div>
         )}
@@ -463,8 +463,6 @@ export function RunPage({ id }: { id: string }) {
   );
 }
 
-const LIVE_HEADS = ['Response time (ms)', 'Error rate', 'p50 (ms)', 'p99 (ms)', 'Requests', 'Requests/s', 'HTTP 429'] as const;
-
 /** Live stage table, including planned stages not started yet ("pending", or "not run" after an early end). */
 const LiveStages = memo(function LiveStages({
   model,
@@ -476,7 +474,7 @@ const LiveStages = memo(function LiveStages({
   const started = new Set(model.stages.map((s) => s.index));
   const unstarted = (model.plan?.stages ?? []).map((p, index) => ({ index, ...p })).filter((p) => !started.has(p.index));
   const pending = model.run.status === 'running' || model.run.status === 'queued' ? 'pending' : 'not run';
-  const dash = Array.from({ length: LIVE_HEADS.length }, (_, i) => (
+  const dash = Array.from({ length: METRIC_HEADS.length }, (_, i) => (
     <td key={i} className="num font-mono text-muted-foreground tabular-nums">
       {DASH}
     </td>
@@ -486,9 +484,7 @@ const LiveStages = memo(function LiveStages({
       <h2 id="live-stages-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
         Stages
       </h2>
-      <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-        Response time is the time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
-      </p>
+      <MetricHeadsNote />
       {model.stages.length === 0 && unstarted.length === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">No stage has started yet.</p>
       ) : (
@@ -499,7 +495,7 @@ const LiveStages = memo(function LiveStages({
               <col className="w-14" />
               <col className="w-16" />
               <col className="w-24" />
-              {LIVE_HEADS.map((h) => (
+              {METRIC_HEADS.map((h) => (
                 <col key={h} />
               ))}
               <col className="w-24" />
@@ -511,7 +507,7 @@ const LiveStages = memo(function LiveStages({
                   Users
                 </th>
                 <th scope="col">Verdict</th>
-                {LIVE_HEADS.map((h) => (
+                {METRIC_HEADS.map((h) => (
                   <th key={h} scope="col" className="num whitespace-normal">
                     {h}
                   </th>
@@ -542,7 +538,7 @@ const LiveStages = memo(function LiveStages({
                       )}
                     </td>
                     {s.status === 'error' ? (
-                      <td colSpan={LIVE_HEADS.length}>{s.errorReason === null ? 'No reason was recorded.' : plainReason(s.errorReason)}</td>
+                      <td colSpan={METRIC_HEADS.length}>{s.errorReason === null ? 'No reason was recorded.' : plainReason(s.errorReason)}</td>
                     ) : m ? (
                       [
                         fmtMs(m.p95),

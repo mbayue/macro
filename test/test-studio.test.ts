@@ -647,6 +647,14 @@ describe('useStudioDraftSync', () => {
       draftedTargetMode: 'demo',
     });
 
+    // A review stashed before the drafted target was recorded counts as drafted for its own target.
+    const legacy = memoryStorage();
+    stashReviewState(
+      { ownerUserId: 'user_1', review: planRes, lastSubmitted: 'Older own-site traffic', editing: true, targetMode: 'own' },
+      legacy,
+    );
+    expect(resolveInitialStudioDraft('user_1', legacy)).toMatchObject({ targetMode: 'own', draftedTargetMode: 'own' });
+
     // Different user ignores user_1's stashed review and falls back to signed-out draft.
     expect(resolveInitialStudioDraft('user_2', storage)).toEqual({
       text: 'Signed-out traffic description',

@@ -370,17 +370,18 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
       if (trends !== null) baselineNote = formatDemoBaselineContext(trends);
     }
 
+    // A failed draft is 503, not 502: Cloudflare replaces the body of a 502 with its own, which hides our message.
     let outcome: PlanOutcome;
     try {
       outcome = await planner(trafficEvent, draftId, targetResolved.target, forPlanner, baselineNote);
     } catch (err) {
       logInternal('planner', err);
-      return apiError(502, 'planning_failed', MSG.planningFailed);
+      return apiError(503, 'planning_failed', MSG.planningFailed);
     }
     if (!outcome.ok) {
       return outcome.error === 'inference_not_configured'
         ? apiError(503, 'inference_not_configured', MSG.inferenceNotConfigured)
-        : apiError(502, 'planning_failed', MSG.planningFailed);
+        : apiError(503, 'planning_failed', MSG.planningFailed);
     }
 
     const modelCalls = store.listModelCallsForDraft(draftId).map(toModelCallView);

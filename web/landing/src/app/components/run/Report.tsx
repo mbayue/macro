@@ -73,7 +73,7 @@ export const ReportStages = memo(function ReportStages({ report, routes = [] }: 
         </span>
       </div>
       <p className="m-0 max-w-[64ch] text-xs leading-relaxed text-muted-foreground">
-        p95 is the response time 95% of requests stayed under; p50 is the median and p99 is the slowest 1%.
+        p95 is the response time 95% of requests stayed under; p50 is the median and p99 is the time 99% stayed under.
       </p>
       <TableWrap label="Stages">
         <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">

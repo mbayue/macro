@@ -130,7 +130,7 @@ export function PlanReview({
 
       {stale ? (
         <p className="text-sm text-muted-foreground">
-          The text above changed after this plan was drafted. The plan below is for the earlier text.
+          The description or the site above changed after this plan was drafted. The plan below is for the earlier draft.
         </p>
       ) : null}
 

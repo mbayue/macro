@@ -12,10 +12,8 @@ export function ComparePage({ a, b }: { a: string; b: string }) {
   // The comparison payload has no limits; the baseline run's report (same plan) does.
   const [limits, setLimits] = useState<{ p95Ms: number; errorRatePct: number } | null>(null);
   useEffect(() => {
-    if (comparison?.kind !== 'ok') {
-      setLimits(null);
-      return;
-    }
+    setLimits(null);
+    if (comparison?.kind !== 'ok') return;
     const abort = new AbortController();
     void getRun(a, abort.signal).then((res) => {
       if (abort.signal.aborted || !res.ok) return;

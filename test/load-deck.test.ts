@@ -372,8 +372,19 @@ describe('Run Compare answer', () => {
       'The site now handles 200 users at once, down from 300. At 200 users it got slower: 900 ms instead of 400 ms.',
     );
     expect(compareVerdict(comparison(200, 200, [[200, '400', '400', '0.0%']]))).toBe('The site handled 200 users at once in both runs. At 200 users it answered just as fast, in 400 ms.');
-    expect(compareVerdict(comparison(null, null, []))).toBe('No stage stayed within the limits in either run.');
-    expect(compareVerdict(comparison(null, 100, []))).toContain('In the earlier one no stage stayed within the limits.');
+    expect(compareVerdict(comparison(null, null, [[100, '2410', '2410', '0.0%']]))).toBe(
+      'No stage stayed within the limits in either run. At 100 users it answered just as fast, in 2,410 ms.',
+    );
+    expect(compareVerdict(comparison(null, 100, [[100, '2410', '900', '-62.7%']]))).toContain('In the earlier one no stage stayed within the limits.');
+    expect(compareVerdict(comparison(null, null, [[50, 'no reading', 'no reading', null], [100, 'not run', 'not run', null]]))).toBe(
+      'No stage was measured in either run.',
+    );
+    expect(compareVerdict(comparison(null, 100, [[50, 'no reading', '31', null]]))).toBe(
+      'In the later run the site handled 100 users at once. In the earlier one no stage was measured.',
+    );
+    expect(compareVerdict(comparison(100, null, [[50, '31', 'no reading', null]]))).toBe(
+      'In the later run no stage was measured. In the earlier one the site handled 100 users at once.',
+    );
   });
 
   test('draws the later run with the baseline behind it, and no reading where a run did not go', () => {
@@ -570,6 +581,34 @@ describe('text that must not overclaim', () => {
     expect(html).toContain('Approve &amp; Run');
     expect(html).not.toContain('Approved Plan');
     expect(html).not.toMatch(/\d\/\d rules/);
+
+    const staleHtml = renderToStaticMarkup(
+      createElement(
+        AppContext.Provider,
+        { value: app() },
+        createElement(GateSidebar, {
+          review,
+          stale: true,
+          activeOrigin: PLAN.target,
+          targetMode: 'demo',
+          verifiedOrigin: null,
+          busy: null,
+          reviewSeq: 1,
+          pendingRouteIds: null,
+          alive: { current: true },
+          startFromBar: { current: null },
+          onBusyChange: () => {},
+          onCancelPlan: () => {},
+          onRevisePlan: () => {},
+          onStarted: () => {},
+          onInViewChange: () => {},
+        }),
+      ),
+    );
+    expect(staleHtml).toContain('Draft again or keep this plan');
+    expect(staleHtml).toContain('Out of date');
+    expect(staleHtml).not.toContain('Ready for your approval');
+    expect(staleHtml).not.toContain('Approve &amp; Run');
   });
 
   test('verification shows one method at a time, so nobody publishes both', () => {

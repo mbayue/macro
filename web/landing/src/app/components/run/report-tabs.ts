@@ -16,6 +16,8 @@ import {
   formatDuration,
   isTerminal,
   isWarnContainment,
+  reportExpected,
+  statusWords,
   type RunModel,
 } from '../../lib/run-view.ts';
 import { routeName, routePhrase } from '../../lib/route-names.ts';
@@ -124,6 +126,8 @@ function highestPassingStage(stages: readonly StageView[]): StageView | null {
 function reportKpiItems(model: RunModel, report: CapacityReport, now: number): KpiStripItem[] {
   const th = report.thresholds;
   const ran = report.stages;
+  const measured = ran.filter((s) => s.overall !== null);
+  const noMeasured = measured.length === 0;
   const planned = Math.max(model.plan?.stages.length ?? 0, ran.length);
 
   const safe = report.headline.safeCapacity;
@@ -136,14 +140,18 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   const safeNote =
     safe !== null
       ? `${safeStage ? `from stage ${safeStage.displayIndex} · ` : ''}highest within ${fmtGrouped(th.p95Ms)} ms and ${th.errorRatePct}% errors`
-      : 'no stage stayed under both limits';
+      : noMeasured
+        ? 'no stage was measured'
+        : 'no stage stayed under both limits';
 
   const brk = report.headline.breakingPoint;
   const breakStage = brk !== null ? ran.find((s) => s.vus === brk && s.verdict === 'fail') : undefined;
   const breakNote =
     brk !== null
       ? `${breakStage ? `from stage ${breakStage.displayIndex} · ` : ''}first stage over a limit overall`
-      : 'every stage stayed under both limits, all routes together';
+      : noMeasured
+        ? 'no stage was measured'
+        : 'every stage stayed under both limits, all routes together';
 
   const firstRoute = report.headline.firstDegradedRoute;
   const where = firstRoute
@@ -158,17 +166,21 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
       : `${routePath} alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${th.errorRatePct}%`
     : firstRoute !== null
       ? `over a stop limit (${fmtCount(th.p95Ms)} ms or ${th.errorRatePct}% errors)`
-      : 'no single route went over a limit';
+      : noMeasured
+        ? 'no stage was measured'
+        : 'no single route went over a limit';
 
   let peakStage: ReportStageView | undefined;
-  for (const s of ran) {
+  for (const s of measured) {
     if (!peakStage || s.vus > peakStage.vus) peakStage = s;
   }
   const elapsed = formatDuration(elapsedMs(model.run, now));
   const stageWord = planned === 1 ? 'stage' : 'stages';
   const peakNote = peakStage
-    ? `from stage ${peakStage.displayIndex} · ${ran.length} of ${planned} ${stageWord} · ${elapsed} in total`
-    : `${ran.length} of ${planned} ${stageWord} · ${elapsed} in total`;
+    ? `from stage ${peakStage.displayIndex} · ${measured.length} of ${planned} ${stageWord} · ${elapsed} in total`
+    : noMeasured
+      ? `no stage was measured · 0 of ${planned} ${stageWord} · ${elapsed} in total`
+      : `${ran.length} of ${planned} ${stageWord} · ${elapsed} in total`;
 
   return [
     {
@@ -177,7 +189,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
       value: displaySafeCapacity(safe),
       unit: safe !== null ? 'users' : null,
       sourceNote: safeNote,
-      tone: 'live',
+      tone: safe !== null ? 'live' : 'neutral',
     },
     {
       id: 'p95-or-breaking',
@@ -214,6 +226,8 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
 
   const cur = currentStage(model);
   const running = model.run.status === 'running';
+  const queued = model.run.status === 'queued';
+  const endedNoReport = isTerminal(model.run.status) && !reportExpected(model.run.status);
   const top = model.stages.find((s) => s.index === (cur?.position ?? 0) - 1) ?? null;
   const stageSec =
     top?.startedAt != null && top.status === 'running'
@@ -224,11 +238,51 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
   const limit = model.plan?.stopThresholds ?? null;
   const safeStage = highestPassingStage(model.stages);
 
+  if (queued) {
+    const pos = model.run.queuePosition ?? null;
+    return [
+      {
+        id: 'stage-or-safe',
+        label: 'Queued',
+        value: pos !== null ? `#${pos}` : DASH,
+        unit: null,
+        sourceNote: 'waiting for the active run to finish',
+        tone: 'neutral',
+      },
+      {
+        id: 'p95-or-breaking',
+        label: 'Response time',
+        value: DASH,
+        unit: null,
+        sourceNote: `${limit ? `limit ${fmtMs(limit.p95Ms)} ms · ` : ''}starts after queue`,
+        tone: 'neutral',
+      },
+      {
+        id: 'error-or-route',
+        label: 'Error rate',
+        value: DASH,
+        unit: null,
+        sourceNote: `${limit ? `limit ${limit.errorRatePct}% · ` : ''}starts after queue`,
+        tone: 'neutral',
+      },
+      {
+        id: 'safe-or-peak',
+        label: 'Safe capacity so far',
+        value: DASH,
+        unit: null,
+        sourceNote: 'run has not started yet',
+        tone: 'neutral',
+      },
+    ];
+  }
+
   const stageNote = cur
     ? stageSec !== null && top
       ? `from stage ${cur.position} · ${Math.min(stageSec, top.durationSec)} s of ${top.durationSec} s`
       : `from stage ${cur.position}${running && top?.status === 'done' ? ' · finished' : ''}`
-    : 'preparing the first sandbox';
+    : endedNoReport
+      ? 'ended before stage 1 started'
+      : 'preparing the first sandbox';
   // Between two stages the bar stays, full, and the note says why, so the tiles also keep their height.
   const progress = !running
     ? undefined
@@ -240,20 +294,34 @@ export function buildKpiStripItems(model: RunModel, now: number): KpiStripItem[]
 
   const p95Note = done
     ? `from stage ${done.index + 1} · 95% took this or less${limit ? ` · limit ${fmtMs(limit.p95Ms)} ms` : ''}`
-    : `${limit ? `limit ${fmtMs(limit.p95Ms)} ms · ` : ''}after stage 1 ends`;
+    : endedNoReport
+      ? `${limit ? `limit ${fmtMs(limit.p95Ms)} ms · ` : ''}no stage finished`
+      : `${limit ? `limit ${fmtMs(limit.p95Ms)} ms · ` : ''}after stage 1 ends`;
 
   const errNote = done
     ? `from stage ${done.index + 1}${limit ? ` · limit ${limit.errorRatePct}%` : ''}`
-    : `${limit ? `limit ${limit.errorRatePct}% · ` : ''}after stage 1 ends`;
+    : endedNoReport
+      ? `${limit ? `limit ${limit.errorRatePct}% · ` : ''}no stage finished`
+      : `${limit ? `limit ${limit.errorRatePct}% · ` : ''}after stage 1 ends`;
 
   const safeNote = safeStage
     ? `from stage ${safeStage.index + 1} · highest stage that passed`
-    : 'no stage has passed yet';
+    : endedNoReport
+      ? 'no stage passed'
+      : 'no stage has passed yet';
+
+  const stageLabel = cur
+    ? cur.total !== null
+      ? `Stage ${cur.position} of ${cur.total}`
+      : `Stage ${cur.position}`
+    : endedNoReport
+      ? `Run ${statusWords(model.run.status)}`
+      : 'Starting';
 
   return [
     {
       id: 'stage-or-safe',
-      label: cur ? (cur.total !== null ? `Stage ${cur.position} of ${cur.total}` : `Stage ${cur.position}`) : 'Starting',
+      label: stageLabel,
       value: cur ? fmtCount(cur.vus) : DASH,
       unit: cur ? 'users' : null,
       sourceNote: stageNote,

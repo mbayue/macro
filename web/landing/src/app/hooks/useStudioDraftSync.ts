@@ -29,6 +29,8 @@ export interface InitialStudioDraft {
   review: PlanResponse | null;
   editing: boolean;
   targetMode: TargetMode;
+  /** Target the restored review was drafted for. */
+  draftedTargetMode: TargetMode;
 }
 
 /** Restores an in-progress Plan Review for the current owner or falls back to any signed-out draft. */
@@ -43,6 +45,7 @@ export function resolveInitialStudioDraft(
     review: initialReview?.review ?? null,
     editing: initialReview?.editing ?? false,
     targetMode: initialReview?.targetMode ?? 'demo',
+    draftedTargetMode: initialReview?.draftedTargetMode ?? initialReview?.targetMode ?? 'demo',
   };
 }
 
@@ -177,6 +180,7 @@ export function useStudioDraftSync({ me, announce, alive }: UseStudioDraftSyncOp
           },
   );
   const [targetMode, setTargetMode] = useState<TargetMode>(initial.targetMode);
+  const [draftedTargetMode, setDraftedTargetMode] = useState<TargetMode>(initial.draftedTargetMode);
   const [lastEditedAt, setLastEditedAt] = useState(() => Date.now());
   const draftHydrated = useRef(false);
   const prevUserIdRef = useRef<string | null>(me?.user.id ?? null);
@@ -218,8 +222,8 @@ export function useStudioDraftSync({ me, announce, alive }: UseStudioDraftSyncOp
       clearReviewState();
       return;
     }
-    stashReviewState({ ownerUserId, review, lastSubmitted, editing, targetMode });
-  }, [me, review, lastSubmitted, editing, targetMode, signedOutTransition]);
+    stashReviewState({ ownerUserId, review, lastSubmitted, editing, targetMode, draftedTargetMode });
+  }, [me, review, lastSubmitted, editing, targetMode, draftedTargetMode, signedOutTransition]);
 
   // Signed-out users have no server draft: keep their text in this tab across navigation and reload.
   // Once signed in, the account draft takes over and the browser copy is dropped.
@@ -314,6 +318,7 @@ export function useStudioDraftSync({ me, announce, alive }: UseStudioDraftSyncOp
   }
 
   function beginPlan(value: string, preserveReview: boolean) {
+    setDraftedTargetMode(targetMode);
     dispatchReview({ type: 'begin_plan', value, preserveReview });
   }
 
@@ -328,6 +333,7 @@ export function useStudioDraftSync({ me, announce, alive }: UseStudioDraftSyncOp
 
   function keepPlan() {
     if (lastSubmitted !== null) setText(lastSubmitted);
+    setTargetMode(draftedTargetMode);
     dispatchReview({ type: 'keep_plan' });
   }
 
@@ -343,6 +349,7 @@ export function useStudioDraftSync({ me, announce, alive }: UseStudioDraftSyncOp
     reviewSeq,
     editing,
     targetMode,
+    draftedTargetMode,
     updateText,
     selectTargetMode,
     stashPendingOwnDraft,

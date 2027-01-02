@@ -622,6 +622,7 @@ describe('useStudioDraftSync', () => {
       review: null,
       editing: false,
       targetMode: 'demo',
+      draftedTargetMode: 'demo',
     });
 
     const planRes = makePlanResponse();
@@ -632,6 +633,7 @@ describe('useStudioDraftSync', () => {
         lastSubmitted: 'Submitted own-site traffic',
         editing: true,
         targetMode: 'own',
+        draftedTargetMode: 'demo',
       },
       storage,
     );
@@ -642,7 +644,16 @@ describe('useStudioDraftSync', () => {
       review: planRes,
       editing: true,
       targetMode: 'own',
+      draftedTargetMode: 'demo',
     });
+
+    // A review stashed before the drafted target was recorded counts as drafted for its own target.
+    const legacy = memoryStorage();
+    stashReviewState(
+      { ownerUserId: 'user_1', review: planRes, lastSubmitted: 'Older own-site traffic', editing: true, targetMode: 'own' },
+      legacy,
+    );
+    expect(resolveInitialStudioDraft('user_1', legacy)).toMatchObject({ targetMode: 'own', draftedTargetMode: 'own' });
 
     // Different user ignores user_1's stashed review and falls back to signed-out draft.
     expect(resolveInitialStudioDraft('user_2', storage)).toEqual({
@@ -651,6 +662,7 @@ describe('useStudioDraftSync', () => {
       review: null,
       editing: false,
       targetMode: 'demo',
+      draftedTargetMode: 'demo',
     });
   });
 
@@ -897,5 +909,51 @@ describe('NewTest Test Studio composition', () => {
     expect(html).toContain('Macro has a problem');
     expect(html).toContain('Runs cannot start until this is fixed: Docker socket unavailable');
     expect(html).not.toContain('style=');
+  });
+
+  test('a plan drafted for another target cannot be approved, in the panel or the phone bar', () => {
+    const store = new Map<string, string>();
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+        removeItem: (k: string) => void store.delete(k),
+      },
+    });
+    try {
+      const me: MeResponse = {
+        user: { id: 'u_1', email: 'dev@example.com', githubLogin: null },
+        verifiedOrigin: { origin: 'https://shop.example.com', host: 'shop.example.com' },
+        pendingVerification: null,
+      };
+      const render = (targetMode: 'demo' | 'own') => {
+        stashReviewState({
+          ownerUserId: 'u_1',
+          review: makePlanResponse(),
+          lastSubmitted: 'Ramp from 20 to 200 visitors over 5 minutes.',
+          editing: true,
+          targetMode,
+          draftedTargetMode: 'demo',
+        });
+        return renderStudio({ me });
+      };
+
+      // The phone bar needs a layout engine to appear; the space kept for it uses the same condition.
+      const current = render('demo');
+      expect(current).toContain('Approve &amp; Run');
+      expect(current).toContain('max-[1179px]:pb-24');
+
+      const switched = render('own');
+      expect(switched).toContain('Out of date');
+      expect(switched).toContain('The description or the site above changed after this plan was drafted.');
+      expect(switched).toContain('Keep the current plan');
+      expect(switched).not.toContain('Approve &amp; Run');
+      expect(switched).not.toContain('max-[1179px]:pb-24');
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'sessionStorage', original);
+      else Reflect.deleteProperty(globalThis, 'sessionStorage');
+    }
   });
 });

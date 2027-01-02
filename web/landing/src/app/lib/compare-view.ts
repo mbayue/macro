@@ -212,14 +212,28 @@ export function comparisonDeck(c: OkComparison): { stages: DeckStage[]; ghostP95
 export function compareVerdict(c: OkComparison): string {
   const a = c.baseline.safeCapacity;
   const b = c.later.safeCapacity;
+  const aMeasured =
+    a !== null || c.baseline.breakingPoint !== null || c.stages.some((s) => shownNumber(s.overall.p95Ms.baseline) !== null);
+  const bMeasured =
+    b !== null || c.later.breakingPoint !== null || c.stages.some((s) => shownNumber(s.overall.p95Ms.later) !== null);
   const n = fmtGrouped;
   const held =
     a === null && b === null
-      ? 'No stage stayed within the limits in either run.'
+      ? !aMeasured && !bMeasured
+        ? 'No stage was measured in either run.'
+        : !aMeasured
+          ? 'No stage was measured in the earlier run. In the later one no stage stayed within the limits.'
+          : !bMeasured
+            ? 'No stage was measured in the later run. In the earlier one no stage stayed within the limits.'
+            : 'No stage stayed within the limits in either run.'
       : a === null
-        ? `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage stayed within the limits.`
+        ? !aMeasured
+          ? `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage was measured.`
+          : `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage stayed within the limits.`
         : b === null
-          ? `In the later run no stage stayed within the limits. In the earlier one the site handled ${n(a)} users at once.`
+          ? !bMeasured
+            ? `In the later run no stage was measured. In the earlier one the site handled ${n(a)} users at once.`
+            : `In the later run no stage stayed within the limits. In the earlier one the site handled ${n(a)} users at once.`
           : a === b
             ? `The site handled ${n(a)} users at once in both runs.`
             : `The site now handles ${n(b)} users at once, ${b > a ? 'up' : 'down'} from ${n(a)}.`;

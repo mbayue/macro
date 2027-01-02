@@ -10,7 +10,8 @@ const controller: RunStarter = { start: () => {}, stop: () => false, isRunning: 
 
 describe('a plan the AI could not draft', () => {
   test.each([
-    ['the model gives no answer', async () => ({ ok: false, error: 'planning_failed' }) as const],
+    // The real planner, with every model request failing.
+    ['the model cannot be reached', undefined],
     ['the planner throws', () => Promise.reject(new Error('boom'))],
   ])('reaches the browser with its own message when %s', async (_name, planner) => {
     const store = new Store(':memory:');
@@ -20,7 +21,7 @@ describe('a plan the AI could not draft', () => {
       config,
       verifyTurnstile: () => Promise.resolve({ ok: true }),
       client: new InferenceClient({ config: config.inference, store, fetchImpl: asFetch(() => Promise.reject(new Error('no'))) }),
-      planner,
+      ...(planner !== undefined ? { planner } : {}),
       runController: controller,
       probeController: controller,
       log: () => {},

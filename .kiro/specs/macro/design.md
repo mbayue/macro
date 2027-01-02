@@ -757,7 +757,7 @@ All errors returned to the Web_UI use one shape: `{ error: { code: string, messa
 | Traffic_Event missing or out of 10–1,000 | 400 `traffic_event_length`, no Siteverify, no inference | 1.4 |
 | Turnstile missing, rejected, error, or > 10 s | 403 `turnstile_failed` "Please complete the verification again"; not counted toward limits | 9.8 |
 | Planning limit hit | 429 `planning_limit` with `retryAt` (ISO UTC) | 9.4 |
-| Both model attempts fail | 502 `planning_failed`; UI shows retry button | 2.3 |
+| Both model attempts fail | 503 `planning_failed` (not 502: Cloudflare replaces its body); UI shows retry button | 2.3 |
 | Second plan attempt invalid | 422 `plan_invalid` with errors or violations; no approval control | 2.8 |
 | Inference key empty | 503 `inference_not_configured` (defensive; startup normally exits) | 2.9, 15.9 |
 | Approval of unparsable or rejected plan | 422 with parse errors or violations; nothing stored | 4.9, 5.6 |

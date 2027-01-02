@@ -668,6 +668,11 @@ describe('Run Compare of a Run stopped during a Stage', () => {
     const html = renderToStaticMarkup(createElement(LoadDeck, { title: 't', limits: null, stages: deck.stages, ghostP95: deck.ghostP95 }));
     expect(html).toContain('Baseline response time: stage 1 200 ms, stage 2 no reading, stage 3 not run.');
     expect(compareVerdict(earlier)).toBe(compareVerdict(later));
+
+    // Stopped during the first Stage: the baseline has no number at all, and the description still says why.
+    const none = comparisonDeck(earlier).stages.map((s, i) => ({ ...s, ghostError: i === 0 }));
+    const empty = renderToStaticMarkup(createElement(LoadDeck, { title: 't', limits: null, stages: none, ghostP95: [null, null, null] }));
+    expect(empty).toContain('Baseline response time: stage 1 no reading, stage 2 not run, stage 3 not run.');
   });
 });
 

@@ -459,7 +459,7 @@ Replacement templates (no LLM numbers): explanation → "Safe capacity: {SC or '
 
 `buildReport(run)` computes headline values, Stage table, per-route tables, decisions, and Containment_Events only from stored metrics and plan values (10.6). States for 10.3, 10.4, 10.11, 10.12 are explicit fields (`breakingPoint: null` plus `highestVus`, and so on) that the UI renders as the required sentences.
 
-`compareRuns(a, b)` returns `{ error: 'different_plan' }` for different Plan_Hashes. Otherwise it picks the earlier-started Run as baseline and computes rows for overall and per-route p95, error rate, and rps. Differences use the displayed (rounded) values, so the visible arithmetic adds up. Percent change is `(later − base) / base × 100` at one decimal, `n/a` when a side lacks the value or base is 0; a Stage or route present on one side only is marked `not run`.
+`compareRuns(a, b)` returns `{ error: 'different_plan' }` for different Plan_Hashes. Otherwise it picks the earlier-started Run as baseline and computes rows for overall and per-route p95, error rate, and rps. Differences use the displayed (rounded) values, so the visible arithmetic adds up. Percent change is `(later − base) / base × 100` at one decimal, `n/a` when a side lacks the value or base is 0; a Stage or route present on one side only is marked `not run`, or `no reading` when the other side's Stage errored without metrics.
 
 ### Containment_Probe (`src/k6/probe.js`)
 
@@ -744,7 +744,7 @@ For any combination of per-action outcomes for actions a–d (contained, escaped
 
 ### Property 25: Run comparison
 
-For any two Runs with random Stage and route coverage and random metrics, `compareRuns` returns `different_plan` when the Plan_Hashes differ; otherwise the earlier-started Run is the baseline, each difference equals later minus baseline on the displayed rounded values, each percent change equals difference ÷ baseline × 100 at one decimal, rows missing a value or with a baseline of 0 show `n/a`, and Stages or routes present on one side only are marked `not run` with no difference.
+For any two Runs with random Stage and route coverage and random metrics, `compareRuns` returns `different_plan` when the Plan_Hashes differ; otherwise the earlier-started Run is the baseline, each difference equals later minus baseline on the displayed rounded values, each percent change equals difference ÷ baseline × 100 at one decimal, rows missing a value or with a baseline of 0 show `n/a`, and Stages or routes present on one side only are marked `not run` (`no reading` for an errored Stage) with no difference.
 
 **Validates: Requirements 13.3, 13.4, 13.5**
 

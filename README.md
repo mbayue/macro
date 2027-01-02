@@ -154,7 +154,7 @@ git clone https://github.com/mbayue/macro.git /opt/macro && cd /opt/macro
 sudo bash deploy/macro/install-gvisor.sh
 cp .env.example .env && chmod 600 .env   # fill secrets
 # Cloudflare Origin CA cert/key → /etc/macro/tls/origin.pem and origin.key
-deploy/macro/lightsail-firewall.sh --dry-run # optional
+bash deploy/macro/lightsail-firewall.sh --dry-run # optional, needs jq
 docker compose -f deploy/macro/docker-compose.yml up -d --build
 curl https://macro.my.id/healthz         # {"ok":true}
 ```

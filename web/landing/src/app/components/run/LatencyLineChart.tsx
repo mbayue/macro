@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { fmtMs } from '../../../../../../src/run/format.ts';
 import { useWidth } from '../../hooks/useWidth.ts';
 import { layoutRouteEndLabels, niceScale, routeDash } from '../../lib/chart.ts';
 import { RouteEndLabels, RouteLegend } from './RouteEndLabels.tsx';
+import { fmtMs } from '../../lib/format.ts';
 
 const MIN_W = 320;
 
@@ -63,7 +63,7 @@ export interface LatencyLineChartProps {
   title: string;
   desc: string;
   emptyText: string;
-  /** Route drawn in the accent. Defaults to the one with the highest latest reading. */
+  /** Route drawn as the strong solid line; green is kept for what held. Defaults to the one with the highest latest reading. */
   leadRoute?: string | undefined;
   /** Leave room on the right for route names; without it, or on a narrow chart, they go in a legend below. */
   endLabels?: boolean;
@@ -72,7 +72,7 @@ export interface LatencyLineChartProps {
   renderPoints?: (args: LatencyPointRenderArgs) => ReactNode;
 }
 
-/** The route with the highest latest reading, so every chart of a run accents the same line. */
+/** The route with the highest latest reading, so every chart of a run stresses the same line. */
 export function leadRouteOf(series: readonly LatencySeries[]): string | undefined {
   let top: { route: string; y: number } | null = null;
   for (const s of series) {
@@ -151,7 +151,7 @@ export function LatencyLineChart({
     route: s.route,
     points: [...s.points].sort((a, b) => a.x - b.x),
   }));
-  // The run-wide lead keeps one accent across charts, but a stage without that route falls back to its own.
+  // The run-wide lead stays the strong line across charts, but a stage without that route falls back to its own.
   const leadId = leadRoute !== undefined && sortedSeries.some((s) => s.route === leadRoute) ? leadRoute : leadRouteOf(sortedSeries);
   const lead = sortedSeries.find((s) => s.route === leadId) ?? null;
   const quietSeries = sortedSeries.filter((s) => s !== lead);
@@ -248,7 +248,7 @@ export function LatencyLineChart({
           return (
             <g key={s.route}>
               <path
-                className={cn('fill-none', isLead ? 'stroke-accent-text' : 'stroke-bar')}
+                className={cn('fill-none', isLead ? 'stroke-foreground' : 'stroke-bar')}
                 strokeWidth={isLead ? 2.5 : 1.75}
                 strokeLinejoin="round"
                 d={d}

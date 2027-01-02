@@ -11,7 +11,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { reducedMotion } from '@/lib/utils';
 import type { StageView } from '../../../../../src/api-types.ts';
-import { fmtCount, fmtMs, fmtPct, fmtRps } from '../../../../../src/run/format.ts';
+import { fmtPct, fmtRps } from '../../../../../src/run/format.ts';
 import { Feed } from '../components/run/Feed.tsx';
 import { AuditLog } from '../components/run/AuditLog.tsx';
 import { KpiStrip, SignatureTiles } from '../components/run/KpiStrip.tsx';
@@ -40,7 +40,7 @@ import { AlertRegion, ApiErrorText, ConfirmButton, DASH, KeyValues, PageSkeleton
 import { useApp } from '../context.tsx';
 import { useRun } from '../hooks/useRun.ts';
 import { deckStagesFromRun, loadSecondsLeft } from '../lib/deck.ts';
-import { fmtUtc } from '../lib/format.ts';
+import { fmtCount, fmtMs, fmtUtc } from '../lib/format.ts';
 import { elapsedMs, formatDuration, formatElapsed, isTerminal, reportExpected, type RunModel } from '../lib/run-view.ts';
 import { feedbackHref, queueWaitText } from '../lib/visitor-guidance.ts';
 import { runHref, type RunTab, useRunTab } from '../router.ts';
@@ -425,7 +425,7 @@ export function RunPage({ id }: { id: string }) {
             {activeTab === 'stages' ? (
               report ? (
                 <>
-                  <ReportStages report={report} />
+                  <ReportStages report={report} routes={model.routes} />
                   <RunStrip stages={stagesMemo} routes={model.routes} leadRoute={leadRoute} />
                 </>
               ) : (

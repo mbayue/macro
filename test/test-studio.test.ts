@@ -444,7 +444,8 @@ describe('DemoBaselinePanel', () => {
     );
     expect(html).toContain('The demo shop, last 30 days');
     expect(html).toContain('Average response time and errors across public demo runs.');
-    expect(html).toContain('store_home');
+    expect(html).toContain('Home page');
+    expect(html).not.toContain('store_home');
     expect(html).toContain('42 ms');
     expect(html).toContain('0.0% err');
     expect(html).toContain('steady');

@@ -5,9 +5,9 @@ import {
   displayFirstDegradedRoute,
   displaySafeCapacity,
 } from '../../../../../../src/report/compare.ts';
-import { fmtCount, fmtMs, fmtPct } from '../../../../../../src/run/format.ts';
+import { fmtPct } from '../../../../../../src/run/format.ts';
 import type { ContainmentType, RunStatus, SandboxRuntime, TestPlan } from '../../../../../../src/types.ts';
-import { fmtGrouped, fmtUtc } from '../../lib/format.ts';
+import { fmtCount, fmtGrouped, fmtMs, fmtUtc, groupDigits } from '../../lib/format.ts';
 import { AI_WITHHELD_NOTE } from '../../lib/report-view.ts';
 import {
   containmentLabel,
@@ -18,8 +18,10 @@ import {
   isWarnContainment,
   type RunModel,
 } from '../../lib/run-view.ts';
+import { routeName, routePhrase } from '../../lib/route-names.ts';
 import type { RunTab } from '../../router.ts';
 import type { Tone } from '../ui.tsx';
+import { fitLabel } from './RouteEndLabels.tsx';
 
 const DASH = '\u2013';
 type StopThresholds = TestPlan['stopThresholds'];
@@ -147,11 +149,12 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
   const where = firstRoute
     ? ran.map((s) => ({ s, r: s.routes.find((r) => r.route === firstRoute && r.exceedsThresholds) })).find((x) => x.r)
     : undefined;
-  // Own-site routes have generated ids, so the note names the path the person knows.
-  const routePath = model.routes.find((r) => r.id === firstRoute)?.path ?? 'this route';
+  // The tile names the route; the note repeats a path only when the tile had to shorten it.
+  const routeShown = firstRoute === null ? displayFirstDegradedRoute(null) : fitLabel(routeName(firstRoute, model.routes), 28);
+  const routePath = where && firstRoute !== null && routeShown !== routeName(firstRoute, model.routes) ? routeName(firstRoute, model.routes) : 'this route';
   const routeNote = where?.r
     ? where.r.raw.p95 > th.p95Ms
-      ? `${routePath} alone: ${where.r.display.p95} ms from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${fmtCount(th.p95Ms)} ms`
+      ? `${routePath} alone: ${groupDigits(where.r.display.p95)} ms from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${fmtCount(th.p95Ms)} ms`
       : `${routePath} alone: error rate ${where.r.display.errorRatePct} from stage ${where.s.displayIndex} (${fmtCount(where.s.vus)} users), limit ${th.errorRatePct}%`
     : firstRoute !== null
       ? `over a stop limit (${fmtCount(th.p95Ms)} ms or ${th.errorRatePct}% errors)`
@@ -187,7 +190,7 @@ function reportKpiItems(model: RunModel, report: CapacityReport, now: number): K
     {
       id: 'error-or-route',
       label: 'First route over a limit',
-      value: displayFirstDegradedRoute(firstRoute),
+      value: routeShown,
       unit: null,
       sourceNote: routeNote,
       tone: firstRoute === null ? 'neutral' : 'warn',
@@ -299,6 +302,11 @@ export function plainReason(text: string): string {
     .replace(/on the Supervisor_Agent's decision/g, 'because the supervisor (AI) decided to stop')
     // The AI writes p95 and VU counts in its reasons.
     .replace(/(?<![\w/.-])p95(?: latency| response time)?(?![\w/-])/g, (_m, at: number, all: string) => (at === 0 || /[.!?] $/.test(all.slice(0, at)) ? 'Response time' : 'response time'))
+    // It also names the demo shop's routes by id.
+    .replace(/(?<![\w/.-])(?:[Tt]he )?(store_home|catalog_list|product_detail|order_create)(?: route| page)?(?![\w/-])/g, (_m, id: string, at: number, all: string) => {
+      const name = routePhrase(id);
+      return at === 0 || /[.!?] $/.test(all.slice(0, at)) ? name[0]!.toUpperCase() + name.slice(1) : name;
+    })
     .replace(/(?<![\w/.-])VUs(?![\w/-])/g, 'users')
     .replace(/\bVU count\b/g, 'number of users')
     .replace(/the Supervisor_Agent's decision/g, 'the supervisor (AI) decision')
@@ -307,6 +315,7 @@ export function plainReason(text: string): string {
     .replace(/(?<![\w/.-])threshold(s?)(?![\w/-])/g, 'limit$1')
     .replace(/Stage_Verdicts?/g, 'stage result')
     .replace(/\b([A-Z][a-z]+)_([A-Z][a-z]+)\b/g, (_m, a: string, b: string) => `${a.toLowerCase()} ${b.toLowerCase()}`)
+    .replace(/(?<![\w.,/-])\d{4,}(?= (?:ms|users)\b)/g, groupDigits)
     // Lower case inside a sentence only: "Stopped after stage 2", but "Stage 5 failed" at the start.
     .replace(/(?<=[^\s.!?:] )Stage (\d)/g, 'stage $1');
 }
@@ -354,10 +363,8 @@ export function verdictLine(report: CapacityReport, routes: readonly { id: strin
       // Breaking Point. "On its own" and "already" say so, so the two never read as a contradiction.
       const reading =
         hit.r.raw.p95 > th.p95Ms ? 'too slow' : `failing ${hit.r.display.errorRatePct} of its requests`;
-      const path = routes.find((r) => r.id === route)?.path;
-      const label = route === 'store_home' || path === '/' ? `the home page (${route})` : path === undefined ? route : `${route} (${path})`;
       const already = safe !== null && hit.s.vus <= safe ? 'already ' : '';
-      line += ` Look at ${label} first: on its own, it was ${already}${reading} at ${fmtN(hit.s.vus)} users.`;
+      line += ` Look at ${routePhrase(route, routes)} first: on its own, it was ${already}${reading} at ${fmtN(hit.s.vus)} users.`;
     }
   }
   return line;

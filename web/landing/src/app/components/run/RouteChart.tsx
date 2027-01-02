@@ -1,14 +1,15 @@
 /**
  * Response time per route, one point per finished stage, against the plan's stop limit.
- * The route with the highest latest p95 is drawn in the accent; the others stay quiet.
+ * The route with the highest latest p95 is the strong solid line; the others stay quiet.
  * Metrics only exist for finished stages, so a running stage shows no point yet.
  */
 import { memo } from 'react';
 import { cn } from '@/lib/utils';
 import type { StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs } from '../../../../../../src/run/format.ts';
 import type { TestPlan } from '../../../../../../src/types.ts';
+import { routeName } from '../../lib/route-names.ts';
 import { groupLatencySeries, LatencyLineChart, type LatencySeries } from './LatencyLineChart.tsx';
+import { fmtMs } from '../../lib/format.ts';
 
 /** p95 per route at every finished stage; x is the stage index. */
 export function stageRouteSeries(stages: readonly StageView[]): LatencySeries[] {
@@ -38,7 +39,7 @@ export const RouteChart = memo(function RouteChart({
       : `Response time in milliseconds per route after each finished stage. Stop limit ${fmtMs(limitMs)} ms. ` +
         series
           .map((s) => {
-            const name = routes?.find((r) => r.id === s.route)?.path ?? s.route;
+            const name = routeName(s.route, routes);
             return `${name}: ${s.points.map((p) => `stage ${p.x + 1} ${fmtMs(p.y)} ms`).join(', ')}`;
           })
           .join('. ') +
@@ -85,7 +86,7 @@ export const RouteChart = memo(function RouteChart({
         s.points.map((p) => (
           <circle
             key={p.x}
-            className={cn(isLead ? 'fill-accent-text' : 'fill-bar')}
+            className={cn(isLead ? 'fill-foreground' : 'fill-bar')}
             cx={layout.x(p.x)}
             cy={layout.y(p.y)}
             r={isLead ? 4 : 3}

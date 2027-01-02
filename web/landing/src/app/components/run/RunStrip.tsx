@@ -6,8 +6,8 @@
 import { memo, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs } from '../../../../../../src/run/format.ts';
-import { fmtGrouped } from '../../lib/format.ts';
+import { fmtGrouped, fmtMs } from '../../lib/format.ts';
+import { routePhrase } from '../../lib/route-names.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 import { groupLatencySeries, LatencyLineChart } from './LatencyLineChart.tsx';
 import { SecondChart } from './SecondChart.tsx';
@@ -77,7 +77,7 @@ function WholeRun({
       .map((b) => {
         const rows = samples.filter((s) => s.x >= b.start && s.x < b.start + b.seconds);
         const worst = rows.reduce((top, r) => (r.y > top.y ? r : top), rows[0]!);
-        return `Stage ${b.index + 1}, ${b.vus} users: highest second ${fmtMs(worst.y)} ms on ${worst.route}`;
+        return `Stage ${b.index + 1}, ${b.vus} users: highest second ${fmtMs(worst.y)} ms on ${routePhrase(worst.route, routes)}`;
       })
       .join('. ') +
     (errorSeconds.length > 0 ? `. Requests failed during ${errorSeconds.length} seconds.` : '. No request failed.');

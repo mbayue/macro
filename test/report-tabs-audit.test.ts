@@ -135,7 +135,7 @@ describe('buildKpiStripItems', () => {
     expect(items[1]?.label).toBe('Response time');
     expect(items[1]?.value).toBe('\u2013');
     expect(items[1]?.sourceNote).toContain('after stage 1 ends');
-    expect(items[1]?.sourceNote).toContain('1200 ms');
+    expect(items[1]?.sourceNote).toContain('1,200 ms');
 
     expect(items[2]?.label).toBe('Error rate');
     expect(items[2]?.value).toBe('\u2013');
@@ -197,7 +197,7 @@ describe('buildKpiStripItems', () => {
     expect(items[1]?.label).toBe('Response time at stage 1');
     expect(items[1]?.value).toBe('320 ms');
     expect(items[1]?.sourceNote).toContain('from stage 1');
-    expect(items[1]?.sourceNote).toContain('limit 1200 ms');
+    expect(items[1]?.sourceNote).toContain('limit 1,200 ms');
 
     expect(items[2]?.label).toBe('Error rate at stage 1');
     expect(items[2]?.value).toBe('0.4%');
@@ -287,12 +287,12 @@ describe('buildKpiStripItems', () => {
 
     expect(items[2]).toMatchObject({
       label: 'First route over a limit',
-      value: 'store_checkout',
+      value: '/checkout',
       unit: null,
       tone: 'warn',
     });
     expect(items[2]?.sourceNote).toContain('from stage 3');
-    expect(items[2]?.sourceNote).toContain('1850 ms');
+    expect(items[2]?.sourceNote).toContain('1,850 ms');
 
     expect(items[3]).toMatchObject({
       label: 'Tested up to',
@@ -545,6 +545,10 @@ describe('plainReason, verdictLine, and revision keys', () => {
     );
     expect(plainReason('Stage 5 failed the Stop_Thresholds.')).toBe('Stage 5 went over a stop limit.');
     expect(plainReason('The slowest route is /reports/p95 and /p95-chart.')).toBe('The slowest route is /reports/p95 and /p95-chart.');
+    expect(plainReason('store_home is the slowest. The store_home route and order_create are near the limit, /x/store_home is not.')).toBe(
+      'The home page is the slowest. The home page and placing an order are near the limit, /x/store_home is not.',
+    );
+    expect(plainReason('p95 climbed from 348 ms to 1044 ms in run 20261108.')).toBe('Response time climbed from 348 ms to 1,044 ms in run 20261108.');
     expect(plainReason('macro-api restarted')).toBe('Macro restarted during the run.');
   });
 
@@ -576,7 +580,7 @@ describe('plainReason, verdictLine, and revision keys', () => {
       routeOrder: ['store_home', 'store_checkout'],
     });
     expect(verdictLine(report, [{ id: 'store_checkout', path: '/checkout' }])).toBe(
-      'The site handled 25 users at once. At 50, it got too slow. Look at store_checkout (/checkout) first: on its own, it was too slow at 50 users.',
+      'The site handled 25 users at once. At 50, it got too slow. Look at /checkout first: on its own, it was too slow at 50 users.',
     );
   });
 
@@ -636,7 +640,7 @@ describe('plainReason, verdictLine, and revision keys', () => {
     });
     const line = verdictLine(report, [{ id: 'store_home', path: '/' }]);
     expect(line).toBe(
-      'The site handled 50 users at once, the most this run tested, and stayed within both limits overall. Look at the home page (store_home) first: on its own, it was already too slow at 50 users.',
+      'The site handled 50 users at once, the most this run tested, and stayed within both limits overall. Look at the home page first: on its own, it was already too slow at 50 users.',
     );
   });
 
@@ -784,7 +788,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     expect(routeHtml).toContain('Response time per route');
     expect(routeHtml).toContain('font-mono');
     expect(routeHtml).toContain('>/checkout<');
-    expect(routeHtml).toContain('>/<');
+    expect(routeHtml).toContain('>Home page<');
     expect(routeHtml).not.toMatch(/\sstyle=/i);
 
     const secondHtml = renderToStaticMarkup(
@@ -793,7 +797,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     expect(secondHtml).toContain('Average response time each second, stage 1');
     expect(secondHtml).toContain('font-mono');
     expect(secondHtml).toContain('>/checkout<');
-    expect(secondHtml).toContain('>/<');
+    expect(secondHtml).toContain('>Home page<');
     expect(secondHtml).toContain('ticks: seconds with errors');
     expect(secondHtml).not.toMatch(/\sstyle=/i);
   });
@@ -841,16 +845,16 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     expect(html).toContain('aria-labelledby="route-chart-title route-chart-desc"');
     expect(html).toContain('<title id="route-chart-title">Response time per route</title>');
     expect(html).toContain('<desc id="route-chart-desc">');
-    expect(html).toContain('Stop limit 1200 ms.');
+    expect(html).toContain('Stop limit 1,200 ms.');
     expect(html).toContain('font-mono text-[11px] tabular-nums');
     expect(html).toContain('>Stage 1<');
     expect(html).toContain('>Stage 2<');
     expect(html).toContain('>Stage 3<');
     expect(html).toContain('stroke-bad');
     expect(html).toContain('stroke-dasharray="6 5"');
-    expect(html).toContain('stop limit 1200 ms');
-    expect(html).toContain('stroke-accent-text');
-    expect(html).toContain('fill-accent-text');
+    expect(html).toContain('stop limit 1,200 ms');
+    expect(html).toContain('stroke-foreground');
+    expect(html).toContain('fill-foreground');
     expect(html).toContain('fill-bar');
     expect(html).toContain('<circle');
     expect(html).not.toMatch(/\sstyle=/i);
@@ -881,7 +885,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     const emptyHtml = renderToStaticMarkup(createElement(RouteChart, { stages: [], plan, limitMs: 1200, routes }));
     expect(emptyHtml).toContain('No stage has finished yet, so there is nothing to draw.');
     expect(emptyHtml).toContain('Response times appear here when stage 1 finishes.');
-    expect(emptyHtml).toContain('stop limit 1200 ms');
+    expect(emptyHtml).toContain('stop limit 1,200 ms');
     expect(emptyHtml).not.toMatch(/\sstyle=/i);
   });
 
@@ -1000,7 +1004,7 @@ describe('RouteChart, SecondChart, and shared route end-label layout', () => {
     // r_b is the slowest route in this chart; r_a stays quiet.
     expect(fallback).toContain('<circle r="3" data-route="r_b" data-lead="true">');
     expect(fallback).toContain('<circle r="3" data-route="r_a" data-lead="false">');
-    expect(fallback).toContain('stroke-accent-text');
+    expect(fallback).toContain('stroke-foreground');
     expect(html).toContain('>/a<');
     expect(html).toContain('>/b<');
     expect(html).toContain('>/c<');

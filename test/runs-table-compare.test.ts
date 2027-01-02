@@ -488,7 +488,8 @@ describe('CompareView component states', () => {
     expect(html).toContain('First route over a limit');
     expect(html).toContain('Stage 1');
     expect(html).toContain('Overall');
-    expect(html).toContain('store_home');
+    expect(html).toContain('Home page');
+    expect(html).not.toContain('store_home');
     expect(html).toContain('Response time (ms)');
     expect(html).toContain('+70');
     expect(html).toContain('+25.0%');

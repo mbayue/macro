@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useApp } from '../../context.tsx';
 import { deckStagesFromPlan } from '../../lib/deck.ts';
 import { fmtGrouped, parseErrorText } from '../../lib/format.ts';
+import { routeName } from '../../lib/route-names.ts';
 import { formatDuration } from '../../lib/run-view.ts';
 import { LoadDeckPanel } from '../deck/LoadDeck.tsx';
 import { TableWrap, ViolationsTable } from '../ui.tsx';
@@ -246,8 +247,8 @@ function PlanDetails({
                     routes.length > 0 ? routes.find((r) => r.id === step.route) : catalog.get(step.route);
                   return (
                     <tr key={`${step.route}-${i}`} role="row">
-                      <th scope="row" role="rowheader" className="font-mono text-xs whitespace-nowrap max-[860px]:whitespace-normal max-[860px]:break-all">
-                        {step.route}
+                      <th scope="row" role="rowheader" className="wrap-anywhere">
+                        {routeName(step.route, routes)}
                       </th>
                       {route ? (
                         <td className="font-mono text-xs wrap-anywhere" role="cell" data-label="Request" data-wide>

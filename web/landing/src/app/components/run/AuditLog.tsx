@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { fmtMs } from '../../../../../../src/run/format.ts';
 import type { RunModel } from '../../lib/run-view.ts';
 import { ModelCalls } from '../ModelCalls.tsx';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 import { DASH, StatusBadge, TableWrap } from '../ui.tsx';
 import { buildAuditLogModel } from './report-tabs.ts';
+import { fmtMs } from '../../lib/format.ts';
 
 /**
  * Audit Log tab: built solely from snapshot and live event stream data.

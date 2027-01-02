@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { type Comparison, NOT_AVAILABLE, NOT_RUN, type StageComparison } from '../../../../../../src/report/compare.ts';
 import type { ApiError } from '../../lib/api.ts';
 import { comparisonDeck, compareVerdict, headlineCompareRows, stageCompareRows } from '../../lib/compare-view.ts';
-import { fmtGrouped, fmtUtc } from '../../lib/format.ts';
+import { fmtGrouped, fmtUtc, groupDigits } from '../../lib/format.ts';
 import { runHref } from '../../router.ts';
 import { LoadDeckPanel } from '../deck/LoadDeck.tsx';
 import { plainReason } from '../run/report-tabs.ts';
@@ -218,7 +218,7 @@ export const CompareView = memo(function CompareView({
                       key={i}
                       className={cn('num font-mono text-sm tabular-nums', isMutedCompareValue(value) ? 'text-muted-foreground' : 'text-foreground')}
                     >
-                      {value}
+                      {groupDigits(value)}
                     </td>
                   ))}
                 </tr>
@@ -275,7 +275,7 @@ export const CompareView = memo(function CompareView({
                         st.overall.errorRatePct.later,
                       ].map((value, i) => (
                         <td key={i} className={cn('num font-mono tabular-nums', isMutedCompareValue(value) ? 'text-muted-foreground' : 'text-foreground')}>
-                          {value ?? DASH}
+                          {value === null ? DASH : groupDigits(value)}
                         </td>
                       ))}
                     </tr>
@@ -336,7 +336,7 @@ function StageDetail({ stage }: { stage: StageComparison }) {
             <tbody>
               {stageCompareRows(stage).map((row, i) => (
                 <tr key={`${row.scope}-${row.metric}-${i}`}>
-                  <th scope="row" className={cn('text-xs text-foreground', row.scope === 'Overall' ? 'font-sans font-medium' : 'font-mono')}>
+                  <th scope="row" className={cn('text-xs text-foreground', row.scope === 'Overall' ? 'font-medium' : 'font-normal')}>
                     {row.scope}
                   </th>
                   <td>{row.metric}</td>
@@ -345,7 +345,7 @@ function StageDetail({ stage }: { stage: StageComparison }) {
                       key={cIdx}
                       className={cn('num font-mono tabular-nums', isMutedCompareValue(cell) ? 'text-muted-foreground' : 'text-foreground')}
                     >
-                      {cell ?? ''}
+                      {cell === null ? '' : groupDigits(cell)}
                     </td>
                   ))}
                 </tr>

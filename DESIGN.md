@@ -122,7 +122,7 @@ Dark is the default (the HTML ships `data-theme="dark"`); light is a full altern
 - Flat cards and panels with zero box shadows; depth comes from three tonal steps, 1px hairline borders, a frosted sticky **Top Context Bar**, and subtle Bayer-dithered Sanok atmospheric accents (`220px` header band behind `<main>` and `92px` card banners).
 - Permanent dark-evergreen desktop rail (`#001e2b` / `#21313a`) in both Light and Dark themes with a monochrome `M` `BrandMark`, so **`+ New test`** is the single spring-green focal point in the rail. In the **Test Studio** itself it turns quiet, because the green there belongs to the next step on the screen (**Draft a plan**, then **Approve & Run**).
 - **The Load Deck** is the signature drawing: a run shown as the bridge load test the product is named after. See its section below.
-- One accent, spring green, used as a fill. Where the accent must be text, a chart line, or a focus ring, it becomes forest in light mode.
+- One accent, spring green, used as a fill. Where the accent must be text, a line, or a focus ring, it becomes forest in light mode.
 - Numbers lead: page titles and headline figures in Space Grotesk 600 (`-0.034em` tracking), controls and prose in Stack Sans Text (`400` / `500`, with `strong, b { font-weight: 500; }` preventing faux-bold), and instrument readouts, IDs, quotas, and SVG axis ticks in self-hosted Geist Mono (`tabular-nums`).
 - State colours (`ok`, `warn`, `bad`) only where they carry meaning, always accompanied by status words.
 - Strict CSP compliance (`style-src 'self'`): zero inline `<style>` tags and zero `style=""` attributes; dynamic geometry goes through SVG attributes (`LoadDeck`, charts, `CapacityGauge`) or CSS custom properties set via DOM refs (`TileProgress`).
@@ -133,7 +133,7 @@ An evergreen ground paired with a single spring-green accent, mirrored on cream 
 
 ### Primary
 - **Spring green** (`#00ed64`): the primary button, the live running stage tile, the **Safe Capacity** hero tile, the **Approve & Run** gate panel, and the passed **Containment Probe** banner. A fill, never body text on a light ground.
-- **Forest** (`#00684a`): the accent as text, marker, chart line, and focus ring in light mode (6.76:1 on cream). In dark mode, spring green itself plays this role (10.89:1 on evergreen).
+- **Forest** (`#00684a`): the accent as text, marker, and focus ring in light mode (6.76:1 on cream). In dark mode, spring green itself plays this role (10.89:1 on evergreen).
 - **Spring ink soft** (`#014e3d`): secondary text on a spring-green fill (6.16:1 on `#00ed64`).
 
 ### Neutral
@@ -143,7 +143,7 @@ An evergreen ground paired with a single spring-green accent, mirrored on cream 
 - **Muted** (`#9ea2a1` dark, `#404f54` light): labels, captions, secondary text; both exceed 4.5:1 on every surface.
 
 ### Named Rules
-**The One Live Thing Rule.** On any screen, spring green marks one thing: the primary action, or the answer that matters now (the running stage, then **Safe Capacity**). A second spring-green area must be the next step of the same task, never decoration.
+**The One Live Thing Rule.** On any screen, spring green marks one thing: the primary action, or the answer that matters now (the running stage, then **Safe Capacity**). A second spring-green area must be the next step of the same task, never decoration. Charts of routes draw the slowest route as a strong ink line, because green means it held; on a report, **Run this plan again** is a quiet button.
 **The Forest Swap Rule.** If the accent is text, a line, or a focus ring, use `--accent-text`: spring green in dark mode, forest in light mode.
 
 ## Typography
@@ -211,7 +211,7 @@ One corner language: `6px` (`rounded-md`) on buttons, panels, tiles, inputs, dia
 ### Live Run & Capacity Report (`#/run/:id?tab=overview|stages|ai|audit`)
 - **Tabs & Sticky KPI Strip:** `?tab=overview|stages|ai|audit` (unknown values fall back to `overview`). **AI Insights & Report Q&A** stays disabled while the run is live (`available when the report is ready`). Scrolling past the full **SignatureTiles** on Overview or switching to another tab reveals the sticky one-line **KPI Strip** above the tabs (`stage-or-safe`, `p95-or-breaking`, `error-or-route`, `safe-or-peak` with source stage/limit notes).
 - **Overview:** The verdict sentence leads the page at `1.1875rem` and speaks to a site owner (`users at once`, `too slow`, the page to look at first); the tiles and the deck below it carry the readings, with **Copy link** and **Run again and compare** beside the title. Then four **SignatureTiles** (spring green highlights the live running stage with `TileProgress`, then **Safe Capacity** when ended), the Load Deck, hand-written SVG `RouteChart` (`p95 latency per route` using semantic strokes and Geist Mono ticks) beside the `What happened` feed (`Feed`), `ReportDetails` (target, limits, copyable IDs, CSV and Print/PDF), and `Run again and compare` (`RunsPanel`, using a Base UI `Dialog` confirmation modal for **Run this plan again?**), which fetches `/api/compare` and embeds `CompareView` inline alongside an **Open full compare view** link (`#/compare/:a/:b`). A failed or interrupted run says it has no report and offers the next step.
-- **Stages & Routes:** `LiveStages` / `ReportStages` with verdict, p95 and error rate first and expandable per-stage route breakdowns, then `RunStrip` (`Second by second`): the whole run on one time axis and one scale, with buttons to open a single stage (`SecondChart`). One route keeps the accent in every chart of a run (`leadRouteOf`).
+- **Stages & Routes:** `LiveStages` / `ReportStages` with verdict, p95 and error rate first and expandable per-stage route breakdowns, then `RunStrip` (`Second by second`): the whole run on one time axis and one scale, with buttons to open a single stage (`SecondChart`). One route stays the strong line in every chart of a run (`leadRouteOf`).
 - **AI Insights & Report Q&A:** AI-labelled explanation and suggestions (`AiSection`; when Number Guard withholds the explanation, the replacement is labelled as a summary from the measured values, not as the AI's) plus **Report Q&A** (`ReportQa`) with pre-flight `HybridAvailabilityBadge`, `HybridStopButton`, and client-side Number Guard verification on completed replies.
 - **Audit Log:** **Policy Gate** & plan approval metadata, **Supervisor** decisions, containment events, and always-open `Model calls`.
 

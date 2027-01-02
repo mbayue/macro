@@ -24,6 +24,7 @@ import {
 import type { RouteId } from '../../../../../src/types.ts';
 import type { DeckStage } from './deck.ts';
 import { fmtGrouped } from './format.ts';
+import { routeName } from './route-names.ts';
 
 // ----------------------------------------------------------- parsing ----
 
@@ -128,7 +129,7 @@ export function parseComparison(payload: unknown): Comparison | null {
 // -------------------------------------------------------- view model ----
 
 export interface CompareRow {
-  /** `Overall` or a route id. */
+  /** `Overall` or a route's name. */
   scope: string;
   metric: string;
   value: ValueComparison;
@@ -149,7 +150,7 @@ export function stageCompareRows(stage: StageComparison): CompareRow[] {
     rows.push({ scope, metric: METRIC_LABELS.rps, value: m.rps });
   };
   add('Overall', stage.overall);
-  for (const r of stage.routes) add(r.route, r);
+  for (const r of stage.routes) add(routeName(r.route), r);
   return rows;
 }
 
@@ -163,7 +164,11 @@ export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): Hea
   return [
     { label: 'Safe capacity (users)', ...c.headline.safeCapacity },
     { label: 'Breaking point (users)', ...c.headline.breakingPoint },
-    { label: 'First route over a limit', ...c.headline.firstDegradedRoute },
+    {
+      label: 'First route over a limit',
+      baseline: routeName(c.headline.firstDegradedRoute.baseline),
+      later: routeName(c.headline.firstDegradedRoute.later),
+    },
   ];
 }
 

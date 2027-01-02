@@ -11,7 +11,8 @@
  * All geometry is computed in `buildChartGeometry` (pure, no DOM).
  */
 import type { CapacityReport } from '../../../../../src/report/build.ts';
-import { fmtCount, fmtMs, fmtPct, roundHalfAway } from '../../../../../src/run/format.ts';
+import { fmtPct, roundHalfAway } from '../../../../../src/run/format.ts';
+import { fmtCount, fmtMs } from './format.ts';
 
 // ------------------------------------------------------------ input ----
 

@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { useApp } from '../context.tsx';
+import { routeName } from '../lib/route-names.ts';
 import { TelemetryPanel } from './studio/TelemetryFrame.tsx';
 
 const TITLE = 'Main limits for a plan';
@@ -66,7 +67,7 @@ function Rules({ targetOrigin, unverified }: { targetOrigin?: string | null | un
           <ul className="m-0 grid list-none divide-y divide-border p-0 text-[0.8125rem]">
             {config.catalog.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
-                <span className="font-mono text-xs text-foreground">{r.id}</span>
+                <span className="text-foreground">{routeName(r.id)}</span>
                 <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   <span className="text-foreground">{r.method}</span> {r.path}
                 </span>

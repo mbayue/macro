@@ -1,9 +1,8 @@
 import { cn } from '@/lib/utils';
 import type { RouteEndLabel } from '../../lib/chart.ts';
+import { routeName } from '../../lib/route-names.ts';
 
 type RouteNames = readonly { id: string; path: string }[];
-
-const nameOf = (routes: RouteNames, id: string): string => routes.find((r) => r.id === id)?.path ?? id;
 
 /** Characters that fit the chart's right margin at 11px Geist Mono. Discovered paths can be much longer. */
 const END_LABEL_CHARS = 17;
@@ -21,14 +20,14 @@ export function RouteEndLabels({ labels, routes }: { labels: readonly RouteEndLa
     <>
       {labels.map((l) => {
         const ly = l.y - 4;
-        const name = nameOf(routes, l.route);
+        const name = routeName(l.route, routes);
         return (
           <g key={l.route}>
             {Math.abs(ly - l.at) > 2 ? (
               <path className="fill-none stroke-bar" strokeWidth={1} d={`M${l.x + 5} ${l.at} L${l.x + 10} ${ly}`} />
             ) : null}
             <line
-              className={cn(l.lead ? 'stroke-accent-text' : 'stroke-bar')}
+              className={cn(l.lead ? 'stroke-foreground' : 'stroke-bar')}
               strokeWidth={l.lead ? 2.5 : 1.75}
               x1={l.x + 12}
               x2={l.x + 30}
@@ -68,7 +67,7 @@ export function RouteLegend({
         <li key={it.route} className="flex min-w-0 items-center gap-1.5">
           <svg className="h-2 w-5 shrink-0" viewBox="0 0 20 8">
             <line
-              className={cn(it.lead ? 'stroke-accent-text' : 'stroke-bar')}
+              className={cn(it.lead ? 'stroke-foreground' : 'stroke-bar')}
               strokeWidth={it.lead ? 2.5 : 1.75}
               x1={0}
               x2={20}
@@ -79,9 +78,9 @@ export function RouteLegend({
           </svg>
           <span
             className={cn('truncate font-mono text-[11px]', it.lead ? 'text-foreground' : 'text-muted-foreground')}
-            title={nameOf(routes, it.route)}
+            title={routeName(it.route, routes)}
           >
-            {fitLabel(nameOf(routes, it.route), 34)}
+            {fitLabel(routeName(it.route, routes), 34)}
           </span>
         </li>
       ))}

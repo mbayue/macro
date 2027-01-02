@@ -285,9 +285,9 @@ describe('Load Deck stages from a run', () => {
       }),
     );
     expect(html).toContain('role="img"');
-    expect(html).toContain('Stage 2: 400 users for 60 s, response time 2400 ms, errors 4.0%, failed');
+    expect(html).toContain('Stage 2: 400 users for 60 s, response time 2,400 ms, errors 4.0%, failed');
     expect(html).toContain('Stage 3: 100 users for 60 s, not run');
-    expect(html).toContain('Stop limits: response time 1500 ms, errors 2%.');
+    expect(html).toContain('Stop limits: response time 1,500 ms, errors 2%.');
     expect(html).toContain('both over limit');
     expect(html).not.toMatch(/\sstyle=/i);
   });

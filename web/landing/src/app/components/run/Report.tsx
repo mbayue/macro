@@ -25,8 +25,9 @@ import { useApp } from '../../context.tsx';
 import { CopyButton } from '../CopyButton.tsx';
 import { type ApiError, getRunsForPlan, postRun, VERIFICATION_ERROR } from '../../lib/api.ts';
 import { downloadText } from '../../lib/export.ts';
-import { fmtGrouped } from '../../lib/format.ts';
+import { fmtGrouped, groupDigits } from '../../lib/format.ts';
 import { aiModel, canRerun, MAX_LISTED_RUNS, type RunListRow, runListRows } from '../../lib/report-view.ts';
+import { routeName } from '../../lib/route-names.ts';
 import { compareHref, runHref } from '../../router.ts';
 import { CompareView, type CompareViewError } from '../compare/CompareView.tsx';
 import { togglePickedRun } from '../compare/runs-table-view.ts';
@@ -45,7 +46,7 @@ function MetricCells({ m }: { m: MetricsView }) {
     <>
       {[d.p95, d.errorRatePct, d.p50, d.p99, d.requests, d.rps, d.http429].map((v, i) => (
         <td key={i} className="num font-mono tabular-nums">
-          {v}
+          {groupDigits(v)}
         </td>
       ))}
     </>
@@ -59,7 +60,7 @@ function verdictBadge(s: StageView) {
   return <Badge variant="outline">no metrics</Badge>;
 }
 
-export const ReportStages = memo(function ReportStages({ report }: { report: CapacityReport }) {
+export const ReportStages = memo(function ReportStages({ report, routes = [] }: { report: CapacityReport; routes?: readonly { id: string; path: string }[] }) {
   const withRoutes = report.stages.filter((s) => s.routes.length > 0);
   return (
     <TelemetryPanel ticks="bar" aria-labelledby="report-stages-heading">
@@ -138,7 +139,7 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
           </summary>
           <div className="flex flex-col gap-5">
             {withRoutes.map((s) => (
-              <RouteTable key={s.index} stage={s} />
+              <RouteTable key={s.index} stage={s} routes={routes} />
             ))}
           </div>
         </details>
@@ -147,7 +148,7 @@ export const ReportStages = memo(function ReportStages({ report }: { report: Cap
   );
 });
 
-function RouteTable({ stage }: { stage: StageView }) {
+function RouteTable({ stage, routes }: { stage: StageView; routes: readonly { id: string; path: string }[] }) {
   return (
     <TableWrap label={`Stage ${stage.displayIndex} routes`}>
       <table className="data-table w-full min-w-[860px] table-fixed print:min-w-0 print:table-auto">
@@ -175,8 +176,8 @@ function RouteTable({ stage }: { stage: StageView }) {
         <tbody>
           {stage.routes.map((r: RouteRowView) => (
             <tr key={r.route}>
-              <th scope="row" className="font-mono text-xs break-all">
-                {r.route}
+              <th scope="row" className="wrap-anywhere">
+                {routeName(r.route, routes)}
               </th>
               <td>
                 {r.exceedsThresholds ? (
@@ -523,7 +524,7 @@ export const RunsPanel = memo(function RunsPanel({ report }: { report: CapacityR
           </p>
           <TurnstileBox boxRef={turnstile.box} />
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="default" disabled={rerunBusy} onClick={() => dispatchRerun({ type: 'open_confirm' })}>
+            <Button type="button" variant="secondary" disabled={rerunBusy} onClick={() => dispatchRerun({ type: 'open_confirm' })}>
               <PlayIcon data-icon="inline-start" />
               Run this plan again
             </Button>

@@ -6,10 +6,9 @@
  */
 import { memo, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cn, reducedMotion } from '@/lib/utils';
-import { fmtMs } from '../../../../../../src/run/format.ts';
 import { useWidth } from '../../hooks/useWidth.ts';
 import { type DeckBay, type DeckFrame, type DeckStage, layoutDeck, overLimitWords, safeStagePosition, settleDeck } from '../../lib/deck.ts';
-import { fmtGrouped } from '../../lib/format.ts';
+import { fmtGrouped, fmtMs } from '../../lib/format.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 
 function canAnimate(): boolean {

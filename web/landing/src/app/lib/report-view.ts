@@ -13,9 +13,8 @@ import {
   displayFirstDegradedRoute,
   displaySafeCapacity,
 } from '../../../../../src/report/compare.ts';
-import { fmtMs } from '../../../../../src/run/format.ts';
 import type { ContainmentType, RunStatus } from '../../../../../src/types.ts';
-import { fmtUtc } from './format.ts';
+import { fmtMs, fmtUtc } from './format.ts';
 
 // ------------------------------------------------------ fixed wording ----
 

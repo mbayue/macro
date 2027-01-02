@@ -6,8 +6,8 @@
 import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type { DecisionView, StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs, fmtPct } from '../../../../../../src/run/format.ts';
-import { fmtGrouped } from '../../lib/format.ts';
+import { fmtPct } from '../../../../../../src/run/format.ts';
+import { fmtGrouped, fmtMs } from '../../lib/format.ts';
 import { AI_WITHHELD_NOTE } from '../../lib/report-view.ts';
 import { containmentLabel, type ContainmentEntry, formatClock, isWarnContainment } from '../../lib/run-view.ts';
 import { plainReason } from './report-tabs.ts';

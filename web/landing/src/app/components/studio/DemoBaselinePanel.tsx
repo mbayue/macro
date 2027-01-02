@@ -1,5 +1,6 @@
 import type { DemoTrendsResponse } from '../../../../../../src/api-types.ts';
 import { Badge } from '@/components/ui/badge';
+import { routeName } from '../../lib/route-names.ts';
 import { TelemetryPanel } from './TelemetryFrame.tsx';
 
 export interface DemoBaselinePanelProps {
@@ -35,7 +36,7 @@ export function DemoBaselinePanel({ demoTrends }: DemoBaselinePanelProps) {
           const health = r.status ?? 'steady';
           return (
             <div key={r.route} className="contents">
-              <dt className="font-mono text-muted-foreground">{r.route}</dt>
+              <dt className="text-muted-foreground">{routeName(r.route)}</dt>
               <dd className="m-0 flex flex-wrap items-center justify-end gap-2 font-mono text-foreground tabular-nums">
                 <span>
                   {r.avgMs !== null ? `${Math.round(r.avgMs)} ms` : 'n/a'} · {errPct}% errors

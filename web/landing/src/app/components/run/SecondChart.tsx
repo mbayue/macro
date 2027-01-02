@@ -5,8 +5,9 @@
  */
 import { memo } from 'react';
 import type { StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs } from '../../../../../../src/run/format.ts';
+import { routeName } from '../../lib/route-names.ts';
 import { groupLatencySeries, LatencyLineChart } from './LatencyLineChart.tsx';
+import { fmtMs } from '../../lib/format.ts';
 
 export const SecondChart = memo(function SecondChart({
   stage,
@@ -18,7 +19,7 @@ export const SecondChart = memo(function SecondChart({
   /** 1-based stage number for the drawing and the a11y text. */
   displayIndex: number;
   routes?: readonly { id: string; path: string }[];
-  /** Route drawn in the accent, so it keeps its colour across the run's charts. */
+  /** Route drawn as the strong line, so it stays the same across the run's charts. */
   leadRoute?: string | undefined;
 }) {
   const samples = stage.samples ?? [];
@@ -33,7 +34,7 @@ export const SecondChart = memo(function SecondChart({
       ? `Stage ${displayIndex} has no second-by-second readings.`
       : `Average response time in milliseconds for each second of stage ${displayIndex} (${stage.vus} users). ` +
         series
-          .map((s) => `${s.route}: ${s.points.map((p) => `second ${p.x} ${fmtMs(p.y)} ms`).join(', ')}`)
+          .map((s) => `${routeName(s.route, routes)}: ${s.points.map((p) => `second ${p.x} ${fmtMs(p.y)} ms`).join(', ')}`)
           .join('. ') +
         (errorSeconds.length > 0
           ? `. Requests failed during these seconds: ${errorSeconds.join(', ')}.`

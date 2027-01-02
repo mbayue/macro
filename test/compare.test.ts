@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
 import { DIFFERENT_PLAN_MESSAGE, NOT_AVAILABLE, NOT_RUN, compareRuns } from '../src/report/compare.ts';
 import type { CompareInput, MetricsComparison, ValueComparison } from '../src/report/compare.ts';
+import { headlineCompareRows, parseComparison, stageCompareRows } from '../web/landing/src/app/lib/compare-view.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { MetricsView, ReportStageRow } from '../src/report/build.ts';
 import { ROUTES, arbStageRows, metricsOf, reportInputOf, stageMetricsOf } from './arb-agents.ts';
@@ -221,6 +222,21 @@ describe('compareRuns examples', () => {
     expect(s0?.routes[1]?.p95Ms).toEqual({ baseline: NOT_RUN, later: '95', difference: null, percentChange: null });
     expect(result.stages[1]?.overall.p95Ms).toEqual({ baseline: '200', later: NOT_RUN, difference: null, percentChange: null });
     expect(result.stages[1]?.vus).toBe(20);
+  });
+
+  test("an own site's routes are compared too, and read as their paths on screen", () => {
+    const own = (id: string, at: number, p95: number) => {
+      const made = input(id, at, [stage(0, p95, 1, 10, { store_home: metricsOf(p95), ledger: metricsOf(p95 + 5) })]);
+      // Ids found on a person's site are generated, so they are not in ROUTE_CATALOG.
+      const renamed = JSON.parse(JSON.stringify(made.report).replaceAll('store_home', 'r1').replaceAll('ledger', 'r2')) as CompareInput['report'];
+      renamed.headline.firstDegradedRoute = 'r2';
+      return { ...made, report: renamed };
+    };
+    const routes = [{ id: 'r1', path: '/' }, { id: 'r2', path: '/pricing' }];
+    const result = parseComparison(JSON.parse(JSON.stringify({ result: compareRuns(own('a', 1000, 90), own('b', 2000, 110), routes) })));
+    if (result?.kind !== 'ok') throw new Error('expected ok');
+    expect(new Set(stageCompareRows(result.stages[0]!, result.routes).map((r) => r.scope))).toEqual(new Set(['Overall', 'Home page', '/pricing']));
+    expect(headlineCompareRows(result)[2]).toEqual({ label: 'First route over a limit', baseline: '/pricing', later: '/pricing' });
   });
 
   test('a Stage that errored in one Run has no Stage_Metrics there and reads not run', () => {

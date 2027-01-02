@@ -16,6 +16,7 @@ import {
   type HeadlineValue,
   type MetricsComparison,
   type RouteComparison,
+  type RoutePath,
   type RunSummary,
   type StageComparison,
   NOT_AVAILABLE,
@@ -117,13 +118,16 @@ export function parseComparison(payload: unknown): Comparison | null {
   const breakingPoint = parseHeadlineValue(h['breakingPoint']);
   const firstDegradedRoute = parseHeadlineValue(h['firstDegradedRoute']);
   if (!safeCapacity || !breakingPoint || !firstDegradedRoute) return null;
+  const routes = (Array.isArray(c['routes']) ? c['routes'] : []).flatMap((r: unknown) =>
+    isRecord(r) && typeof r['id'] === 'string' && typeof r['path'] === 'string' ? [{ id: r['id'], path: r['path'] }] : [],
+  );
   const stages: StageComparison[] = [];
   for (const s of c['stages']) {
     const parsed = parseStage(s);
     if (!parsed) return null;
     stages.push(parsed);
   }
-  return { kind: 'ok', baseline, later, headline: { safeCapacity, breakingPoint, firstDegradedRoute }, stages };
+  return { kind: 'ok', baseline, later, headline: { safeCapacity, breakingPoint, firstDegradedRoute }, stages, routes };
 }
 
 // -------------------------------------------------------- view model ----
@@ -142,7 +146,7 @@ export const METRIC_LABELS = {
 } as const;
 
 /** Rows of one Stage table: Overall first, then each route, three metrics each. */
-export function stageCompareRows(stage: StageComparison): CompareRow[] {
+export function stageCompareRows(stage: StageComparison, routes: readonly RoutePath[] = []): CompareRow[] {
   const rows: CompareRow[] = [];
   const add = (scope: string, m: MetricsComparison): void => {
     rows.push({ scope, metric: METRIC_LABELS.p95Ms, value: m.p95Ms });
@@ -150,7 +154,7 @@ export function stageCompareRows(stage: StageComparison): CompareRow[] {
     rows.push({ scope, metric: METRIC_LABELS.rps, value: m.rps });
   };
   add('Overall', stage.overall);
-  for (const r of stage.routes) add(routeName(r.route), r);
+  for (const r of stage.routes) add(routeName(r.route, routes), r);
   return rows;
 }
 
@@ -166,8 +170,8 @@ export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): Hea
     { label: 'Breaking point (users)', ...c.headline.breakingPoint },
     {
       label: 'First route over a limit',
-      baseline: routeName(c.headline.firstDegradedRoute.baseline),
-      later: routeName(c.headline.firstDegradedRoute.later),
+      baseline: routeName(c.headline.firstDegradedRoute.baseline, c.routes),
+      later: routeName(c.headline.firstDegradedRoute.later, c.routes),
     },
   ];
 }

@@ -86,8 +86,13 @@ export interface StageComparison {
   displayIndex: number;
   vus: number;
   overall: MetricsComparison;
-  /** Routes in ROUTE_CATALOG order, only those with metrics in at least one Run. */
+  /** Routes with metrics in at least one Run: ROUTE_CATALOG order first, then an own site's routes as reported. */
   routes: RouteComparison[];
+}
+
+export interface RoutePath {
+  id: string;
+  path: string;
 }
 
 export type Comparison =
@@ -102,6 +107,8 @@ export type Comparison =
         firstDegradedRoute: HeadlineValue;
       };
       stages: StageComparison[];
+      /** Paths of an own site's routes, whose ids are generated. Empty for the demo shop. */
+      routes: RoutePath[];
     };
 
 // -------------------------------------------------------------- helpers ----
@@ -187,7 +194,7 @@ function routeView(stage: StageView | undefined, route: string): MetricsView | u
 
 // -------------------------------------------------------------- compare ----
 
-export function compareRuns(a: CompareInput, b: CompareInput): Comparison {
+export function compareRuns(a: CompareInput, b: CompareInput, routePaths: readonly RoutePath[] = []): Comparison {
   if (a.planHash !== b.planHash) {
     return { kind: 'different_plan', message: DIFFERENT_PLAN_MESSAGE };
   }
@@ -206,11 +213,12 @@ export function compareRuns(a: CompareInput, b: CompareInput): Comparison {
     const bs = baseStages.get(index);
     const ls = laterStages.get(index);
     const routes: RouteComparison[] = [];
-    for (const entry of ROUTE_CATALOG) {
-      const br = routeView(bs, entry.id);
-      const lr = routeView(ls, entry.id);
+    const reported = [...(bs?.routes ?? []), ...(ls?.routes ?? [])].map((r) => r.route);
+    for (const id of new Set([...ROUTE_CATALOG.map((r) => r.id as string), ...reported])) {
+      const br = routeView(bs, id);
+      const lr = routeView(ls, id);
       if (br === undefined && lr === undefined) continue;
-      routes.push({ route: entry.id, ...compareMetrics(br, lr) });
+      routes.push({ route: id, ...compareMetrics(br, lr) });
     }
     return {
       index,
@@ -233,5 +241,6 @@ export function compareRuns(a: CompareInput, b: CompareInput): Comparison {
       firstDegradedRoute: { baseline: bSum.firstDegradedRouteDisplay, later: lSum.firstDegradedRouteDisplay },
     },
     stages,
+    routes: routePaths.map(({ id, path }) => ({ id, path })),
   };
 }

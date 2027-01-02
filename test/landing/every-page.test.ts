@@ -24,7 +24,7 @@ describe('every landing page', () => {
       /^https:\/\//.test(to) ||
       /^mailto:/.test(to) ||
       ['/', '/privacy', '/terms'].includes(to) ||
-      /^\/app\/(#\/[\w-]+|#\/run\/[0-9a-f-]{36})?$/.test(to) ||
+      /^\/app\/(#\/[\w-]+|#\/run\/[A-Za-z0-9._~-]{1,100})?$/.test(to) ||
       (to.startsWith('#') && ids.has(to.slice(1)));
     for (const to of links) expect([to, ok(to)]).toEqual([to, true]);
   });

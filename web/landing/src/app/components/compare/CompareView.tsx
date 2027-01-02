@@ -3,7 +3,7 @@ import { AlertTriangleIcon, ChevronDownIcon, RotateCcwIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { type Comparison, NOT_AVAILABLE, NOT_RUN, type StageComparison } from '../../../../../../src/report/compare.ts';
+import { type Comparison, NOT_AVAILABLE, NOT_RUN, type RoutePath, type StageComparison } from '../../../../../../src/report/compare.ts';
 import type { ApiError } from '../../lib/api.ts';
 import { comparisonDeck, compareVerdict, headlineCompareRows, stageCompareRows } from '../../lib/compare-view.ts';
 import { fmtGrouped, fmtUtc, groupDigits } from '../../lib/format.ts';
@@ -293,7 +293,7 @@ export const CompareView = memo(function CompareView({
               Every metric, by route
             </h2>
             {comparison.stages.map((st) => (
-              <StageDetail key={st.index} stage={st} />
+              <StageDetail key={st.index} stage={st} routes={comparison.routes} />
             ))}
           </TelemetryPanel>
         </>
@@ -302,7 +302,7 @@ export const CompareView = memo(function CompareView({
   );
 });
 
-function StageDetail({ stage }: { stage: StageComparison }) {
+function StageDetail({ stage, routes }: { stage: StageComparison; routes: readonly RoutePath[] }) {
   return (
     <details className="group border-t border-border first-of-type:border-t-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-3 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
@@ -334,7 +334,7 @@ function StageDetail({ stage }: { stage: StageComparison }) {
               </tr>
             </thead>
             <tbody>
-              {stageCompareRows(stage).map((row, i) => (
+              {stageCompareRows(stage, routes).map((row, i) => (
                 <tr key={`${row.scope}-${row.metric}-${i}`}>
                   <th scope="row" className={cn('text-xs text-foreground', row.scope === 'Overall' ? 'font-medium' : 'font-normal')}>
                     {row.scope}

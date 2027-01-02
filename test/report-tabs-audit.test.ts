@@ -548,6 +548,10 @@ describe('plainReason, verdictLine, and revision keys', () => {
     expect(plainReason('store_home is the slowest. The store_home route and order_create are near the limit, /x/store_home is not.')).toBe(
       'The home page is the slowest. The home page and placing an order are near the limit, /x/store_home is not.',
     );
+    expect(plainReason('The ledger route slowed down. ledger p95 is 900 ms and the health page is fine; first route over a limit: ledger.')).toBe(
+      'The recent orders list slowed down. The recent orders list response time is 900 ms and the health check is fine; first route over a limit: the recent orders list.',
+    );
+    expect(plainReason('Keep the site in good health and check your ledger, /health or /api/ledger.')).toBe('Keep the site in good health and check your ledger, /health or /api/ledger.');
     expect(plainReason('p95 climbed from 348 ms to 1044 ms in run 20261108.')).toBe('Response time climbed from 348 ms to 1,044 ms in run 20261108.');
     expect(plainReason('macro-api restarted')).toBe('Macro restarted during the run.');
   });

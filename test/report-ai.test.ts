@@ -211,6 +211,8 @@ describe('Report_Writer examples', () => {
 
   test('the template explanation itself passes the guard for any report', () => {
     expect(guardText(templateExplanation(REPORT), ALLOWED)).toEqual({ ok: true });
+    const slow = { ...REPORT, headline: { ...REPORT.headline, firstDegradedRoute: 'r1' } };
+    expect(templateExplanation(slow, [{ id: 'r1', method: 'GET', path: '/pricing', kind: 'page' }])).toContain('first route over a limit: /pricing.');
   });
 });
 

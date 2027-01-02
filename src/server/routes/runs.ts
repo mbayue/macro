@@ -679,7 +679,8 @@ export function runsRoutes(ctx: ServerContext): RouteDef[] {
     const left = load(a);
     const right = load(b);
     if (left === null || right === null) return notFound();
-    return json(200, { result: compareRuns(left, right) });
+    const target = store.getPlanTarget(left.planHash);
+    return json(200, { result: compareRuns(left, right, target?.routes) });
   };
 
   return [

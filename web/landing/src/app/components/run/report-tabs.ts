@@ -302,8 +302,10 @@ export function plainReason(text: string): string {
     .replace(/on the Supervisor_Agent's decision/g, 'because the supervisor (AI) decided to stop')
     // The AI writes p95 and VU counts in its reasons.
     .replace(/(?<![\w/.-])p95(?: latency| response time)?(?![\w/-])/g, (_m, at: number, all: string) => (at === 0 || /[.!?] $/.test(all.slice(0, at)) ? 'Response time' : 'response time'))
-    // It also names the demo shop's routes by id.
-    .replace(/(?<![\w/.-])(?:[Tt]he )?(store_home|catalog_list|product_detail|order_create)(?: route| page)?(?![\w/-])/g, (_m, id: string, at: number, all: string) => {
+    // It also names the demo shop's routes by id. `ledger` and `health` are ordinary words too, so they need a sign
+    // that a route is meant.
+    .replace(/(?<![\w/.-])(?:[Tt]he )?(?:(store_home|catalog_list|product_detail|order_create)(?: route| page)?|(ledger|health)(?: route| page| endpoint|(?= response time)|(?<=(?:route|limit): \w+)))(?![\w/-])/g, (_m, named: string | undefined, word: string, at: number, all: string) => {
+      const id = named ?? word;
       const name = routePhrase(id);
       return at === 0 || /[.!?] $/.test(all.slice(0, at)) ? name[0]!.toUpperCase() + name.slice(1) : name;
     })

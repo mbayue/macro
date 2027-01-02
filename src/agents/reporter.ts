@@ -119,11 +119,13 @@ function allowedForWriter(report: CapacityReport, routes: readonly ReportRoute[]
 }
 
 /** Fixed sentence that replaces a failing explanation (no LLM-written numbers). */
-export function templateExplanation(report: CapacityReport): string {
+export function templateExplanation(report: CapacityReport, routes?: readonly ReportRoute[]): string {
   const h = report.headline;
+  // An own site's route ids are generated (`r1`), so its path is the name.
+  const route = routes?.find((r) => r.id === h.firstDegradedRoute)?.path ?? h.firstDegradedRoute;
   const safe = h.safeCapacity === null ? 'none' : `${h.safeCapacity} users`;
   const breaking = h.breakingPoint === null ? 'not reached' : `${h.breakingPoint} users`;
-  return `Safe capacity: ${safe}; breaking point: ${breaking}; first route over a limit: ${h.firstDegradedRoute ?? 'none'}.`;
+  return `Safe capacity: ${safe}; breaking point: ${breaking}; first route over a limit: ${route ?? 'none'}.`;
 }
 
 function cut(text: string, max: number): string {
@@ -189,7 +191,7 @@ export async function writeReport(
     let withheld = false;
     let explanationOut = explanation;
     if (!guardText(explanation, allowed).ok) {
-      explanationOut = templateExplanation(report);
+      explanationOut = templateExplanation(report, ctx.routes);
       withheld = true;
     }
     const kept: string[] = [];

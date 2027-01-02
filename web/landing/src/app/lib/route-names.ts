@@ -6,7 +6,7 @@ const DEMO_ROUTES: Readonly<Record<string, { name: string; inSentence: string }>
   store_home: { name: 'Home page', inSentence: 'the home page' },
   catalog_list: { name: 'Catalog', inSentence: 'the catalog' },
   product_detail: { name: 'Product page', inSentence: 'the product page' },
-  ledger: { name: 'Recent orders', inSentence: 'recent orders' },
+  ledger: { name: 'Recent orders', inSentence: 'the recent orders list' },
   order_create: { name: 'Place an order', inSentence: 'placing an order' },
   health: { name: 'Health check', inSentence: 'the health check' },
 };

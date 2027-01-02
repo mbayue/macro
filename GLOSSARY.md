@@ -12,7 +12,7 @@ These are the names for code, docs and discussion. On screen, explain instead of
 | Demo Target, Own Site | Demo shop, Your own site |
 | On-Device Model, Cloud Fallback | AI on your device, AI in the cloud |
 | Route ids of the demo shop (`store_home`) | Home page, Catalog, … (`web/landing/src/app/lib/route-names.ts`) |
-| `1500 ms` in reports, exports and prompts | 1,500 ms |
+| `1500 ms` in on-screen report copy | 1,500 ms (stored reports, exports and prompts keep plain digits) |
 
 Two functions write the sentences: `violationText` (`web/landing/src/app/lib/policy-words.ts`) for policy gate violations, and `plainReason` (`web/landing/src/app/components/run/report-tabs.ts`) for stored status reasons and AI text.
 

@@ -360,6 +360,7 @@ describe('Run Compare answer', () => {
         overall: { p95Ms: value(x, y, pct), errorRatePct: value('0.0%', '0.4%', null), rps: value('1.0', '1.0', null) },
         routes: [],
       })),
+      routes: [],
     };
   }
 

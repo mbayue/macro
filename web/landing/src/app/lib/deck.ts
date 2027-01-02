@@ -23,6 +23,8 @@ export interface DeckStage {
   errorRatePct: number | null;
   /** 0..1 through a running stage. */
   progress?: number;
+  /** The other run's stage behind this one errored, so its missing reading is not "not run". */
+  ghostError?: boolean;
 }
 
 /** The stages of a plan nobody has run yet: loads on a straight deck. */

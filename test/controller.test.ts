@@ -7,6 +7,12 @@ import { planHash, printPlan } from '../src/plan/printer.ts';
 import { buildProxyCreateBody } from '../src/sandbox/runner.ts';
 import type { StageRunResult, StageSpec } from '../src/sandbox/runner.ts';
 import { Store } from '../src/store/db.ts';
+import type { CapacityReport } from '../src/report/build.ts';
+import { compareRuns } from '../src/report/compare.ts';
+import { comparisonDeck, compareVerdict, parseComparison } from '../web/landing/src/app/lib/compare-view.ts';
+import { LoadDeck } from '../web/landing/src/app/components/deck/LoadDeck.tsx';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { RunStatus, TestPlan } from '../src/types.ts';
 import { planWithVus, samplePlan, storedPlan, summaryJson, testConfig } from './arb-agents.ts';
 
@@ -620,6 +626,48 @@ describe('a stop is never overwritten by a later result', () => {
     expect(h.status()).toBe('timed_out');
     expect(h.store.getStage(RUN_ID, 0)?.errorReason).toContain('ran out of time');
     expect(h.calls).toHaveLength(1);
+  });
+});
+
+describe('Run Compare of a Run stopped during a Stage', () => {
+  test('the stopped Stage has no reading, the Stage never started is not run, in either position', async () => {
+    const gate = deferred<StageRunResult>();
+    let waiting = false;
+    const h = setup({
+      plan: planWithVus([10, 20, 30]),
+      supervise: decideContinue,
+      run: (spec) => (spec.stageIdx === 0 ? done() : ((waiting = true), gate.promise)),
+    });
+    h.controller.start(RUN_ID);
+    await until(() => waiting, 'second Stage running');
+    h.controller.stop(RUN_ID);
+    gate.resolve(done());
+    await h.controller.whenDone(RUN_ID);
+    const stopped = h.store.getReport(RUN_ID)?.body as CapacityReport;
+    expect(stopped.stages.map((s) => [s.status, s.overall === null])).toEqual([['done', false], ['error', true]]);
+
+    // A full Run of the same plan: every Stage has the first Stage's readings.
+    const full: CapacityReport = { ...stopped, stages: [0, 1, 2].map((i) => ({ ...stopped.stages[0]!, index: i, displayIndex: i + 1, vus: (i + 1) * 10 })) };
+    const compare = (stoppedAt: number) => {
+      const result = compareRuns(
+        { runId: 'stopped', planHash: 'h', startedAt: stoppedAt, report: stopped },
+        { runId: 'full', planHash: 'h', startedAt: 2, report: full },
+      );
+      const parsed = parseComparison(JSON.parse(JSON.stringify({ result })));
+      if (parsed?.kind !== 'ok') throw new Error('expected ok');
+      return parsed;
+    };
+
+    const later = compare(3);
+    expect(comparisonDeck(later).stages.map((s) => s.state)).toEqual(['pass', 'error', 'skipped']);
+    expect(later.stages.map((s) => s.overall.p95Ms.later)).toEqual(['200', 'no reading', 'not run']);
+
+    const earlier = compare(1);
+    expect(earlier.stages.map((s) => s.overall.p95Ms.baseline)).toEqual(['200', 'no reading', 'not run']);
+    const deck = comparisonDeck(earlier);
+    const html = renderToStaticMarkup(createElement(LoadDeck, { title: 't', limits: null, stages: deck.stages, ghostP95: deck.ghostP95 }));
+    expect(html).toContain('Baseline response time: stage 1 200 ms, stage 2 no reading, stage 3 not run.');
+    expect(compareVerdict(earlier)).toBe(compareVerdict(later));
   });
 });
 

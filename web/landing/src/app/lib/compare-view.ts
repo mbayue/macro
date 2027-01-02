@@ -8,7 +8,7 @@
  *   - `different_plan`: the message and no values.
  *   - `ok`: the earlier Run is the baseline; a `ValueComparison` with
  *     `difference`/`percentChange` of `null` shows nothing in those cells;
- *     `"n/a"` and `"not run"` are shown as given.
+ *     `"n/a"`, `"not run"` and `"no reading"` are shown as given.
  * Every string reaches the page as a text node.
  */
 import {
@@ -19,6 +19,7 @@ import {
   type RoutePath,
   type RunSummary,
   type StageComparison,
+  NO_READING,
   NOT_AVAILABLE,
   type ValueComparison,
 } from '../../../../../src/report/compare.ts';
@@ -178,7 +179,7 @@ export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): Hea
 
 type OkComparison = Extract<Comparison, { kind: 'ok' }>;
 
-/** A displayed value back to its number; `not run` and `n/a` have none. */
+/** A displayed value back to its number; `not run`, `no reading` and `n/a` have none. */
 function shownNumber(text: string): number | null {
   const m = /^-?\d+(?:\.\d+)?(?=%?$)/.exec(text);
   return m === null ? null : Number(m[0]);
@@ -192,13 +193,15 @@ export function comparisonDeck(c: OkComparison): { stages: DeckStage[]; ghostP95
   return {
     stages: c.stages.map((s) => {
       const p95Ms = shownNumber(s.overall.p95Ms.later);
+      const missing = s.overall.p95Ms.later === NO_READING ? 'error' : 'skipped';
       return {
         position: s.displayIndex,
         vus: s.vus,
         durationSec: 0,
-        state: p95Ms === null ? 'skipped' : s.vus === c.later.breakingPoint ? 'fail' : 'pass',
+        state: p95Ms === null ? missing : s.vus === c.later.breakingPoint ? 'fail' : 'pass',
         p95Ms,
         errorRatePct: shownNumber(s.overall.errorRatePct.later),
+        ghostError: s.overall.p95Ms.baseline === NO_READING,
       };
     }),
     ghostP95: c.stages.map((s) => shownNumber(s.overall.p95Ms.baseline)),

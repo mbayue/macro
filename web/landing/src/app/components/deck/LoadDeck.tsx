@@ -133,7 +133,7 @@ export const LoadDeck = memo(function LoadDeck({ stages, limits, ghostP95, live 
   const { compact, left, right, restY, limitY, floorY } = deck;
 
   const ghost = ghostP95?.some((v) => v !== null)
-    ? ` Baseline response time: ${ghostP95.map((v, i) => `stage ${i + 1} ${v === null ? 'not run' : `${fmtMs(v)} ms`}`).join(', ')}.`
+    ? ` Baseline response time: ${ghostP95.map((v, i) => `stage ${i + 1} ${v === null ? STATE_WORDS[stages[i]?.ghostError ? 'error' : 'skipped'] : `${fmtMs(v)} ms`}`).join(', ')}.`
     : '';
   const desc = `${stages.map(describeStage).join('. ')}.${ghost}${limits ? ` Stop limits: response time ${fmtMs(limits.p95Ms)} ms, errors ${limits.errorRatePct}%.` : ''}`;
 

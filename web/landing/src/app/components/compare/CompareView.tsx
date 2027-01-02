@@ -3,7 +3,7 @@ import { AlertTriangleIcon, ChevronDownIcon, RotateCcwIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { type Comparison, NOT_AVAILABLE, NOT_RUN, type RoutePath, type StageComparison } from '../../../../../../src/report/compare.ts';
+import { type Comparison, NO_READING, NOT_AVAILABLE, NOT_RUN, type RoutePath, type StageComparison } from '../../../../../../src/report/compare.ts';
 import type { ApiError } from '../../lib/api.ts';
 import { comparisonDeck, compareVerdict, headlineCompareRows, stageCompareRows } from '../../lib/compare-view.ts';
 import { fmtGrouped, fmtUtc, groupDigits } from '../../lib/format.ts';
@@ -33,7 +33,7 @@ const UNREADABLE_ERROR: ApiError = {
 };
 
 function isMutedCompareValue(text: string | null): boolean {
-  return text === NOT_RUN || text === NOT_AVAILABLE || text === 'none' || text === 'not reached';
+  return text === NOT_RUN || text === NO_READING || text === NOT_AVAILABLE || text === 'none' || text === 'not reached';
 }
 
 function CompareNavigationLinks({ a, b }: { a: string; b: string }) {

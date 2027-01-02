@@ -12,6 +12,8 @@ import type { CapacityReport, MetricsView, StageView } from './build.ts';
 export const HEADLINE_NONE = 'none';
 export const HEADLINE_NOT_REACHED = 'not reached';
 export const NOT_RUN = 'not run';
+/** The Stage ran but errored, so it has no Stage_Metrics. */
+export const NO_READING = 'no reading';
 export const NOT_AVAILABLE = 'n/a';
 export const DIFFERENT_PLAN_MESSAGE = 'Only runs of the same approved plan can be compared.';
 
@@ -59,8 +61,8 @@ export interface HeadlineValue {
 }
 
 /**
- * One numeric value in both Runs. `baseline`/`later` are display strings, or
- * `"not run"`. `difference` and `percentChange` are `null` when the row exists
+ * One numeric value in both Runs. `baseline`/`later` are display strings,
+ * `"not run"` or `"no reading"`. `difference` and `percentChange` are `null` when the row exists
  * in only one Run (13.5), `"n/a"` when a value is missing or the baseline is 0.
  */
 export interface ValueComparison {
@@ -131,11 +133,16 @@ function signed(x: number, text: string): string {
   return x > 0 ? `+${text}` : text;
 }
 
-function compareValue(spec: Spec, base: MetricsView | undefined, later: MetricsView | undefined): ValueComparison {
+function compareValue(
+  spec: Spec,
+  base: MetricsView | undefined,
+  later: MetricsView | undefined,
+  missing: HeadlineValue,
+): ValueComparison {
   const b = base === undefined ? undefined : spec.pick(base);
   const l = later === undefined ? undefined : spec.pick(later);
-  const baselineText = b === undefined ? NOT_RUN : b.display;
-  const laterText = l === undefined ? NOT_RUN : l.display;
+  const baselineText = b === undefined ? missing.baseline : b.display;
+  const laterText = l === undefined ? missing.later : l.display;
 
   // Row present in only one Run (or neither): no difference at all (13.5).
   if (b === undefined || l === undefined) {
@@ -158,13 +165,22 @@ function compareValue(spec: Spec, base: MetricsView | undefined, later: MetricsV
   };
 }
 
-function compareMetrics(base: MetricsView | null | undefined, later: MetricsView | null | undefined): MetricsComparison {
+/** What stands in for a value this side of a Stage does not have. */
+function missingText(stage: StageView | undefined): string {
+  return stage !== undefined && !stage.overall ? NO_READING : NOT_RUN;
+}
+
+function compareMetrics(
+  base: MetricsView | null | undefined,
+  later: MetricsView | null | undefined,
+  missing: HeadlineValue,
+): MetricsComparison {
   const b = base ?? undefined;
   const l = later ?? undefined;
   return {
-    p95Ms: compareValue(P95, b, l),
-    errorRatePct: compareValue(ERR, b, l),
-    rps: compareValue(RPS, b, l),
+    p95Ms: compareValue(P95, b, l, missing),
+    errorRatePct: compareValue(ERR, b, l, missing),
+    rps: compareValue(RPS, b, l, missing),
   };
 }
 
@@ -212,19 +228,20 @@ export function compareRuns(a: CompareInput, b: CompareInput, routePaths: readon
   const stages: StageComparison[] = indexes.map((index) => {
     const bs = baseStages.get(index);
     const ls = laterStages.get(index);
+    const missing = { baseline: missingText(bs), later: missingText(ls) };
     const routes: RouteComparison[] = [];
     const reported = [...(bs?.routes ?? []), ...(ls?.routes ?? [])].map((r) => r.route);
     for (const id of new Set([...ROUTE_CATALOG.map((r) => r.id as string), ...reported])) {
       const br = routeView(bs, id);
       const lr = routeView(ls, id);
       if (br === undefined && lr === undefined) continue;
-      routes.push({ route: id, ...compareMetrics(br, lr) });
+      routes.push({ route: id, ...compareMetrics(br, lr, missing) });
     }
     return {
       index,
       displayIndex: index + 1,
       vus: (bs ?? ls)?.vus ?? 0,
-      overall: compareMetrics(bs?.overall, ls?.overall),
+      overall: compareMetrics(bs?.overall, ls?.overall, missing),
       routes,
     };
   });

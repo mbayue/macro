@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
-import { DIFFERENT_PLAN_MESSAGE, NOT_AVAILABLE, NOT_RUN, compareRuns } from '../src/report/compare.ts';
-import type { CompareInput, MetricsComparison, ValueComparison } from '../src/report/compare.ts';
+import { DIFFERENT_PLAN_MESSAGE, NO_READING, NOT_AVAILABLE, NOT_RUN, compareRuns } from '../src/report/compare.ts';
+import type { CompareInput, HeadlineValue, MetricsComparison, ValueComparison } from '../src/report/compare.ts';
 import { headlineCompareRows, parseComparison, stageCompareRows } from '../web/landing/src/app/lib/compare-view.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { MetricsView, ReportStageRow } from '../src/report/build.ts';
@@ -31,9 +31,9 @@ function unitText(u: number, kind: Kind): string {
 
 const signOf = (n: number): string => (n > 0 ? '+' : n < 0 ? '-' : '');
 
-function refValue(kind: Kind, base: string | undefined, later: string | undefined): ValueComparison {
-  const baseline = base ?? NOT_RUN;
-  const laterText = later ?? NOT_RUN;
+function refValue(kind: Kind, base: string | undefined, later: string | undefined, missing: HeadlineValue): ValueComparison {
+  const baseline = base ?? missing.baseline;
+  const laterText = later ?? missing.later;
   if (base === undefined || later === undefined) return { baseline, later: laterText, difference: null, percentChange: null };
   const b = units(base);
   const l = units(later);
@@ -49,11 +49,15 @@ function refValue(kind: Kind, base: string | undefined, later: string | undefine
   };
 }
 
-function refMetrics(base: MetricsView | null | undefined, later: MetricsView | null | undefined): MetricsComparison {
+function refMetrics(
+  base: MetricsView | null | undefined,
+  later: MetricsView | null | undefined,
+  missing: HeadlineValue,
+): MetricsComparison {
   return {
-    p95Ms: refValue('p95', base?.display.p95, later?.display.p95),
-    errorRatePct: refValue('err', base?.display.errorRatePct, later?.display.errorRatePct),
-    rps: refValue('rps', base?.display.rps, later?.display.rps),
+    p95Ms: refValue('p95', base?.display.p95, later?.display.p95, missing),
+    errorRatePct: refValue('err', base?.display.errorRatePct, later?.display.errorRatePct, missing),
+    rps: refValue('rps', base?.display.rps, later?.display.rps, missing),
   };
 }
 
@@ -111,7 +115,11 @@ describe('Property 25: Run comparison', () => {
           const ls = late.report.stages.find((s) => s.index === stage.index);
           expect(stage.vus).toBe((bs ?? ls)?.vus as number);
           expect(stage.displayIndex).toBe(stage.index + 1);
-          expect(stage.overall).toEqual(refMetrics(bs?.overall, ls?.overall));
+          const missing = {
+            baseline: bs?.status === 'error' ? NO_READING : NOT_RUN,
+            later: ls?.status === 'error' ? NO_READING : NOT_RUN,
+          };
+          expect(stage.overall).toEqual(refMetrics(bs?.overall, ls?.overall, missing));
 
           // Routes: catalog order, those with metrics in at least one Run.
           const expectedRoutes = ROUTES.filter(
@@ -122,7 +130,7 @@ describe('Property 25: Run comparison', () => {
             const br = bs?.routes.find((r) => r.route === row.route);
             const lr = ls?.routes.find((r) => r.route === row.route);
             const { route: _route, ...values } = row;
-            expect(values).toEqual(refMetrics(br, lr));
+            expect(values).toEqual(refMetrics(br, lr, missing));
           }
         }
       }),
@@ -140,7 +148,7 @@ describe('Property 25: Run comparison', () => {
         const rows = result.stages.flatMap((s) => [s.overall, ...s.routes]);
         for (const row of rows) {
           for (const v of [row.p95Ms, row.errorRatePct, row.rps]) {
-            const oneSided = v.baseline === NOT_RUN || v.later === NOT_RUN;
+            const oneSided = [v.baseline, v.later].some((text) => text === NOT_RUN || text === NO_READING);
             if (oneSided) {
               expect(v.difference).toBeNull();
               expect(v.percentChange).toBeNull();
@@ -239,11 +247,11 @@ describe('compareRuns examples', () => {
     expect(headlineCompareRows(result)[2]).toEqual({ label: 'First route over a limit', baseline: '/pricing', later: '/pricing' });
   });
 
-  test('a Stage that errored in one Run has no Stage_Metrics there and reads not run', () => {
+  test('a Stage that errored in one Run has no Stage_Metrics there and reads no reading', () => {
     const errored: ReportStageRow = { index: 0, vus: 10, durationSec: 30, status: 'error', errorReason: 'boom' };
     const result = compareRuns(input('r1', 1000, [errored]), input('r2', 2000, [stage(0, 120, 1, 10)]));
     if (result.kind !== 'ok') throw new Error('expected ok');
-    expect(result.stages[0]?.overall.p95Ms).toEqual({ baseline: NOT_RUN, later: '120', difference: null, percentChange: null });
+    expect(result.stages[0]?.overall.p95Ms).toEqual({ baseline: NO_READING, later: '120', difference: null, percentChange: null });
   });
 
   test('the result does not depend on argument order; equal start times break ties on run id', () => {

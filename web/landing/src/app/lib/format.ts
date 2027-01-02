@@ -2,15 +2,29 @@
  * Shared formatting helpers for the Macro app (no DOM).
  */
 import type { ParseErrorView } from '../../../../../src/api-types.ts';
+import { roundHalfAway } from '../../../../../src/run/format.ts';
 
 /**
  * A count in running copy, grouped like `1,500`. Fixed to en-US on purpose: the app's copy is English,
- * and a browser locale would put `1.500` into English sentences. Metric readings use the plain-digit
- * formatters in src/run/format.ts instead, so they match the report and the AI text.
+ * and a browser locale would put `1.500` into English sentences. Readings on screen are grouped the same way
+ * (`fmtMs`, `fmtCount`, `groupDigits`); stored reports, exports and AI prompts keep plain digits.
  */
 const GROUPED = new Intl.NumberFormat('en-US');
 export function fmtGrouped(n: number): string {
   return GROUPED.format(n);
+}
+
+/** Response time in whole milliseconds, e.g. `1,500`. Rounds like src/run/format.ts. */
+export function fmtMs(x: number): string {
+  return fmtGrouped(roundHalfAway(x, 0));
+}
+
+/** A whole count, e.g. `1,200`. */
+export const fmtCount = fmtMs;
+
+/** Groups a report's display value (`2410`, `+1270`, `1234.5`); anything else comes back as it is. */
+export function groupDigits(text: string): string {
+  return text.replace(/^([+-]?)(\d{4,})(?=$|[.%])/, (_m, sign: string, digits: string) => sign + fmtGrouped(Number(digits)));
 }
 
 /** `2026-05-21 14:03:07 UTC` for an epoch-ms value. */

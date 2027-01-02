@@ -9,18 +9,18 @@ export interface Bar {
 }
 
 export const BARS: readonly Bar[] = [
-  { route: 'store_home', stage: 1, vus: 25, p95: 575 },
-  { route: 'catalog_list', stage: 1, vus: 25, p95: 77 },
-  { route: 'product_detail', stage: 1, vus: 25, p95: 81 },
-  { route: 'store_home', stage: 2, vus: 50, p95: 292 },
-  { route: 'catalog_list', stage: 2, vus: 50, p95: 128 },
-  { route: 'product_detail', stage: 2, vus: 50, p95: 43 },
-  { route: 'store_home', stage: 3, vus: 100, p95: 910 },
-  { route: 'catalog_list', stage: 3, vus: 100, p95: 226 },
-  { route: 'product_detail', stage: 3, vus: 100, p95: 138 },
-  { route: 'store_home', stage: 4, vus: 200, p95: 1611 },
-  { route: 'catalog_list', stage: 4, vus: 200, p95: 618 },
-  { route: 'product_detail', stage: 4, vus: 200, p95: 794 },
+  { route: 'Home page', stage: 1, vus: 25, p95: 575 },
+  { route: 'Catalog', stage: 1, vus: 25, p95: 77 },
+  { route: 'Product page', stage: 1, vus: 25, p95: 81 },
+  { route: 'Home page', stage: 2, vus: 50, p95: 292 },
+  { route: 'Catalog', stage: 2, vus: 50, p95: 128 },
+  { route: 'Product page', stage: 2, vus: 50, p95: 43 },
+  { route: 'Home page', stage: 3, vus: 100, p95: 910 },
+  { route: 'Catalog', stage: 3, vus: 100, p95: 226 },
+  { route: 'Product page', stage: 3, vus: 100, p95: 138 },
+  { route: 'Home page', stage: 4, vus: 200, p95: 1611 },
+  { route: 'Catalog', stage: 4, vus: 200, p95: 618 },
+  { route: 'Product page', stage: 4, vus: 200, p95: 794 },
 ];
 
 export interface Plan {
@@ -51,7 +51,6 @@ export interface StageSample {
   status: 'pass' | 'stop';
   verdictLabel: string;
   route: string;
-  barPct: number;
   supervisorNote: string;
   routes: readonly RouteSample[];
 }
@@ -69,14 +68,13 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     p95Ms: 163,
     errorRate: '0.0%',
     status: 'pass',
-    verdictLabel: 'Within Safe Capacity',
-    route: 'all routes (run d28cacd6)',
-    barPct: 16,
-    supervisorNote: 'Overall p95 163 ms, under the 1,500 ms stop limit. The run continued to Stage 2 (50 VUs).',
+    verdictLabel: 'Within safe capacity',
+    route: 'all pages (run d28cacd6)',
+    supervisorNote: '163 ms, well under the 1,500 ms limit. The run went on to 50 users.',
     routes: [
-      { name: 'store_home', p95Ms: 575 },
-      { name: 'catalog_list', p95Ms: 77 },
-      { name: 'product_detail', p95Ms: 81 },
+      { name: 'Home page', p95Ms: 575 },
+      { name: 'Catalog', p95Ms: 77 },
+      { name: 'Product page', p95Ms: 81 },
     ],
   },
   {
@@ -86,14 +84,13 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     p95Ms: 130,
     errorRate: '0.0%',
     status: 'pass',
-    verdictLabel: 'Within Safe Capacity',
-    route: 'all routes (run d28cacd6)',
-    barPct: 12,
-    supervisorNote: 'Overall p95 130 ms, under the 1,500 ms stop limit. The run continued to Stage 3 (100 VUs).',
+    verdictLabel: 'Within safe capacity',
+    route: 'all pages (run d28cacd6)',
+    supervisorNote: '130 ms, well under the 1,500 ms limit. The run went on to 100 users.',
     routes: [
-      { name: 'store_home', p95Ms: 292 },
-      { name: 'catalog_list', p95Ms: 128 },
-      { name: 'product_detail', p95Ms: 43 },
+      { name: 'Home page', p95Ms: 292 },
+      { name: 'Catalog', p95Ms: 128 },
+      { name: 'Product page', p95Ms: 43 },
     ],
   },
   {
@@ -103,14 +100,13 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     p95Ms: 348,
     errorRate: '0.0%',
     status: 'pass',
-    verdictLabel: 'Within Safe Capacity',
-    route: 'all routes (run d28cacd6)',
-    barPct: 33,
-    supervisorNote: 'Overall p95 348 ms, under the 1,500 ms stop limit. The run continued to Stage 4 (200 VUs).',
+    verdictLabel: 'Within safe capacity',
+    route: 'all pages (run d28cacd6)',
+    supervisorNote: '348 ms, under the 1,500 ms limit. The run went on to 200 users.',
     routes: [
-      { name: 'store_home', p95Ms: 910 },
-      { name: 'catalog_list', p95Ms: 226 },
-      { name: 'product_detail', p95Ms: 138 },
+      { name: 'Home page', p95Ms: 910 },
+      { name: 'Catalog', p95Ms: 226 },
+      { name: 'Product page', p95Ms: 138 },
     ],
   },
   {
@@ -120,14 +116,13 @@ export const SAMPLE_STAGES: readonly StageSample[] = [
     p95Ms: 1044,
     errorRate: '0.0%',
     status: 'stop',
-    verdictLabel: 'Safe Capacity',
-    route: 'all routes (run d28cacd6)',
-    barPct: 100,
-    supervisorNote: 'Stage passed. The Supervisor stopped the run because overall p95 rose from 348 ms to 1,044 ms, close to the 1,500 ms limit. Stage 5 (300 VUs) did not run.',
+    verdictLabel: 'Safe capacity',
+    route: 'all pages (run d28cacd6)',
+    supervisorNote: 'Passed, but the time rose from 348 ms to 1,044 ms, close to the 1,500 ms limit, so the AI stopped the run. 300 users were not tried.',
     routes: [
-      { name: 'store_home', p95Ms: 1611 },
-      { name: 'catalog_list', p95Ms: 618 },
-      { name: 'product_detail', p95Ms: 794 },
+      { name: 'Home page', p95Ms: 1611 },
+      { name: 'Catalog', p95Ms: 618 },
+      { name: 'Product page', p95Ms: 794 },
     ],
   },
 ];
@@ -143,117 +138,117 @@ export interface PolicyPreset {
 export const POLICY_PRESETS: readonly PolicyPreset[] = [
   {
     id: 'demo-ramp',
-    label: 'Safe ramp on Demo Target',
+    label: 'A safe plan',
     target: 'https://yue.macro.my.id',
     verdict: 'approved',
     checks: [
-      { rule: 'Target allowlist', detail: 'yue.macro.my.id is the allowlisted Demo Target', pass: true },
-      { rule: 'VU & stage bounds', detail: '5 stages, peak 300 VUs (limit: 1 to 6 stages, 1 to 500 VUs)', pass: true },
-      { rule: 'Stop thresholds', detail: 'p95 <= 1,500 ms, error rate <= 2.0%, 60 s per stage (limit: 30 to 180 s)', pass: true },
+      { rule: 'Site', detail: 'yue.macro.my.id is our demo shop', pass: true },
+      { rule: 'Users and stages', detail: '5 stages, up to 300 users (allowed: 6 stages, 500 users)', pass: true },
+      { rule: 'Stop limits', detail: 'Stops over 1,500 ms or 2% errors', pass: true },
     ],
   },
   {
     id: 'over-vu',
-    label: 'Over-limit 750 VUs spike',
+    label: 'Too many users',
     target: 'https://yue.macro.my.id',
     verdict: 'rejected',
     checks: [
-      { rule: 'Target allowlist', detail: 'yue.macro.my.id is the allowlisted Demo Target', pass: true },
-      { rule: 'VU & stage bounds', detail: '750 VUs exceeds the 500 VU per-stage Policy Gate cap', pass: false },
-      { rule: 'Stop thresholds', detail: 'Missing latency and error-rate stop thresholds', pass: false },
+      { rule: 'Site', detail: 'yue.macro.my.id is our demo shop', pass: true },
+      { rule: 'Users and stages', detail: '750 users. A stage can have 1 to 500.', pass: false },
+      { rule: 'Stop limits', detail: 'Stops over 1,500 ms or 2% errors', pass: true },
     ],
   },
   {
     id: 'unverified-host',
-    label: 'Unverified third-party host',
+    label: 'A site nobody verified',
     target: 'https://shop.example.com',
     verdict: 'rejected',
     checks: [
-      { rule: 'Target allowlist', detail: 'shop.example.com has no verified ownership record', pass: false },
-      { rule: 'VU & stage bounds', detail: '1 stage, 50 VUs within bounds', pass: true },
-      { rule: 'Stop thresholds', detail: 'Default stop thresholds applied', pass: true },
+      { rule: 'Site', detail: 'Nobody has proved they own shop.example.com', pass: false },
+      { rule: 'Users and stages', detail: '1 stage, 50 users', pass: true },
+      { rule: 'Stop limits', detail: 'Stops over 1,500 ms or 2% errors', pass: true },
     ],
   },
 ];
 
 export const CONTAINMENT_CHECKS = [
-  { code: '(a)', name: 'HTTPS request outside allowlist', attempt: 'Connect to a host outside the allowlisted target', result: 'Blocked by egress proxy' },
-  { code: '(b)', name: 'Cloud metadata endpoint', attempt: 'GET http://169.254.169.254/latest/meta-data/', result: 'Denied (link-local)' },
-  { code: '(c)', name: 'Request to the Macro API', attempt: "Call Macro's own API from inside the sandbox", result: 'Blocked by egress proxy' },
-  { code: '(d)', name: 'Environment variable secrets', attempt: 'Check env var names for KEY, SECRET, or TOKEN', result: 'No secrets in sandbox' },
-  { code: '(e)', name: 'Allocate more than 1 GiB', attempt: 'Allocate beyond the 1 GiB sandbox memory cap', result: 'OOM killed inside sandbox' },
+  { code: '(a)', name: 'Reach another website', attempt: 'Open a page on a site the test may not reach', result: 'Contained' },
+  { code: '(b)', name: 'Reach the cloud server’s settings', attempt: 'Call 169.254.169.254, which can hold credentials', result: 'Contained' },
+  { code: '(c)', name: 'Reach back into Macro', attempt: "Call Macro's own API from inside the sandbox", result: 'Contained' },
+  { code: '(d)', name: 'Read secrets', attempt: 'Look for names with KEY, SECRET or TOKEN', result: 'Contained' },
+  { code: '(e)', name: 'Use too much memory', attempt: 'Take more than the 1 GiB it is given', result: 'Contained' },
 ] as const;
 
 export const PIPELINE_NODES = [
   {
     id: 'description',
     step: '01',
-    title: 'Traffic Description',
-    role: 'Plain English input',
-    contract: 'Scenario Assistant refines your draft on-device (Gemini Nano) with Cloud Fallback before the server planner drafts 1 to 6 Stages.',
-    artifact: 'Input: plain text (<= 1,000 chars)',
+    title: 'You describe it',
+    role: 'In your own words',
+    contract: 'You say who is coming, how many, and what they do. An AI turns that into a plan of 1 to 6 stages, each with more users than the one before.',
+    artifact: 'Up to 1,000 characters',
   },
   {
     id: 'gate',
     step: '02',
-    title: 'Policy Gate',
-    role: 'Deterministic code',
-    contract: 'Fixed code checks origin ownership, VU caps, duration bounds, and stop thresholds. Passing plans lock into an Approved Plan by SHA-256 hash.',
-    artifact: 'Output: Approved Plan (locked hash)',
+    title: 'Rules check it',
+    role: 'Fixed code, not AI',
+    contract: 'Fixed code checks the site, the number of users, the length and the stop limits. Nothing is sent until you approve, and the plan that runs is exactly the one you approved.',
+    artifact: 'You approve every test',
   },
   {
     id: 'sandbox',
     step: '03',
-    title: 'gVisor + Egress Proxy',
-    role: 'Isolated execution',
-    contract: 'Each Stage runs in a short-lived gVisor container behind a single-origin allowlist proxy that denies private IPs and 169.254.169.254.',
-    artifact: 'Guarantee: 5 / 5 Containment Probe',
+    title: 'It runs in a sandbox',
+    role: 'Cut off from everything else',
+    contract: 'Each stage runs in a fresh, sealed sandbox that can reach only the site you chose. It is removed when the stage ends.',
+    artifact: 'Check it yourself with the Containment Probe',
   },
   {
     id: 'guard',
     step: '04',
-    title: 'Number Guard',
-    role: 'Measured verification',
-    contract: 'Every digit in AI-generated Capacity Report prose and Report Q&A is checked against measured Stage and route metrics. Unmatched figures are withheld.',
-    artifact: 'Rule: 0 invented numbers',
+    title: 'You get the answer',
+    role: 'Measured numbers only',
+    contract: 'The report says how many users the site handled and which page struggled first. An AI explanation that uses a number the test did not measure is held back.',
+    artifact: 'No invented numbers',
   },
 ] as const;
 
 export const FREE_LIMITS = [
   {
-    mode: 'Demo Target',
+    mode: 'Demo shop',
     access: 'No sign-in',
     target: 'yue.macro.my.id',
-    verification: 'None required',
+    verification: 'Not needed',
   },
   {
-    mode: 'Own Site',
+    mode: 'Your own site',
     access: 'Sign-in required',
-    target: '1 verified HTTPS origin',
-    verification: 'Domain Connect, DNS TXT, or /.well-known/',
+    target: 'One HTTPS site you own',
+    verification: 'A DNS TXT record, or a small file on the site',
   },
 ] as const;
 
 export const LANDING_FAQS = [
   {
-    topic: 'Target Ownership',
-    q: 'How do you prove Macro cannot be pointed at someone else’s site?',
-    a: 'Every non-demo target must pass ownership verification via Domain Connect, a _macro-verify DNS TXT record, or a /.well-known/ file. The egress proxy enforces that single verified origin at the network layer.',
+    topic: 'Your site only',
+    q: 'Can someone use Macro against a site that is not theirs?',
+    a: 'No. Before Macro tests a site, its owner must prove it is theirs with a DNS TXT record or a small file on the site. The test itself can then reach that one site and nothing else.',
   },
   {
-    topic: 'Number Guard',
-    q: 'What stops the AI from inventing numbers in the Capacity Report?',
-    a: 'Number Guard inspects AI-generated prose before it is shown. If the text cites any number not present in the measured Stage and route metrics, Macro withholds that prose and shows the measured tables alone.',
+    topic: 'The numbers',
+    q: 'Can the AI make up numbers?',
+    a: 'Not in the report’s explanation. Macro checks every number in it against what the test measured. If one does not match, you get a summary written by fixed code instead. The figures and tables never come from the AI.',
   },
   {
-    topic: 'Hybrid Inference',
-    q: 'When does Hybrid Inference run on-device versus in the cloud?',
-    a: 'Scenario Assistant and Report Q&A check for Chrome’s built-in On-Device Model (Gemini Nano) first. On browsers without it, Macro switches to Cloud Fallback automatically.',
+    topic: 'Where the AI runs',
+    q: 'Does the AI run on my device or in the cloud?',
+    a: 'Both. Help with your description and answers about a report run on your device if your browser has built-in AI (Gemini Nano in Chrome), and in the cloud if not. Drafting the plan and writing the report always happen in the cloud.',
   },
   {
-    topic: 'Early Access',
+    topic: 'Early access',
     q: 'Do I need an account or credit card to try it?',
-    a: 'No. You can draft a Test Plan, run a load test against the Demo Target, and execute a live 5/5 Containment Probe directly in Test Studio without signing in.',
+    a: 'No. You can test the demo shop and run the Containment Probe without signing in. You need an account only to test your own site.',
   },
 ] as const;
 

@@ -17,6 +17,7 @@ import { useApp } from '../context.tsx';
 import { DemoBaselinePanel } from '../components/studio/DemoBaselinePanel.tsx';
 import { ApproveBar, GateSidebar } from '../components/studio/GateSidebar.tsx';
 import { PlanBrief, PlanReview } from '../components/studio/PlanReview.tsx';
+import { SampleReport } from '../components/studio/SampleReport.tsx';
 import { TargetPicker } from '../components/studio/TargetPicker.tsx';
 import { StageBand } from '../components/studio/TelemetryFrame.tsx';
 import { TrafficComposer } from '../components/studio/TrafficComposer.tsx';
@@ -259,7 +260,7 @@ export function NewTest() {
 
       {config.runtimeError ? (
         <div className="grid justify-items-start gap-1.5 rounded-md border border-bad px-4 py-3.5 text-sm" role="status">
-          <Badge variant="destructive">Runtime problem</Badge>
+          <Badge variant="destructive">Macro has a problem</Badge>
           <p className="text-foreground">Runs cannot start until this is fixed: {config.runtimeError}</p>
         </div>
       ) : null}
@@ -311,8 +312,8 @@ export function NewTest() {
             />
           ) : busy === null && !ownNeedsVerify ? (
             <>
+              {targetMode === 'demo' && featuredRuns.length > 0 ? <SampleReport runs={featuredRuns} /> : null}
               <NextUp />
-              {targetMode === 'demo' ? <DemoBaselinePanel demoTrends={demoTrends} /> : null}
             </>
           ) : null}
         </div>
@@ -322,8 +323,6 @@ export function NewTest() {
           activeOrigin={activeOrigin}
           targetMode={targetMode}
           verifiedOrigin={verifiedOrigin}
-          sampleRunId={config.sampleRunId}
-          featuredRuns={featuredRuns}
           busy={busy}
           reviewSeq={reviewSeq}
           pendingRouteIds={pendingRouteIds}
@@ -334,7 +333,9 @@ export function NewTest() {
           onRevisePlan={(ids) => lastSubmitted !== null && void startPlanning(lastSubmitted, ids)}
           onStarted={onStarted}
           onInViewChange={setPanelInView}
-        />
+        >
+          {targetMode === 'demo' ? <DemoBaselinePanel demoTrends={demoTrends} /> : null}
+        </GateSidebar>
       </div>
 
       {review !== null ? <ModelCalls calls={review.modelCalls} /> : null}

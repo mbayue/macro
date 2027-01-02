@@ -10,9 +10,9 @@ describe('Run status tone', () => {
     expect(statusBadgeKind('halted')).toBe('neutral');
   });
 
-  test('the halted badge keeps the word "halted"', () => {
+  test('a halted run reads as stopped early, whether a limit or the supervisor ended it', () => {
     const html = renderToStaticMarkup(createElement(StatusBadge, { status: 'halted' }));
-    expect(html).toContain('>halted<');
+    expect(html).toContain('>stopped early<');
   });
 
   test('failed and interrupted runs stay destructive; completed stays ok', () => {

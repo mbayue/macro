@@ -164,7 +164,7 @@ describe('Store facade seam', () => {
 
       expect(store.markRunningInterrupted(NOW + 100)).toBe(1);
       expect(store.getRun('r-run')?.status).toBe('interrupted');
-      expect(store.getRun('r-run')?.statusReason).toBe('macro-api restarted');
+      expect(store.getRun('r-run')?.statusReason).toBe('Macro restarted during the run.');
       expect(store.getRun('r-queue')?.status).toBe('queued');
       expect(store.getRun('r-done')?.status).toBe('completed');
     } finally {

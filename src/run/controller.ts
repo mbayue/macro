@@ -41,8 +41,8 @@ import type { StopThresholds } from './verdict.ts';
 export const RUN_TIMEOUT_MS = 15 * 60_000;
 export const SUPERVISE_TIMEOUT_MS = 30_000;
 
-export const REASON_TIMED_OUT = 'The Run exceeded the 15-minute limit.';
-export const REASON_INTERNAL = 'The Run stopped because of an internal error.';
+export const REASON_TIMED_OUT = 'The run took longer than the 15-minute limit.';
+export const REASON_INTERNAL = 'The run stopped because something went wrong in Macro.';
 
 // -------------------------------------------------------------------- types
 
@@ -200,20 +200,20 @@ function loadApprovedPlan(
 ):
   | { ok: true; plan: TestPlan; webOrigin: string; apiOrigin: string; routes: DiscoveredRoute[] | null }
   | { ok: false; reason: string } {
-  if (planHashValue === null) return { ok: false, reason: 'The Run has no approved plan.' };
+  if (planHashValue === null) return { ok: false, reason: 'The run has no approved plan.' };
   const row = store.getPlan(planHashValue);
-  if (row === null) return { ok: false, reason: 'The approved plan was not found in the store.' };
+  if (row === null) return { ok: false, reason: 'The approved plan could not be found.' };
   if (planHash(row.text) !== planHashValue) {
-    return { ok: false, reason: 'The stored plan does not match its Plan_Hash.' };
+    return { ok: false, reason: 'The saved plan no longer matches the one that was approved.' };
   }
   const parsed = parsePlan(row.text);
-  if (!parsed.ok) return { ok: false, reason: `The stored plan no longer parses: ${clip(parsed.error.reason)}` };
+  if (!parsed.ok) return { ok: false, reason: `The saved plan can no longer be read: ${clip(parsed.error.reason)}` };
   const stored = store.getPlanTarget(planHashValue);
   if (stored === null) {
     const gate = evaluatePlan(parsed.plan, config.target.allowlist);
     if (gate.status === 'rejected') {
       const summary = gate.violations.map((v) => `[${v.rule}] ${v.path}: ${v.message}`).join('; ');
-      return { ok: false, reason: `The plan no longer passes the Policy_Gate: ${clip(summary)}` };
+      return { ok: false, reason: `The plan no longer passes the checks: ${clip(summary)}` };
     }
     return {
       ok: true,
@@ -225,12 +225,12 @@ function loadApprovedPlan(
   }
   const verified = run.ownerUserId === null ? null : store.getVerifiedOrigin(run.ownerUserId, now);
   if (verified === null || verified.origin !== stored.webOrigin) {
-    return { ok: false, reason: 'The verified origin changed before the run started.' };
+    return { ok: false, reason: 'Your verified site changed before the run started.' };
   }
   const gate = evaluatePlan(parsed.plan, [stored.webOrigin], stored.routes);
   if (gate.status === 'rejected') {
     const summary = gate.violations.map((v) => `[${v.rule}] ${v.path}: ${v.message}`).join('; ');
-    return { ok: false, reason: `The plan no longer passes the Policy_Gate: ${clip(summary)}` };
+    return { ok: false, reason: `The plan no longer passes the checks: ${clip(summary)}` };
   }
   return {
     ok: true,
@@ -450,7 +450,7 @@ export class RunController {
       const hosts = scriptRoutes === undefined ? undefined : [new URL(loaded.webOrigin).hostname];
       await this.executor.openRun?.(runId, hosts);
     } catch (e) {
-      this.finish(runId, 'failed', `The Sandbox network could not be created: ${clip(errText(e))}`);
+      this.finish(runId, 'failed', `The sandbox network could not be created: ${clip(errText(e))}`);
       return;
     }
 
@@ -482,7 +482,7 @@ export class RunController {
           ...(scriptRoutes === undefined ? {} : { routes: scriptRoutes }),
         });
       } catch (e) {
-        const reason = `The k6 script could not be generated: ${clip(errText(e))}`;
+        const reason = `The test script could not be made: ${clip(errText(e))}`;
         failStage(reason);
         this.finish(runId, 'failed', `Stage ${displayIndex} failed: ${reason}`);
         return;
@@ -507,13 +507,13 @@ export class RunController {
       }
 
       if (result.status === 'error') {
-        const reason = result.reason ?? 'The Sandbox reported an error.';
+        const reason = result.reason ?? 'The sandbox reported an error.';
         failStage(reason);
         this.finish(runId, 'failed', `Stage ${displayIndex} failed: ${reason}`);
         return;
       }
       if (result.summaryJson === undefined) {
-        const reason = 'k6 produced no summary.';
+        const reason = 'The load tool (k6) returned no results.';
         failStage(reason);
         this.finish(runId, 'failed', `Stage ${displayIndex} failed: ${reason}`);
         return;
@@ -556,7 +556,7 @@ export class RunController {
       const applied = applyDecision(isLast, verdict, agent);
       if (!applied.record) {
         if (applied.action === 'complete') this.finish(runId, 'completed', null);
-        else this.finish(runId, 'halted', `Stage ${displayIndex} failed the Stop_Thresholds.`);
+        else this.finish(runId, 'halted', `Stage ${displayIndex} went over a stop limit.`);
         return;
       }
 
@@ -576,22 +576,22 @@ export class RunController {
           runId,
           'halted',
           verdict === 'fail'
-            ? `Stage ${displayIndex} failed the Stop_Thresholds.`
-            : `Stopped after Stage ${displayIndex} on the Supervisor_Agent's decision.`,
+            ? `Stage ${displayIndex} went over a stop limit.`
+            : `Stopped after Stage ${displayIndex} because the supervisor (AI) decided to stop.`,
         );
         return;
       }
     }
 
     // Unreachable for a gate-accepted plan (at least one Stage); keep the Run from hanging.
-    this.finish(runId, 'failed', 'The plan has no Stages.');
+    this.finish(runId, 'failed', 'The plan has no stages.');
   }
 
   private endedReason(runId: string): string {
     const status = this.store.getRun(runId)?.status;
-    if (status === 'stopped') return 'The Run was stopped before this Stage finished.';
-    if (status === 'timed_out') return 'The Run timed out before this Stage finished.';
-    return 'The Run ended before this Stage finished.';
+    if (status === 'stopped') return 'The run was stopped before this stage finished.';
+    if (status === 'timed_out') return 'The run ran out of time before this stage finished.';
+    return 'The run ended before this stage finished.';
   }
 
   private appendStageEvent(type: 'stage_start' | 'stage_end', runId: string, idx: number): void {

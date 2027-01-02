@@ -194,7 +194,7 @@ export function buildReportQaPrompt(
   return [
     lead,
     'Reply in plain text only (no markdown, no **bold** or bullet formatting).',
-    'Never invent numbers, routes, or causes that are not supported by the metrics. If a value is missing, say so.',
+    'Write for a site owner: say "users", not "VUs", and "response time", not "p95". Never invent numbers, routes, or causes that are not supported by the metrics. If a value is missing, say so.',
     '',
     summarizeReportForQa(report),
     '',
@@ -202,7 +202,7 @@ export function buildReportQaPrompt(
   ].join('\n');
 }
 
-export const AI_HELPER_UNAVAILABLE = "AI helper isn't available right now";
+export const AI_HELPER_UNAVAILABLE = "The AI helper isn't available right now";
 
 /** Request timeout (ms) for Firebase AI Logic cloud calls; overrides the SDK's 180 s default. */
 export const HYBRID_REQUEST_TIMEOUT_MS = 30_000;

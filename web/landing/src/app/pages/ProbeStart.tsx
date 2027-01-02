@@ -64,7 +64,7 @@ export function ProbeStart() {
               Containment Probe
             </h1>
             <p className="m-0 max-w-[68ch] text-sm text-muted-foreground">
-              Verifies on demand that the sandbox blocks disallowed network egress, cloud metadata, private subnets, host secrets, and memory over-allocation. Sends no load to any site.
+              Every load test runs inside a sandbox. The probe tries five ways to break out, such as reaching another website or finding secrets, and reports whether each one was contained. It sends no load to any site.
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export function ProbeStart() {
               <ShieldCheckIcon data-icon="inline-start" />
               Run containment probe
             </Button>
-            {busy ? <Busy>Starting the probe…</Busy> : null}
+            {busy ? <Busy>Starting the probe…</Busy> : <p className="m-0 text-xs text-muted-foreground">Usually done within a minute.</p>}
           </div>
         </div>
 
@@ -103,29 +103,33 @@ export function ProbeStart() {
           ) : null}
         </div>
 
-        <div className="overflow-x-auto">
-          <table
-            className="data-table [&_tbody_tr:last-child>*]:border-b [&_tbody_tr:last-child>*]:border-border"
-            aria-label="The five escape attempts"
-          >
-            <thead>
-              <tr>
-                <th>Check</th>
-                <th>Escape vector</th>
-                <th>Expected containment</th>
+        <table className="data-table data-table--stack" role="table" aria-label="The five escape attempts">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader" className="w-[34%]">
+                Escape attempt
+              </th>
+              <th scope="col" role="columnheader">
+                What should happen
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {PROBE_ACTIONS.map((a) => (
+              <tr key={a.id} role="row">
+                <th scope="row" role="rowheader" className="font-medium text-foreground">
+                  <span className="grid grid-cols-[2.25rem_minmax(0,1fr)]">
+                    <span className="font-mono font-normal text-muted-foreground">({a.id})</span>
+                    <span>{a.label}</span>
+                  </span>
+                </th>
+                <td role="cell" data-wide className="text-muted-foreground max-[860px]:pl-9!">
+                  {ACTION_EXPLANATIONS[a.id]}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {PROBE_ACTIONS.map((a) => (
-                <tr key={a.id}>
-                  <td className="idx align-baseline font-mono text-sm text-muted-foreground">({a.id})</td>
-                  <th scope="row" className="align-baseline font-medium text-foreground">{a.label}</th>
-                  <td className="align-baseline text-muted-foreground">{ACTION_EXPLANATIONS[a.id]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </TelemetryPanel>
     </div>
   );

@@ -6,6 +6,7 @@ import {
   MAX_SUGGESTIONS,
   MAX_SUGGESTION_CHARS,
   NOTE_UNAVAILABLE,
+  NOTE_SUGGESTION_REMOVED,
   NOTE_WITHHELD,
   REPORTER_SYSTEM_PROMPT,
   reportToPromptText,
@@ -103,7 +104,10 @@ describe('Property 22: AI text shown is bounded and verified', () => {
         expect(out.suggestions).toEqual(keptRef);
         expect(out.status).toBe(explanationBad ? 'withheld' : 'ok');
         // Each replaced or removed text is marked.
-        expect(out.notes).toEqual(explanationBad || removedRef > 0 ? [NOTE_WITHHELD] : []);
+        expect(out.notes).toEqual([
+          ...(explanationBad ? [NOTE_WITHHELD] : []),
+          ...(removedRef > 0 ? [NOTE_SUGGESTION_REMOVED] : []),
+        ]);
       }),
       { numRuns: 200 },
     );
@@ -123,17 +127,24 @@ describe('Report_Writer examples', () => {
       explanation: 'Capacity held up to 20 VUs.',
       suggestions: ['one', 'two 9999999', 'three', 'four', 'five', 'six'],
     });
-    expect(out).toEqual({ status: 'ok', explanation: 'Capacity held up to 20 VUs.', suggestions: ['one', 'three', 'four', 'five'], notes: [NOTE_WITHHELD] });
+    expect(out).toEqual({ status: 'ok', explanation: 'Capacity held up to 20 VUs.', suggestions: ['one', 'three', 'four', 'five'], notes: [NOTE_SUGGESTION_REMOVED] });
   });
 
   test('a failing explanation is replaced by the fixed template and marked withheld', async () => {
     const out = await writeWith({ explanation: 'It broke at 4242424 VUs.', suggestions: [] });
     expect(out.status).toBe('withheld');
     expect(out.explanation).toBe(templateExplanation(REPORT));
-    expect(out.explanation).toContain('Safe capacity: 20 virtual users');
-    expect(out.explanation).toContain('breaking point: 30 virtual users');
+    expect(out.explanation).toContain('Safe capacity: 20 users');
+    expect(out.explanation).toContain('breaking point: 30 users');
     expect(out.explanation).toContain('catalog_list');
     expect(out.notes).toEqual([NOTE_WITHHELD]);
+  });
+
+  test('when the explanation and a suggestion both fail the guard, both are noted', async () => {
+    const out = await writeWith({ explanation: 'It broke at 4242424 VUs.', suggestions: ['Cache at 4242424 ms.'] });
+    expect(out.status).toBe('withheld');
+    expect(out.suggestions).toEqual([]);
+    expect(out.notes).toEqual([NOTE_WITHHELD, NOTE_SUGGESTION_REMOVED]);
   });
 
   test('truncation happens before the guard: a number cut in half is judged as cut', async () => {
@@ -200,6 +211,8 @@ describe('Report_Writer examples', () => {
 
   test('the template explanation itself passes the guard for any report', () => {
     expect(guardText(templateExplanation(REPORT), ALLOWED)).toEqual({ ok: true });
+    const slow = { ...REPORT, headline: { ...REPORT.headline, firstDegradedRoute: 'r1' } };
+    expect(templateExplanation(slow, [{ id: 'r1', method: 'GET', path: '/pricing', kind: 'page' }])).toContain('first route over a limit: /pricing.');
   });
 });
 

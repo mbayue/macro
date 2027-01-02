@@ -18,6 +18,15 @@ import type { ContainmentType, EventType, RunStatus, TestPlan } from '../../../.
 // Constants
 // ---------------------------------------------------------------------------
 
+/** A finished length in words (`6 min 27 s`); the running clock uses `formatElapsed`. */
+export function formatDuration(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const min = Math.floor(total / 60);
+  const sec = total % 60;
+  if (min === 0) return `${sec} s`;
+  return sec === 0 ? `${min} min` : `${min} min ${sec} s`;
+}
+
 /** Requirement 11.8: no update for this long while running shows the badge. */
 export const STALE_AFTER_MS = 10_000;
 /** Snapshot poll interval; a successful poll counts as liveness. */
@@ -33,10 +42,10 @@ const RUN_STATUSES: ReadonlySet<string> = new Set(['queued', 'running', ...TERMI
 const EVENT_TYPES: readonly EventType[] = ['stage_start', 'stage_end', 'decision', 'status', 'containment', 'report'];
 const CONTAINMENT_LABELS: Readonly<Record<ContainmentType, string>> = {
   sandbox_created: 'Sandbox created',
-  egress_blocked: 'Egress blocked',
-  memory_cap_hit: 'Memory cap hit',
-  time_cap_hit: 'Time cap hit',
-  sandbox_killed: 'Sandbox killed',
+  egress_blocked: 'Connection blocked',
+  memory_cap_hit: 'Memory limit reached',
+  time_cap_hit: 'Time limit reached',
+  sandbox_killed: 'Sandbox force-stopped',
   sandbox_removed: 'Sandbox removed',
   runner_created: 'Runner created',
   runner_deleted: 'Runner deleted',
@@ -172,7 +181,9 @@ function upsertStage(stages: StageView[], incoming: StageView): void {
   const existing = stages[at];
   // A replayed stage_start must not undo a stage that already ended.
   if (existing && existing.status !== 'running' && incoming.status === 'running') return;
-  stages[at] = incoming;
+  // Stage events carry no per-second samples; an update must not wipe the ones the snapshot brought.
+  stages[at] =
+    incoming.samples === undefined && existing?.samples !== undefined ? { ...incoming, samples: existing.samples } : incoming;
 }
 
 function upsertDecision(decisions: DecisionView[], incoming: DecisionView): void {
@@ -339,7 +350,8 @@ export function isWarnContainment(type: string): boolean {
 }
 
 export function statusWords(status: string): string {
-  return status.replace(/_/g, ' ');
+  // `halted`: a stop limit or the supervisor (AI) ended the run before its last stage.
+  return status === 'halted' ? 'stopped early' : status.replace(/_/g, ' ');
 }
 
 /** Requirement 11.8: the "may be out of date" badge applies while running and silent for 10 s. */

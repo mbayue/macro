@@ -60,22 +60,22 @@ export function QuickJump() {
       open={state.quickJumpOpen}
       onOpenChange={actions.setQuickJumpOpen}
       title="Quick Jump"
-      description="Jump to an app route, recent run, or workspace action."
+      description="Go to a screen or a recent run, or start an action."
       initialFocus={inputRef}
       finalFocus={resolveFinalFocus}
     >
       <Command label="Quick Jump" loop>
-        <CommandInput ref={inputRef} autoFocus placeholder="Jump to a route, recent run, or action…" />
+        <CommandInput ref={inputRef} autoFocus placeholder="Go to a screen, recent run, or action…" />
         <CommandList>
-          <CommandEmpty>No matching routes, runs, or actions.</CommandEmpty>
+          <CommandEmpty>Nothing matches.</CommandEmpty>
 
-          <CommandGroup heading="Routes">
+          <CommandGroup heading="Screens">
             <CommandItem
               value="route:test-studio"
               keywords={['home', 'new', 'planner', 'studio']}
               onSelect={() => selectRoute('/')}
             >
-              <SlidersHorizontalIcon />
+              <SlidersHorizontalIcon aria-hidden="true" />
               <span>Test Studio</span>
             </CommandItem>
             <CommandItem
@@ -83,7 +83,7 @@ export function QuickJump() {
               keywords={['runs', 'history', 'recent', 'table']}
               onSelect={() => selectRoute('/runs')}
             >
-              <PanelsTopLeftIcon />
+              <PanelsTopLeftIcon aria-hidden="true" />
               <span>Runs Table</span>
             </CommandItem>
             <CommandItem
@@ -91,7 +91,7 @@ export function QuickJump() {
               keywords={['probe', 'sandbox', 'security', 'containment']}
               onSelect={() => selectRoute('/probe')}
             >
-              <ShieldCheckIcon />
+              <ShieldCheckIcon aria-hidden="true" />
               <span>Containment Probe</span>
             </CommandItem>
             <CommandItem
@@ -99,7 +99,7 @@ export function QuickJump() {
               keywords={['domains', 'verify', 'dns', 'origin']}
               onSelect={() => selectRoute('/domains')}
             >
-              <GlobeIcon />
+              <GlobeIcon aria-hidden="true" />
               <span>Domains</span>
             </CommandItem>
             <CommandItem
@@ -107,7 +107,7 @@ export function QuickJump() {
               keywords={['account', 'profile', 'sign-in', 'auth']}
               onSelect={() => selectRoute(state.me !== null ? '/account' : '/sign-in')}
             >
-              <UserIcon />
+              <UserIcon aria-hidden="true" />
               <span>{state.me !== null ? 'Account' : 'Sign in'}</span>
             </CommandItem>
             {state.target.pendingHost !== null ? (
@@ -116,7 +116,7 @@ export function QuickJump() {
                 keywords={['verify', 'domain', 'origin', state.target.pendingHost]}
                 onSelect={() => selectRoute('/domains')}
               >
-                <AlertCircleIcon />
+                <AlertCircleIcon aria-hidden="true" />
                 <span className="truncate">Finish verifying {state.target.pendingHost}</span>
               </CommandItem>
             ) : null}
@@ -135,7 +135,7 @@ export function QuickJump() {
                     keywords={[run.id, run.shortId, run.kind, run.status ?? '']}
                     onSelect={() => selectRoute(run.href)}
                   >
-                    {run.kind === 'probe' ? <ShieldCheckIcon /> : <ActivityIcon />}
+                    {run.kind === 'probe' ? <ShieldCheckIcon aria-hidden="true" /> : <ActivityIcon aria-hidden="true" />}
                     <span className="truncate min-w-0">{run.title}</span>
                     <span className="ml-auto flex shrink-0 items-center gap-2">
                       {run.status ? (
@@ -157,7 +157,7 @@ export function QuickJump() {
               keywords={['new', 'create', 'plan', 'test']}
               onSelect={() => selectRoute('/')}
             >
-              <PlusIcon />
+              <PlusIcon aria-hidden="true" />
               <span>New test</span>
             </CommandItem>
             <CommandItem
@@ -165,7 +165,7 @@ export function QuickJump() {
               keywords={['theme', 'dark', 'light', 'appearance']}
               onSelect={() => runLocalAction(actions.toggleTheme)}
             >
-              {state.theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+              {state.theme === 'dark' ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
               <span>Toggle theme</span>
               <CommandShortcut>{state.theme === 'dark' ? 'Dark' : 'Light'}</CommandShortcut>
             </CommandItem>
@@ -179,7 +179,7 @@ export function QuickJump() {
                   void actions.signOut();
                 }}
               >
-                <LogOutIcon />
+                <LogOutIcon aria-hidden="true" />
                 <span>{state.signingOut ? 'Signing out…' : 'Sign out'}</span>
               </CommandItem>
             ) : (
@@ -188,7 +188,7 @@ export function QuickJump() {
                 keywords={['login', 'signin', 'auth']}
                 onSelect={() => selectRoute('/sign-in')}
               >
-                <LogInIcon />
+                <LogInIcon aria-hidden="true" />
                 <span>Sign in</span>
               </CommandItem>
             )}

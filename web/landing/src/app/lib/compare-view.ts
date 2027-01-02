@@ -16,11 +16,16 @@ import {
   type HeadlineValue,
   type MetricsComparison,
   type RouteComparison,
+  type RoutePath,
   type RunSummary,
   type StageComparison,
+  NOT_AVAILABLE,
   type ValueComparison,
 } from '../../../../../src/report/compare.ts';
 import type { RouteId } from '../../../../../src/types.ts';
+import type { DeckStage } from './deck.ts';
+import { fmtGrouped } from './format.ts';
+import { routeName } from './route-names.ts';
 
 // ----------------------------------------------------------- parsing ----
 
@@ -113,32 +118,35 @@ export function parseComparison(payload: unknown): Comparison | null {
   const breakingPoint = parseHeadlineValue(h['breakingPoint']);
   const firstDegradedRoute = parseHeadlineValue(h['firstDegradedRoute']);
   if (!safeCapacity || !breakingPoint || !firstDegradedRoute) return null;
+  const routes = (Array.isArray(c['routes']) ? c['routes'] : []).flatMap((r: unknown) =>
+    isRecord(r) && typeof r['id'] === 'string' && typeof r['path'] === 'string' ? [{ id: r['id'], path: r['path'] }] : [],
+  );
   const stages: StageComparison[] = [];
   for (const s of c['stages']) {
     const parsed = parseStage(s);
     if (!parsed) return null;
     stages.push(parsed);
   }
-  return { kind: 'ok', baseline, later, headline: { safeCapacity, breakingPoint, firstDegradedRoute }, stages };
+  return { kind: 'ok', baseline, later, headline: { safeCapacity, breakingPoint, firstDegradedRoute }, stages, routes };
 }
 
 // -------------------------------------------------------- view model ----
 
 export interface CompareRow {
-  /** `Overall` or a route id. */
+  /** `Overall` or a route's name. */
   scope: string;
   metric: string;
   value: ValueComparison;
 }
 
 export const METRIC_LABELS = {
-  p95Ms: 'p95 latency (ms)',
+  p95Ms: 'Response time (ms)',
   errorRatePct: 'Error rate',
   rps: 'Requests per second',
 } as const;
 
 /** Rows of one Stage table: Overall first, then each route, three metrics each. */
-export function stageCompareRows(stage: StageComparison): CompareRow[] {
+export function stageCompareRows(stage: StageComparison, routes: readonly RoutePath[] = []): CompareRow[] {
   const rows: CompareRow[] = [];
   const add = (scope: string, m: MetricsComparison): void => {
     rows.push({ scope, metric: METRIC_LABELS.p95Ms, value: m.p95Ms });
@@ -146,7 +154,7 @@ export function stageCompareRows(stage: StageComparison): CompareRow[] {
     rows.push({ scope, metric: METRIC_LABELS.rps, value: m.rps });
   };
   add('Overall', stage.overall);
-  for (const r of stage.routes) add(r.route, r);
+  for (const r of stage.routes) add(routeName(r.route, routes), r);
   return rows;
 }
 
@@ -158,9 +166,66 @@ export interface HeadlineCompareRow {
 
 export function headlineCompareRows(c: Extract<Comparison, { kind: 'ok' }>): HeadlineCompareRow[] {
   return [
-    { label: 'Safe capacity (VUs)', ...c.headline.safeCapacity },
-    { label: 'Breaking point (VUs)', ...c.headline.breakingPoint },
-    { label: 'First degraded route', ...c.headline.firstDegradedRoute },
+    { label: 'Safe capacity (users)', ...c.headline.safeCapacity },
+    { label: 'Breaking point (users)', ...c.headline.breakingPoint },
+    {
+      label: 'First route over a limit',
+      baseline: routeName(c.headline.firstDegradedRoute.baseline, c.routes),
+      later: routeName(c.headline.firstDegradedRoute.later, c.routes),
+    },
   ];
 }
 
+type OkComparison = Extract<Comparison, { kind: 'ok' }>;
+
+/** A displayed value back to its number; `not run` and `n/a` have none. */
+function shownNumber(text: string): number | null {
+  const m = /^-?\d+(?:\.\d+)?(?=%?$)/.exec(text);
+  return m === null ? null : Number(m[0]);
+}
+
+/**
+ * Both runs as one Load Deck: the later run is the deck, the baseline its dashed outline. A run stops at
+ * the stage that fails, so that stage is the one at the run's Breaking Point.
+ */
+export function comparisonDeck(c: OkComparison): { stages: DeckStage[]; ghostP95: (number | null)[] } {
+  return {
+    stages: c.stages.map((s) => {
+      const p95Ms = shownNumber(s.overall.p95Ms.later);
+      return {
+        position: s.displayIndex,
+        vus: s.vus,
+        durationSec: 0,
+        state: p95Ms === null ? 'skipped' : s.vus === c.later.breakingPoint ? 'fail' : 'pass',
+        p95Ms,
+        errorRatePct: shownNumber(s.overall.errorRatePct.later),
+      };
+    }),
+    ghostP95: c.stages.map((s) => shownNumber(s.overall.p95Ms.baseline)),
+  };
+}
+
+/** The comparison in one or two plain sentences, from the displayed values only. */
+export function compareVerdict(c: OkComparison): string {
+  const a = c.baseline.safeCapacity;
+  const b = c.later.safeCapacity;
+  const n = fmtGrouped;
+  const held =
+    a === null && b === null
+      ? 'No stage stayed within the limits in either run.'
+      : a === null
+        ? `In the later run the site handled ${n(b!)} users at once. In the earlier one no stage stayed within the limits.`
+        : b === null
+          ? `In the later run no stage stayed within the limits. In the earlier one the site handled ${n(a)} users at once.`
+          : a === b
+            ? `The site handled ${n(a)} users at once in both runs.`
+            : `The site now handles ${n(b)} users at once, ${b > a ? 'up' : 'down'} from ${n(a)}.`;
+
+  const shared = c.stages.filter((s) => shownNumber(s.overall.p95Ms.baseline) !== null && shownNumber(s.overall.p95Ms.later) !== null);
+  const top = shared.reduce<StageComparison | null>((best, s) => (best === null || s.vus > best.vus ? s : best), null);
+  if (top === null) return held;
+  const before = shownNumber(top.overall.p95Ms.baseline)!;
+  const after = shownNumber(top.overall.p95Ms.later)!;
+  if (before === after) return `${held} At ${n(top.vus)} users it answered just as fast, in ${n(before)} ms.`;
+  return `${held} At ${n(top.vus)} users it got ${after < before ? 'faster' : 'slower'}: ${n(after)} ms instead of ${n(before)} ms.`;
+}

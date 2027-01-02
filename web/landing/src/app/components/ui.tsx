@@ -1,4 +1,5 @@
 /** Small building blocks shared by every screen of the app. */
+import { violationPlace, violationText } from '../lib/policy-words.ts';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Badge as UiBadge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -42,7 +43,7 @@ export function statusTone(status: RunStatus | string): Tone {
   }
 }
 
-export const statusWords = (status: string): string => status.replace(/_/g, ' ');
+export const statusWords = (status: string): string => (status === 'halted' ? 'stopped early' : status.replace(/_/g, ' '));
 
 export function StatusBadge({ status }: { status: RunStatus | string }) {
   return <Badge tone={statusTone(status)}>{status === 'running' ? 'running' : statusWords(status)}</Badge>;
@@ -113,11 +114,14 @@ export function PageSkeleton({
   );
 }
 
-/** Horizontal scroll region for wide tables, reachable by keyboard. */
+/**
+ * Horizontal scroll region for wide tables, reachable by keyboard, with a soft edge where more columns are.
+ * Its name ends in "table" so it never repeats the name of the section around it.
+ */
 export function TableWrap({ label, children }: { label: string; children: ReactNode }) {
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <div className="overflow-x-auto rounded-sm print:overflow-visible" role="region" aria-label={label} tabIndex={0}>
+    <div className="table-scroll rounded-sm print:overflow-visible" role="region" aria-label={`${label} table`} tabIndex={0}>
       {children}
     </div>
   );
@@ -140,24 +144,24 @@ export function KeyValues({ items }: { items: readonly (readonly [string, ReactN
 
 export function ViolationsTable({ violations }: { violations: readonly PolicyViolationView[] }) {
   return (
-    <TableWrap label="Policy violations">
-      <table className="data-table">
-        <caption>Policy violations</caption>
-        <thead>
-          <tr>
-            <th scope="col">Rule</th>
-            <th scope="col">Field</th>
-            <th scope="col">Problem</th>
+    <TableWrap label="What breaks the rules">
+      <table className="data-table data-table--stack" role="table">
+        <caption className="sr-only">What breaks the rules</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Where</th>
+            <th scope="col" role="columnheader">Problem</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {violations.map((v, i) => (
-            <tr key={`${v.rule}-${v.path}-${i}`}>
-              <th scope="row" className="idx font-mono tabular-nums">
-                {v.rule}
+            <tr key={`${v.rule}-${v.path}-${i}`} role="row">
+              <th scope="row" role="rowheader" className="font-medium whitespace-nowrap">
+                {violationPlace(v)}
               </th>
-              <td className="font-mono text-xs break-all">{v.path === '' ? '(whole plan)' : v.path}</td>
-              <td>{v.message}</td>
+              <td role="cell" data-label="Problem">
+                {violationText(v)}
+              </td>
             </tr>
           ))}
         </tbody>

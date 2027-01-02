@@ -12,11 +12,11 @@ const TAG_CLASS = 'px-2 py-[3px] font-mono text-xs leading-[1.2]';
 
 /** Displays whether Hybrid Inference ran on-device (Gemini Nano) or in cloud (Gemini). */
 export function HybridBadge({ origin, cloudModel }: { origin: InferenceOrigin; cloudModel?: string | undefined }) {
-  if (origin === 'on-device') return <UiBadge variant="ok" className={TAG_CLASS}>On-Device Model: Gemini Nano</UiBadge>;
+  if (origin === 'on-device') return <UiBadge variant="ok" className={TAG_CLASS}>AI on your device: Gemini Nano</UiBadge>;
   if (origin === 'cloud') {
-    return <UiBadge variant="ok" className={TAG_CLASS}>Cloud Model: {formatCloudModelLabel(cloudModel)}</UiBadge>;
+    return <UiBadge variant="ok" className={TAG_CLASS}>AI in the cloud: {formatCloudModelLabel(cloudModel)}</UiBadge>;
   }
-  return <UiBadge variant="outline" className={TAG_CLASS}>Hybrid AI</UiBadge>;
+  return <UiBadge variant="outline" className={TAG_CLASS}>AI</UiBadge>;
 }
 
 /** Displays pre-flight Chrome Built-in AI availability before a prompt runs. */
@@ -27,13 +27,13 @@ export function HybridAvailabilityBadge({
   availability: HybridAvailability | null;
   cloudModel?: string | undefined;
 }) {
-  if (availability === 'ready') return <UiBadge variant="ok" className={TAG_CLASS}>On-Device Model: Gemini Nano</UiBadge>;
-  if (availability === 'downloading') return <UiBadge variant="warn" className={TAG_CLASS}>Gemini Nano downloading</UiBadge>;
+  if (availability === 'ready') return <UiBadge variant="ok" className={TAG_CLASS}>AI on your device: Gemini Nano</UiBadge>;
+  if (availability === 'downloading') return <UiBadge variant="warn" className={TAG_CLASS}>Downloading AI to your device</UiBadge>;
   if (availability === 'on-device-unavailable') {
-    return <UiBadge variant="warn" className={TAG_CLASS}>On-Device Only: Unavailable</UiBadge>;
+    return <UiBadge variant="warn" className={TAG_CLASS}>No AI on this device</UiBadge>;
   }
   if (availability === 'cloud-fallback') {
-    return <UiBadge variant="ok" className={TAG_CLASS}>Cloud Model: {formatCloudModelLabel(cloudModel)}</UiBadge>;
+    return <UiBadge variant="ok" className={TAG_CLASS}>AI in the cloud: {formatCloudModelLabel(cloudModel)}</UiBadge>;
   }
   return null;
 }

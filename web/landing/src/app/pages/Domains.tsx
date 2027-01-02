@@ -1,6 +1,5 @@
 /** Domains page (`#/domains`): add, verify, or remove your verified HTTPS origin. */
 import { ArrowRightIcon, GlobeIcon, LockIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DitherBanner, StageBand, TelemetryPanel } from '../components/studio/TelemetryFrame.tsx';
 import { VerifyPanel } from '../components/VerifyPanel.tsx';
@@ -9,26 +8,26 @@ import { useApp } from '../context.tsx';
 const HOW_IT_WORKS = [
   {
     icon: SearchIcon,
-    title: 'Safe route discovery',
-    body: 'Macro fetches / and linked scripts on your origin to build a route catalog. It never executes page JavaScript.',
+    title: 'It finds your pages',
+    body: 'Macro reads your home page and the scripts it links to, and lists the pages a test can visit. It never runs your JavaScript.',
   },
   {
     icon: LockIcon,
-    title: 'Private to your account',
-    body: 'Own-site plans, runs, and capacity reports stay private and are never published to public demo trends.',
+    title: 'Reports stay private',
+    body: 'Plans, runs and reports of your site are visible only to your account and are never mixed into the public demo figures.',
   },
   {
     icon: ShieldCheckIcon,
-    title: 'Egress containment',
-    body: 'Each Stage runs in a gVisor sandbox whose egress proxy permits HTTPS requests only to your verified host.',
+    title: 'The load cannot stray',
+    body: 'Each stage runs in a sealed sandbox that can reach your verified site and nowhere else.',
   },
 ] as const;
 
 const DOMAIN_LIMITS = [
-  { term: 'Verified origins', detail: '1 HTTPS origin per account (remove to switch)' },
-  { term: 'Verification', detail: 'Domain Connect, DNS TXT (_macro-verify), or /.well-known/' },
-  { term: 'Policy Gate caps', detail: 'Up to 500 VUs per Stage · 1–6 Stages · 600 s max' },
-  { term: 'Authorization', detail: 'Only verify sites you own or are authorized to test' },
+  { term: 'Sites', detail: 'One HTTPS site per account. Remove it to verify another.' },
+  { term: 'Proof', detail: 'A DNS TXT record or a file on the site. Some DNS providers add the record for you.' },
+  { term: 'Load', detail: 'Up to 500 users per stage, 1 to 6 stages, 10 minutes in total.' },
+  { term: 'Permission', detail: 'Only verify a site you own or are allowed to test.' },
 ] as const;
 
 export function Domains() {
@@ -36,14 +35,14 @@ export function Domains() {
 
   return (
     <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-5">
-      <header className="flex flex-col justify-between gap-3 min-[861px]:flex-row min-[861px]:items-end">
-        <div className="grid gap-1.5">
-          <StageBand />
-          <h1 className="m-0 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.034em] text-balance text-foreground max-[860px]:text-[1.75rem]">
-            Domains
-          </h1>
-        </div>
-        <Badge variant="ok" className="bg-surface font-mono">1 verified HTTPS origin per account</Badge>
+      <header className="grid gap-1.5">
+        <StageBand />
+        <h1 className="m-0 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.034em] text-balance text-foreground max-[860px]:text-[1.75rem]">
+          Domains
+        </h1>
+        <p className="m-0 max-w-[72ch] text-sm text-muted-foreground">
+          Prove that a site is yours and Macro can load-test it. Your reports stay private.
+        </p>
       </header>
 
       <div className="grid grid-cols-1 items-start gap-5 min-[1180px]:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.95fr)]">
@@ -58,7 +57,7 @@ export function Domains() {
                   </h2>
                 </div>
                 <p className="m-0 text-sm text-muted-foreground">
-                  Own-site verification and private load tests are tied to your account. The public demo shop still works signed out in Test Studio.
+                  Your verified site and its private reports belong to your account. You can test the demo shop without signing in.
                 </p>
                 <div>
                   <Button render={<a href="#/sign-in" />} nativeButton={false}>
@@ -98,16 +97,16 @@ export function Domains() {
             <DitherBanner
               src="/landing/img/dither/sanok-static.webp"
               label="Domain rules & limits"
-              meta="Single-origin allowlist"
+              meta="One site per account"
             />
             <h2 id="domains-limits-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
               Domain rules &amp; limits
             </h2>
-            <dl className="m-0 grid gap-2.5 text-xs">
+            <dl className="m-0 grid gap-2.5 text-[0.8125rem]">
               {DOMAIN_LIMITS.map((row) => (
-                <div key={row.term} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2.5 last:border-b-0 last:pb-0">
+                <div key={row.term} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 border-b border-border pb-2.5 last:border-b-0 last:pb-0">
                   <dt className="text-muted-foreground">{row.term}</dt>
-                  <dd className="m-0 text-right font-mono text-foreground">{row.detail}</dd>
+                  <dd className="m-0 text-foreground">{row.detail}</dd>
                 </div>
               ))}
             </dl>

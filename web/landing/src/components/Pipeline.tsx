@@ -13,15 +13,15 @@ export function Pipeline() {
       <div className="lp-container">
         <div className="lp-head-row" data-reveal>
           <div>
-            <h2 className="lp-h2">How every run stays deterministic and contained</h2>
+            <h2 className="lp-h2">How Macro keeps every test safe</h2>
             <p className="lp-lead mt-3">
-              Select any node in the execution chain to inspect what code enforces at that boundary.
+              Every test goes through four steps. Pick one to see what it does.
             </p>
           </div>
-          <span className="lp-meta-note">Boundary {activeNode.step} of 04</span>
+          <span className="lp-meta-note">Step {activeNode.step} of 04</span>
         </div>
 
-        <div className="lp-node-rail mt-6" role="group" aria-label="Execution pipeline nodes">
+        <div className="lp-node-rail mt-6" role="group" aria-label="Steps of a test">
           {PIPELINE_NODES.map((node, idx) => (
             <button
               key={node.id}

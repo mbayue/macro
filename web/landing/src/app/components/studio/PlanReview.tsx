@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { CheckIcon, ChevronDownIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckIcon } from 'lucide-react';
 import type { PlanResponse } from '../../../../../../src/api-types.ts';
 import { isActionPath } from '../../../../../../src/plan/discover.ts';
 import { journeyGroups, journeyLabel, type JourneyRow } from '../../../../../../src/plan/journey-edit.ts';
@@ -8,8 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useApp } from '../../context.tsx';
+import { deckStagesFromPlan } from '../../lib/deck.ts';
 import { fmtGrouped, parseErrorText } from '../../lib/format.ts';
-import { StageProfile } from '../StageProfile.tsx';
+import { routeName } from '../../lib/route-names.ts';
+import { formatDuration } from '../../lib/run-view.ts';
+import { LoadDeckPanel } from '../deck/LoadDeck.tsx';
 import { TableWrap, ViolationsTable } from '../ui.tsx';
 import {
   isApprovable,
@@ -57,7 +60,7 @@ export function PlanBrief({
         {text}
       </p>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="text-muted-foreground">Target</span>
+        <span className="text-muted-foreground">Site</span>
         <span className="font-mono text-xs break-all text-foreground">{origin}</span>
       </p>
     </TelemetryPanel>
@@ -89,7 +92,7 @@ export function PlanReview({
   // Announce the outcome and move focus to the review once, when it appears.
   useEffect(() => {
     if (res.parseError) announce('The drafted plan could not be read. It cannot be approved.');
-    else if (plan !== null && rejected) announce('The plan was rejected by the policy gate.');
+    else if (plan !== null && rejected) announce('The plan was rejected because it breaks the rules.');
     else if (approvable) announce('Plan ready for review.');
     heading.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -154,7 +157,7 @@ export function PlanReview({
             </TelemetryPanel>
           ) : !approvable ? (
             <TelemetryPanel ticks="bar">
-              <p className="text-sm text-foreground">This plan has no policy result, so it cannot be approved.</p>
+              <p className="text-sm text-foreground">This plan was not checked against the rules, so it cannot be approved.</p>
             </TelemetryPanel>
           ) : null}
 
@@ -184,159 +187,95 @@ function PlanDetails({
 }) {
   const { config } = useApp();
   const catalog = new Map<string, (typeof config.catalog)[number]>(config.catalog.map((r) => [r.id, r]));
-  const captionId = useId();
   const { totalSec } = planSize(plan);
+  const stages = useMemo(() => deckStagesFromPlan(plan), [plan]);
 
   return (
-    <TelemetryPanel ticks="bar" className="gap-4.5">
-      <p className="m-0 min-w-0 font-display text-[1.625rem] leading-[1.12] font-semibold tracking-[-0.03em] break-words text-foreground">
-        {plan.name}
-      </p>
-
-      {rationale ? (
-        <div className="flex flex-col gap-1.5">
-          <h3 className="m-0 flex items-center gap-2 font-sans text-[0.8125rem] font-medium text-muted-foreground">
-            <span>Why this plan</span>
-            <Badge variant="secondary">AI</Badge>
-          </h3>
-          <p className="max-w-[72ch] text-sm text-foreground">{rationale}</p>
-        </div>
-      ) : null}
-
-      <div className="flex flex-col gap-1.5">
-        <h3 className="m-0 font-sans text-[0.8125rem] font-medium text-muted-foreground">Stop thresholds</h3>
-        <p className="max-w-[72ch] text-sm text-foreground">
-          The run stops early if p95 latency goes over{' '}
-          <strong className="font-mono font-medium tabular-nums">{fmt(plan.stopThresholds.p95Ms)} ms</strong> or the
-          error rate goes over{' '}
-          <strong className="font-mono font-medium tabular-nums">{plan.stopThresholds.errorRatePct}%</strong>.
+    <>
+      <LoadDeckPanel
+        heading={plan.name}
+        headingId="plan-deck-heading"
+        title={`Planned load by stage: ${plan.name}`}
+        aside={`${plan.stages.length} ${plan.stages.length === 1 ? 'stage' : 'stages'}, ${formatDuration(totalSec * 1000)} of load`}
+        stages={stages}
+        limits={plan.stopThresholds}
+      >
+        <p className="m-0 max-w-[72ch] text-sm text-foreground">
+          The run stops early if more than 5% of requests take longer than{' '}
+          <strong className="font-mono font-medium tabular-nums">{fmt(plan.stopThresholds.p95Ms)} ms</strong> or the error rate
+          goes over <strong className="font-mono font-medium tabular-nums">{plan.stopThresholds.errorRatePct}%</strong>.
         </p>
-      </div>
+      </LoadDeckPanel>
+      <TelemetryPanel aria-label="Plan details" className="gap-4.5">
+        {rationale ? (
+          <div className="flex flex-col gap-1.5">
+            <h3 className="m-0 flex items-center gap-2 font-sans text-[0.8125rem] font-medium text-muted-foreground">
+              <span>Why this plan</span>
+              <Badge variant="secondary">AI</Badge>
+            </h3>
+            <p className="max-w-[72ch] text-sm text-foreground">{rationale}</p>
+          </div>
+        ) : null}
 
-      <div className="flex min-w-0 flex-col gap-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
-          <h3 id={captionId} className="m-0 font-sans text-[0.8125rem] font-medium text-muted-foreground">
-            Stages
+        <div className="flex flex-col gap-2">
+          <h3 className="m-0 font-sans text-[0.8125rem] font-medium tracking-normal text-muted-foreground">
+            What each user does
           </h3>
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            {plan.stages.length} {plan.stages.length === 1 ? 'stage' : 'stages'}, {fmt(totalSec)} s in total
-          </span>
-        </div>
-
-        {/* The chart is decorative; this list is what assistive technology reads. */}
-        <ol className="sr-only" aria-labelledby={captionId}>
-          {plan.stages.map((s, i) => (
-            <li key={i}>
-              Stage {i + 1}: {fmt(s.vus)} VUs for {s.durationSec} s
-            </li>
-          ))}
-        </ol>
-
-        <StageProfile
-          mode="preview"
-          stages={plan.stages.map((s) => ({ vus: s.vus, durationSec: s.durationSec, state: 'planned' as const }))}
-        />
-
-        <details className="group grid gap-3">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-sm py-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span>Show the stages as a table</span>
-            <ChevronDownIcon
-              className="size-4 shrink-0 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
-              aria-hidden="true"
-            />
-          </summary>
-          <TableWrap label="Stages">
-            <table className="data-table">
-              <caption className="sr-only">Stages</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Stage</th>
-                  <th scope="col" className="num">
-                    VUs
+          <TableWrap label="Journey">
+            {/* Explicit roles: on phones the rows are laid out as cards, which can drop table semantics. */}
+            <table className="data-table data-table--stack" role="table">
+              <caption className="sr-only">Journey</caption>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Route
                   </th>
-                  <th scope="col" className="num">
-                    Duration (s)
+                  <th scope="col" role="columnheader">
+                    Request
+                  </th>
+                  <th scope="col" role="columnheader" className="num">
+                    Chance (%)
+                  </th>
+                  <th scope="col" role="columnheader" className="num">
+                    Pause after (ms)
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {plan.stages.map((s, i) => (
-                  <tr key={i}>
-                    <th scope="row" className="idx font-mono tabular-nums">
-                      {i + 1}
-                    </th>
-                    <td className="num font-mono tabular-nums">{fmt(s.vus)}</td>
-                    <td className="num font-mono tabular-nums">{s.durationSec}</td>
-                  </tr>
-                ))}
+              <tbody role="rowgroup">
+                {plan.journey.map((step, i) => {
+                  const route =
+                    routes.length > 0 ? routes.find((r) => r.id === step.route) : catalog.get(step.route);
+                  return (
+                    <tr key={`${step.route}-${i}`} role="row">
+                      <th scope="row" role="rowheader" className="wrap-anywhere">
+                        {routeName(step.route, routes)}
+                      </th>
+                      {route ? (
+                        <td className="font-mono text-xs wrap-anywhere" role="cell" data-label="Request" data-wide>
+                          <span>
+                            <span className="text-muted-foreground">{route.method}</span> {route.path}
+                          </span>
+                        </td>
+                      ) : (
+                        <td className="text-muted-foreground" role="cell" data-wide>
+                          Not a page this test may use
+                        </td>
+                      )}
+                      <td className="num font-mono tabular-nums" role="cell" data-label="Chance (%)">
+                        {step.probability}
+                      </td>
+                      <td className="num font-mono tabular-nums" role="cell" data-label="Pause after (ms)">
+                        {fmt(step.thinkMs)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </TableWrap>
-        </details>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <h3 className="m-0 font-sans text-[0.8125rem] font-medium text-muted-foreground">Journey</h3>
-        <TableWrap label="Journey">
-          {/* Explicit roles: on phones the rows are laid out as cards, which can drop table semantics. */}
-          <table className="data-table data-table--journey" role="table">
-            <caption className="sr-only">Journey</caption>
-            <thead role="rowgroup">
-              <tr role="row">
-                <th scope="col" role="columnheader">
-                  Route
-                </th>
-                <th scope="col" role="columnheader">
-                  Method
-                </th>
-                <th scope="col" role="columnheader">
-                  Path
-                </th>
-                <th scope="col" role="columnheader" className="num">
-                  Probability (%)
-                </th>
-                <th scope="col" role="columnheader" className="num">
-                  Think time (ms)
-                </th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {plan.journey.map((step, i) => {
-                const route =
-                  routes.length > 0 ? routes.find((r) => r.id === step.route) : catalog.get(step.route);
-                return (
-                  <tr key={`${step.route}-${i}`} role="row">
-                    <th scope="row" role="rowheader" className="font-mono text-xs break-all">
-                      {step.route}
-                    </th>
-                    {route ? (
-                      <>
-                        <td className="font-mono text-xs break-all" role="cell" data-label="Method">
-                          {route.method}
-                        </td>
-                        <td className="font-mono text-xs break-all" role="cell" data-label="Path">
-                          {route.path}
-                        </td>
-                      </>
-                    ) : (
-                      <td className="text-muted-foreground" role="cell" colSpan={2}>
-                        Not in the route catalog
-                      </td>
-                    )}
-                    <td className="num font-mono tabular-nums" role="cell" data-label="Probability (%)">
-                      {step.probability}
-                    </td>
-                    <td className="num font-mono tabular-nums" role="cell" data-label="Think time (ms)">
-                      {fmt(step.thinkMs)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </TableWrap>
-      </div>
-    </TelemetryPanel>
+        </div>
+      </TelemetryPanel>
+    </>
   );
 }
 

@@ -122,14 +122,14 @@ export function resolveGateStatus(res: PlanResponse | null): GateStatusView {
       state: 'pending',
       tone: 'neutral',
       label: 'Awaiting draft',
-      summary: 'Draft a Test Plan to check it against fixed Policy Gate rules.',
+      summary: 'Draft a plan to check it against the fixed rules.',
     };
   }
   if (res.parseError) {
     return {
       state: 'parse_error',
       tone: 'bad',
-      label: 'Not approvable',
+      label: 'Cannot be approved',
       summary: 'The plan could not be read, so it cannot be approved.',
     };
   }
@@ -145,7 +145,7 @@ export function resolveGateStatus(res: PlanResponse | null): GateStatusView {
     return {
       state: 'rejected',
       tone: 'bad',
-      label: 'Rejected by the policy gate',
+      label: 'Breaks the rules',
       summary: 'This plan breaks fixed rules, so it cannot be approved. Change the description and draft again.',
     };
   }
@@ -153,15 +153,15 @@ export function resolveGateStatus(res: PlanResponse | null): GateStatusView {
     return {
       state: 'accepted',
       tone: 'ok',
-      label: 'Passed the policy gate',
-      summary: 'Fixed Policy Gate checks passed. Ready to approve and run.',
+      label: 'Passed every check',
+      summary: 'The plan meets every limit. Ready to approve and run.',
     };
   }
   return {
     state: 'missing_gate',
     tone: 'neutral',
-    label: 'No policy result',
-    summary: 'This plan has no policy result, so it cannot be approved.',
+    label: 'Not checked',
+    summary: 'This plan was not checked against the rules, so it cannot be approved.',
   };
 }
 

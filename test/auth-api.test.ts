@@ -81,7 +81,7 @@ describe('consolidated auth-api HTTP client', () => {
     stubFetch(() => new Response('Service Unavailable', { status: 503 }));
     expect(await getAccountRuns()).toEqual({
       ok: false,
-      error: { code: 'auth_unavailable', message: 'Sign-in is not configured on this server.' },
+      error: { code: 'auth_unavailable', message: 'Sign-in is not set up on this server.' },
     });
 
     stubFetch(() => {

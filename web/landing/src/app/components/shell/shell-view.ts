@@ -202,6 +202,19 @@ export function formatRouteBreadcrumb(route: Route): string {
   }
 }
 
+/** The list a detail screen belongs to, as the way back in the Top Context Bar. */
+export function parentCrumb(route: Route): { label: string; href: string } | null {
+  return route.view === 'run' || route.view === 'compare' ? { label: 'Runs Table', href: '#/runs' } : null;
+}
+
+/**
+ * Whether the Top Context Bar names the target of the next test. Not on a run, comparison or probe: those
+ * had their own target, and showing the account's current one beside them would read as theirs.
+ */
+export function showsNextTarget(route: Route): boolean {
+  return !['run', 'compare', 'probe', 'probe-start'].includes(route.view);
+}
+
 /** Resolves the display label for the signed-in account, preferring GitHub login over email. */
 export function formatIdentityLabel(me: MeResponse | null): string | null {
   if (me === null) return null;

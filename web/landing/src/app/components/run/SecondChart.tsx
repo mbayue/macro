@@ -5,18 +5,22 @@
  */
 import { memo } from 'react';
 import type { StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs } from '../../../../../../src/run/format.ts';
+import { routeName } from '../../lib/route-names.ts';
 import { groupLatencySeries, LatencyLineChart } from './LatencyLineChart.tsx';
+import { fmtMs } from '../../lib/format.ts';
 
 export const SecondChart = memo(function SecondChart({
   stage,
   displayIndex,
   routes = [],
+  leadRoute,
 }: {
   stage: StageView;
   /** 1-based stage number for the drawing and the a11y text. */
   displayIndex: number;
   routes?: readonly { id: string; path: string }[];
+  /** Route drawn as the strong line, so it stays the same across the run's charts. */
+  leadRoute?: string | undefined;
 }) {
   const samples = stage.samples ?? [];
   const series = groupLatencySeries(samples, (s) => ({ route: s.route, x: s.second, y: s.avgMs }));
@@ -27,10 +31,10 @@ export const SecondChart = memo(function SecondChart({
 
   const desc =
     series.length === 0
-      ? `Stage ${displayIndex} has no per-second samples.`
-      : `Average latency in milliseconds per second for stage ${displayIndex} (${stage.vus} VUs). ` +
+      ? `Stage ${displayIndex} has no second-by-second readings.`
+      : `Average response time in milliseconds for each second of stage ${displayIndex} (${stage.vus} users). ` +
         series
-          .map((s) => `${s.route}: ${s.points.map((p) => `second ${p.x} ${fmtMs(p.y)} ms`).join(', ')}`)
+          .map((s) => `${routeName(s.route, routes)}: ${s.points.map((p) => `second ${p.x} ${fmtMs(p.y)} ms`).join(', ')}`)
           .join('. ') +
         (errorSeconds.length > 0
           ? `. Requests failed during these seconds: ${errorSeconds.join(', ')}.`
@@ -50,11 +54,12 @@ export const SecondChart = memo(function SecondChart({
       xTicks={xTicks}
       xAxisLabel="Second of the stage"
       routes={routes}
+      leadRoute={leadRoute}
       titleId={`second-chart-title-${displayIndex}`}
       descId={`second-chart-desc-${displayIndex}`}
-      title={`Average latency per second, stage ${displayIndex}`}
+      title={`Average response time each second, stage ${displayIndex}`}
       desc={desc}
-      emptyText="No per-second samples were stored for this stage."
+      emptyText="No second-by-second readings were stored for this stage."
       beforePaths={({ margin, plotWidth, x }) => (
         <>
           {errorSeconds.map((sec) => (

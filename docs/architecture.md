@@ -43,6 +43,7 @@ bun run check        # TypeScript typecheck (tsc --noEmit)
 bun run test:web     # Fast frontend router, view, component, and CSP check tests
 bun test             # Full unit & integration test suite (no Docker required)
 bun run build:web    # Build landing + /app/ into web/dist + validate source & dist checks
+bun run test:ui      # Layout + axe accessibility check of 17 screens offline (needs build:web first)
 bun run dev          # Start Bun API server with watch mode
 bun run dev:landing  # Start Vite dev server (proxies /api to localhost:3000)
 bun run test:vm      # Real-container sandbox tests (requires MACRO_VM_TEST=1 & Docker)

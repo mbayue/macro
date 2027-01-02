@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { Command as CommandPrimitive } from 'cmdk';
+import { Command as CommandPrimitive, useCommandState } from 'cmdk';
 import { CheckIcon, SearchIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 function CommandDialog({
   title = 'Quick Jump',
-  description = 'Jump to an app route, recent run, or workspace action.',
+  description = 'Go to a screen or a recent run, or start an action.',
   children,
   className,
   showCloseButton = false,
@@ -105,8 +105,18 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
   );
 }
 
-function CommandSeparator({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
-  return <CommandPrimitive.Separator data-slot="command-separator" className={cn('-mx-1 h-px bg-border', className)} {...props} />;
+/**
+ * A rule between groups while nothing is typed. Decorative: `role="separator"` is not allowed inside the listbox.
+ * `alwaysRender` keeps the rule even while searching; other props go to the element.
+ */
+function CommandSeparator({
+  className,
+  alwaysRender = false,
+  ...props
+}: React.ComponentProps<'div'> & { alwaysRender?: boolean }) {
+  const searching = useCommandState((state) => state.search !== '');
+  if (searching && !alwaysRender) return null;
+  return <div data-slot="command-separator" aria-hidden="true" className={cn('-mx-1 h-px bg-border', className)} {...props} />;
 }
 
 function CommandItem({ className, children, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {

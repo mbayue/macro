@@ -1,14 +1,23 @@
 /**
- * p95 latency per route, one point per finished stage, against the plan's stop limit.
- * The route with the highest latest p95 is drawn in the accent; the others stay quiet.
+ * Response time per route, one point per finished stage, against the plan's stop limit.
+ * The route with the highest latest p95 is the strong solid line; the others stay quiet.
  * Metrics only exist for finished stages, so a running stage shows no point yet.
  */
 import { memo } from 'react';
 import { cn } from '@/lib/utils';
 import type { StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs } from '../../../../../../src/run/format.ts';
 import type { TestPlan } from '../../../../../../src/types.ts';
-import { groupLatencySeries, LatencyLineChart } from './LatencyLineChart.tsx';
+import { routeName } from '../../lib/route-names.ts';
+import { groupLatencySeries, LatencyLineChart, type LatencySeries } from './LatencyLineChart.tsx';
+import { fmtMs } from '../../lib/format.ts';
+
+/** p95 per route at every finished stage; x is the stage index. */
+export function stageRouteSeries(stages: readonly StageView[]): LatencySeries[] {
+  const points = stages
+    .filter((s) => s.status === 'done' && s.metrics !== null)
+    .flatMap((s) => Object.entries(s.metrics!.routes).map(([route, m]) => (m ? { route, x: s.index, y: m.p95 } : null)));
+  return groupLatencySeries(points, (pt) => pt);
+}
 
 export const RouteChart = memo(function RouteChart({
   stages,
@@ -22,18 +31,18 @@ export const RouteChart = memo(function RouteChart({
   routes?: readonly { id: string; path: string }[];
 }) {
   const total = Math.max(plan?.stages.length ?? 0, ...stages.map((s) => s.index + 1), 1);
-  const done = stages.filter((s) => s.status === 'done' && s.metrics !== null);
-
-  const stageRoutePoints = done.flatMap((s) =>
-    Object.entries(s.metrics!.routes).map(([route, m]) => (m ? { route, x: s.index, y: m.p95 } : null)),
-  );
-  const series = groupLatencySeries(stageRoutePoints, (pt) => pt);
+  const series = stageRouteSeries(stages);
 
   const desc =
     series.length === 0
-      ? 'No stage has finished yet, so there is no latency to draw.'
-      : `p95 latency in milliseconds per route after each finished stage. Stop limit ${fmtMs(limitMs)} ms. ` +
-        series.map((s) => `${s.route}: ${s.points.map((p) => `stage ${p.x + 1} ${fmtMs(p.y)} ms`).join(', ')}`).join('. ') +
+      ? 'No stage has finished yet, so there is nothing to draw.'
+      : `Response time in milliseconds per route after each finished stage. Stop limit ${fmtMs(limitMs)} ms. ` +
+        series
+          .map((s) => {
+            const name = routeName(s.route, routes);
+            return `${name}: ${s.points.map((p) => `stage ${p.x + 1} ${fmtMs(p.y)} ms`).join(', ')}`;
+          })
+          .join('. ') +
         '.';
 
   const xTicks = Array.from({ length: total }, (_, i) => ({
@@ -45,7 +54,7 @@ export const RouteChart = memo(function RouteChart({
   return (
     <LatencyLineChart
       series={series}
-      height={300}
+      height={344}
       topMargin={24}
       yFloor={limitMs}
       xPosition={(stage, pw, left) => left + (total === 1 ? pw / 2 : (pw * stage) / (total - 1))}
@@ -54,9 +63,9 @@ export const RouteChart = memo(function RouteChart({
       routes={routes}
       titleId="route-chart-title"
       descId="route-chart-desc"
-      title="p95 latency per route"
+      title="Response time per route"
       desc={desc}
-      emptyText="Latency appears here when stage 1 finishes."
+      emptyText="Response times appear here when stage 1 finishes."
       beforePaths={({ margin, plotWidth, y }) => (
         <>
           <line
@@ -69,7 +78,7 @@ export const RouteChart = memo(function RouteChart({
             y2={y(limitMs)}
           />
           <text className="fill-bad font-mono text-[11px] tabular-nums" x={margin.left + 8} y={y(limitMs) - 8}>
-            stop threshold {fmtMs(limitMs)} ms
+            stop limit {fmtMs(limitMs)} ms
           </text>
         </>
       )}
@@ -77,7 +86,7 @@ export const RouteChart = memo(function RouteChart({
         s.points.map((p) => (
           <circle
             key={p.x}
-            className={cn(isLead ? 'fill-accent-text' : 'fill-bar')}
+            className={cn(isLead ? 'fill-foreground' : 'fill-bar')}
             cx={layout.x(p.x)}
             cy={layout.y(p.y)}
             r={isLead ? 4 : 3}

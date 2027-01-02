@@ -10,6 +10,7 @@ import type { ProbeActionResult, ProbeVerdict } from '../../../../../src/k6/prob
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { CopyButton } from '../components/CopyButton.tsx';
 import { CornerTicks, DitherBanner, StageBand, TelemetryPanel } from '../components/studio/TelemetryFrame.tsx';
 import { ApiErrorText, Busy, StatusBadge, TableWrap } from '../components/ui.tsx';
 import { useApp } from '../context.tsx';
@@ -146,18 +147,29 @@ export function ProbePage({ id }: { id: string }) {
 
   return (
     <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-6">
-      <header className="grid gap-2">
-        <StageBand />
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className="m-0 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.034em] text-balance text-foreground focus-visible:outline-none max-[860px]:text-[1.75rem]"
-        >
-          Containment Probe
-        </h1>
-        <p className="m-0 max-w-[64ch] text-muted-foreground">
-          The probe runs inside the sandbox and tries to escape it. Each attempt should be blocked.
-        </p>
+      <header className="flex flex-col justify-between gap-4 min-[861px]:flex-row min-[861px]:items-end">
+        <div className="grid gap-2">
+          <StageBand />
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="m-0 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.034em] text-balance text-foreground focus-visible:outline-none max-[860px]:text-[1.75rem]"
+          >
+            Containment Probe
+          </h1>
+          <p className="m-0 max-w-[64ch] text-muted-foreground">
+            The probe runs inside the sandbox and tries to escape it. Each attempt should be blocked.
+          </p>
+        </div>
+        {state.kind === 'ready' && isProbeEnded(state.run.status) ? (
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <CopyButton text={() => window.location.href} what="link to this probe" label="Copy link" />
+            <Button render={<a href="#/probe" />} nativeButton={false} variant="secondary">
+              <RotateCcwIcon data-icon="inline-start" />
+              Run another probe
+            </Button>
+          </div>
+        ) : null}
       </header>
 
       <div className="grid grid-cols-1 items-start gap-6 min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
@@ -243,7 +255,7 @@ export function ProbePage({ id }: { id: string }) {
 
           <details className="group rounded-md border border-border bg-card p-5 sm:px-6" open>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-0.5 text-foreground focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-              <h2 className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">What each action does</h2>
+              <h2 className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">What each action does</h2>
               <ChevronDownIcon
                 className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
                 aria-hidden="true"
@@ -331,7 +343,7 @@ export function ProbeBody({
             </h2>
 
             <p className="m-0 flex flex-col gap-1">
-              <span className="font-mono text-[3.5rem] leading-none font-normal tracking-[-0.04em] tabular-nums min-[861px]:text-[4rem]">
+              <span className="font-display text-[3.5rem] leading-none font-semibold tracking-[-0.034em] tabular-nums min-[861px]:text-[4rem]">
                 {contained}/{PROBE_ACTIONS.length}
               </span>
               <span
@@ -354,7 +366,7 @@ export function ProbeBody({
                         ? 'destructive'
                         : 'warn'
                   }
-                  className={cn(wording.verdict === 'passed' && 'border-primary-foreground text-primary-foreground')}
+                  className={cn(wording.verdict === 'passed' && 'border-primary-foreground bg-transparent text-primary-foreground')}
                 >
                   {wording.badge}
                 </Badge>
@@ -376,7 +388,7 @@ export function ProbeBody({
 
           <TelemetryPanel ticks="bar" aria-labelledby="probe-actions-heading" className="bg-card">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="probe-actions-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+              <h2 id="probe-actions-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
                 Probe actions
               </h2>
               <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -385,25 +397,29 @@ export function ProbeBody({
             </div>
 
             <TableWrap label="Probe actions">
-              <table className="data-table w-full min-w-[600px]">
+              <table className="data-table data-table--stack w-full" role="table">
                 <caption className="sr-only">The five probe actions, in the order they run</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Action</th>
-                    <th scope="col">What it tried</th>
-                    <th scope="col" className="end">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">Action</th>
+                    <th scope="col" role="columnheader">What it tried</th>
+                    <th scope="col" role="columnheader" className="end">
                       Result
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {probeRows(result.classification).map((row) => (
-                    <tr key={row.id}>
-                      <th scope="row" className="font-medium text-foreground">
-                        <span className="font-mono text-xs text-muted-foreground">({row.id})</span> {row.label}
+                    <tr key={row.id} role="row">
+                      <th scope="row" role="rowheader" className="font-medium text-foreground">
+                        <span>
+                          <span className="font-mono text-xs text-muted-foreground">({row.id})</span> {row.label}
+                        </span>
                       </th>
-                      <td className="text-muted-foreground">{row.target}</td>
-                      <td className="end">
+                      <td role="cell" data-wide data-label="What it tried" className="text-muted-foreground">
+                        {row.target}
+                      </td>
+                      <td role="cell" data-wide data-label="Result" className="end">
                         <Badge variant={resultBadgeVariant(row.result)}>{row.badgeText}</Badge>
                       </td>
                     </tr>
@@ -417,7 +433,7 @@ export function ProbeBody({
 
       <TelemetryPanel ticks="bar" aria-labelledby="probe-events-heading" className="bg-card">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="probe-events-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+          <h2 id="probe-events-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
             Containment events
           </h2>
           <span className="font-mono text-xs text-muted-foreground">Oldest first, UTC</span>

@@ -355,7 +355,7 @@ describe('the stored plan is re-checked before any Sandbox starts', () => {
       },
     });
     await runToEnd(h);
-    expectNoSandbox(h, /does not match/);
+    expectNoSandbox(h, /no longer matches/);
     expect(h.ended).toEqual([{ runId: RUN_ID, status: 'failed' }]);
   });
 
@@ -379,7 +379,7 @@ describe('the stored plan is re-checked before any Sandbox starts', () => {
       },
     });
     await runToEnd(h);
-    expectNoSandbox(h, /no longer parses/);
+    expectNoSandbox(h, /no longer be read/);
   });
 
   test('a plan that no longer passes the Policy_Gate fails the Run', async () => {
@@ -394,7 +394,7 @@ describe('the stored plan is re-checked before any Sandbox starts', () => {
       },
     });
     await runToEnd(h);
-    expectNoSandbox(h, /Policy_Gate/);
+    expectNoSandbox(h, /no longer passes the checks/);
   });
 });
 
@@ -429,7 +429,7 @@ describe('a Stage error ends the Run as failed and keeps earlier Stages', () => 
 
   test.each([
     ['the executor throws', () => { throw new Error('docker exploded'); }, /Sandbox run failed: docker exploded/],
-    ['no summary is produced', () => ({ status: 'done', oomKilled: false, killed: false }) as StageRunResult, /k6 produced no summary/],
+    ['no summary is produced', () => ({ status: 'done', oomKilled: false, killed: false }) as StageRunResult, /returned no results/],
     ['the summary is not valid JSON', () => ({ status: 'done', summaryJson: '{nope', oomKilled: false, killed: false }) as StageRunResult, /not valid JSON/],
     ['the summary reports zero requests', () => ({ status: 'done', summaryJson: summaryJson({ p95: 1, count: 0 }), oomKilled: false, killed: false }) as StageRunResult, /0 requests/],
   ])('%s: the first Stage errors and the Run fails', async (_label, run, reason) => {
@@ -447,7 +447,7 @@ describe('a Stage error ends the Run as failed and keeps earlier Stages', () => 
     const h = setup({ openRun: async () => { throw new Error('no network'); } });
     await runToEnd(h);
     expect(h.status()).toBe('failed');
-    expect(h.store.getRun(RUN_ID)?.statusReason).toContain('The Sandbox network could not be created');
+    expect(h.store.getRun(RUN_ID)?.statusReason).toContain('The sandbox network could not be created');
     expect(h.calls).toHaveLength(0);
     expect(h.closed).toEqual([RUN_ID]);
     expect(h.ended).toHaveLength(1);
@@ -618,7 +618,7 @@ describe('a stop is never overwritten by a later result', () => {
     gate.resolve(done());
     await h.controller.whenDone(RUN_ID);
     expect(h.status()).toBe('timed_out');
-    expect(h.store.getStage(RUN_ID, 0)?.errorReason).toContain('timed out');
+    expect(h.store.getStage(RUN_ID, 0)?.errorReason).toContain('ran out of time');
     expect(h.calls).toHaveLength(1);
   });
 });
@@ -765,7 +765,7 @@ describe('own-site execution target', () => {
     h.store.createRun({ id: RUN_ID, kind: 'run', planHash: hash, runtime: 'runsc', startedAt: 1, visibility: 'private' });
     await runToEnd(h);
     expect(h.status()).toBe('failed');
-    expect(h.store.getRun(RUN_ID)?.statusReason).toContain('The verified origin changed before the run started.');
+    expect(h.store.getRun(RUN_ID)?.statusReason).toContain('Your verified site changed before the run started.');
     expect(h.opened).toEqual([]);
   });
 

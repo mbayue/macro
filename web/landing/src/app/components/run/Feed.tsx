@@ -6,9 +6,11 @@
 import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type { DecisionView, StageView } from '../../../../../../src/api-types.ts';
-import { fmtMs, fmtPct } from '../../../../../../src/run/format.ts';
+import { fmtPct } from '../../../../../../src/run/format.ts';
+import { fmtGrouped, fmtMs } from '../../lib/format.ts';
 import { AI_WITHHELD_NOTE } from '../../lib/report-view.ts';
 import { containmentLabel, type ContainmentEntry, formatClock, isWarnContainment } from '../../lib/run-view.ts';
+import { plainReason } from './report-tabs.ts';
 import { TelemetryPanel } from '../studio/TelemetryFrame.tsx';
 
 type Item =
@@ -61,7 +63,7 @@ export const Feed = memo(function Feed({
     <TelemetryPanel
       ticks="bar"
       aria-labelledby="feed-title"
-      className="max-h-[360px] grid-rows-[auto_minmax(0,1fr)] min-[1180px]:max-h-[440px]"
+      className="max-h-[360px] min-[1180px]:h-0 min-[1180px]:max-h-none min-[1180px]:min-h-full"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
         <h2 id="feed-title" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
@@ -74,7 +76,11 @@ export const Feed = memo(function Feed({
           Nothing has happened yet. The first sandbox is being prepared.
         </p>
       ) : (
-        <ol className="m-0 flex list-none flex-col divide-y divide-border overflow-y-auto p-0 pr-1">
+        <ol
+          className="m-0 flex list-none flex-col divide-y divide-border overflow-y-auto rounded-sm p-0 pr-1 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-ring"
+          tabIndex={0}
+          aria-labelledby="feed-title"
+        >
           {list.map((it, n) => {
             switch (it.kind) {
               case 'stage-start':
@@ -83,7 +89,7 @@ export const Feed = memo(function Feed({
                     <Time ts={it.ts} />
                     <p className="m-0 text-foreground">
                       <strong className="font-medium">{of(it.stage)} started</strong> with{' '}
-                      <span className="font-mono tabular-nums">{it.stage.vus}</span> virtual users for{' '}
+                      <span className="font-mono tabular-nums">{fmtGrouped(it.stage.vus)}</span> users for{' '}
                       <span className="font-mono tabular-nums">{it.stage.durationSec}</span> s.
                     </p>
                   </li>
@@ -103,11 +109,11 @@ export const Feed = memo(function Feed({
                     </p>
                     {it.stage.status === 'error' ? (
                       <p className="m-0 text-xs text-muted-foreground">
-                        {it.stage.errorReason ?? 'No reason was recorded.'}
+                        {it.stage.errorReason === null ? 'No reason was recorded.' : plainReason(it.stage.errorReason)}
                       </p>
                     ) : m ? (
                       <p className="m-0 font-mono text-xs text-muted-foreground tabular-nums">
-                        p95 {fmtMs(m.p95)} ms, errors {fmtPct(m.errorRatePct)}
+                        Response time {fmtMs(m.p95)} ms, errors {fmtPct(m.errorRatePct)}
                       </p>
                     ) : null}
                   </li>
@@ -127,10 +133,10 @@ export const Feed = memo(function Feed({
                         {it.decision.decision}
                       </Badge>
                       <span className="text-xs text-muted-foreground">
-                        {it.decision.source === 'agent' ? 'supervisor (AI)' : 'fixed fallback rule'}
+                        {it.decision.source === 'agent' ? 'supervisor (AI)' : 'fixed rule'}
                       </span>
                     </p>
-                    <p className="m-0 max-w-[72ch] text-xs text-muted-foreground">{it.decision.reason}</p>
+                    <p className="m-0 max-w-[72ch] text-xs text-muted-foreground">{plainReason(it.decision.reason)}</p>
                     {it.decision.reasonWithheld ? (
                       <div>
                         <Badge variant="warn">{AI_WITHHELD_NOTE}</Badge>

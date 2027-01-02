@@ -61,6 +61,9 @@ export function DesktopRail() {
   const { state, actions } = useShell();
   const navItems = useNavItems();
   const collapsed = state.railCollapsed;
+  // In the Test Studio the green belongs to the next step on the screen, not to a button that leads here.
+  const onStudio = state.route.view === 'new';
+  const newTestTone = onStudio ? 'border-white/16 bg-white/8 text-rail-ink hover:bg-white/12' : '';
 
   const onNewTestClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainLeftClick(e)) return;
@@ -88,14 +91,14 @@ export function DesktopRail() {
               render={
                 <a
                   href="#/"
-                  aria-label="Macro — Test Studio"
+                  aria-label="Macro, Test Studio"
                   className="inline-flex size-10 items-center justify-center rounded-md no-underline hover:bg-white/8 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-primary"
                 />
               }
             >
               <BrandMark surface="rail" />
             </TooltipTrigger>
-            <TooltipContent side="right">Macro — Test Studio</TooltipContent>
+            <TooltipContent side="right">Macro, Test Studio</TooltipContent>
           </Tooltip>
         ) : (
           <>
@@ -115,7 +118,7 @@ export function DesktopRail() {
                     variant="ghost"
                     size="icon-sm"
                     onClick={actions.toggleRailCollapsed}
-                    aria-label="Collapse navigation rail"
+                    aria-label="Collapse menu"
                     aria-expanded={true}
                     className="text-rail-muted hover:bg-white/8 hover:text-rail-ink aria-expanded:bg-transparent aria-expanded:text-rail-muted aria-expanded:hover:bg-white/8 aria-expanded:hover:text-rail-ink focus-visible:outline-primary"
                   />
@@ -123,7 +126,7 @@ export function DesktopRail() {
               >
                 <PanelLeftCloseIcon />
               </TooltipTrigger>
-              <TooltipContent side="right">Collapse rail</TooltipContent>
+              <TooltipContent side="right">Collapse menu</TooltipContent>
             </Tooltip>
           </>
         )}
@@ -139,7 +142,7 @@ export function DesktopRail() {
                   variant="ghost"
                   size="icon-sm"
                   onClick={actions.toggleRailCollapsed}
-                  aria-label="Expand navigation rail"
+                  aria-label="Expand menu"
                   aria-expanded={false}
                   className="text-rail-muted hover:bg-white/8 hover:text-rail-ink focus-visible:outline-primary"
                 />
@@ -147,7 +150,7 @@ export function DesktopRail() {
             >
               <PanelLeftOpenIcon />
             </TooltipTrigger>
-            <TooltipContent side="right">Expand rail</TooltipContent>
+            <TooltipContent side="right">Expand menu</TooltipContent>
           </Tooltip>
         </div>
       ) : null}
@@ -161,7 +164,7 @@ export function DesktopRail() {
                   href="#/"
                   aria-label="New test"
                   onClick={onNewTestClick}
-                  className={cn(buttonVariants({ variant: 'default', size: 'icon' }), 'focus-visible:outline-primary')}
+                  className={cn(buttonVariants({ variant: 'default', size: 'icon' }), 'focus-visible:outline-primary', newTestTone)}
                 />
               }
             >
@@ -174,7 +177,7 @@ export function DesktopRail() {
             render={<a href="#/" onClick={onNewTestClick} />}
             nativeButton={false}
             variant="default"
-            className="w-full justify-start focus-visible:outline-primary"
+            className={cn('w-full justify-start focus-visible:outline-primary', newTestTone)}
           >
             <PlusIcon data-icon="inline-start" />
             New test
@@ -337,7 +340,7 @@ export function MobileTopBar() {
                 <span>Macro</span>
               </SheetTitle>
               <SheetDescription className="sr-only">
-                Workspace navigation, active target status, theme toggle, and account controls.
+                Screens, the site you test, theme and account.
               </SheetDescription>
             </SheetHeader>
 
@@ -386,12 +389,12 @@ export function MobileTopBar() {
 
               <div className="flex flex-col gap-2 rounded-md border border-border bg-background p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">Active target</span>
+                  <span className="text-xs text-muted-foreground">Site to test</span>
                   <Badge variant={state.target.kind === 'verified' ? 'ok' : 'outline'}>
                     {state.target.badgeLabel}
                   </Badge>
                 </div>
-                <p className="truncate font-mono text-xs text-foreground">{state.target.host ?? 'Demo Target'}</p>
+                <p className="truncate font-mono text-xs text-foreground">{state.target.host ?? 'Demo shop'}</p>
                 {state.target.pendingHost !== null ? (
                   <a
                     href="#/domains"

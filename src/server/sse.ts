@@ -32,7 +32,7 @@ export function createSseHandler(ctx: ServerContext, sseCfg: SseConfig): Handler
 
     const ipCount = activeSseByIp.get(ip) ?? 0;
     if (activeSseTotal >= sseCfg.maxTotal || ipCount >= sseCfg.maxPerIp) {
-      return apiError(429, 'rate_limited', 'Too many open event streams. Try again in a moment.');
+      return apiError(429, 'rate_limited', 'Too many live pages are open. Try again in a moment.');
     }
 
     server?.timeout(req, 0);

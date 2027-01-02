@@ -38,7 +38,7 @@ export const STATUS_FILTER_OPTIONS: readonly { value: RunsStatusFilter; label: s
   { value: 'all', label: 'All' },
   { value: 'completed', label: 'Completed' },
   { value: 'running', label: 'Running' },
-  { value: 'stopped_halted', label: 'Stopped / Halted' },
+  { value: 'stopped_halted', label: 'Stopped' },
   { value: 'failed', label: 'Failed' },
 ];
 

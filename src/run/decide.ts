@@ -22,8 +22,8 @@ export type Applied =
     };
 
 const FALLBACK_REASONS: Record<FallbackReasonKind, string> = {
-  no_valid_decision: 'No valid Supervisor_Agent decision was received; the Stage_Verdict was applied alone.',
-  fail_override: 'The Stage_Verdict was fail, which overrode the Supervisor_Agent decision to continue.',
+  no_valid_decision: 'The supervisor (AI) gave no usable answer, so the stage result alone decided.',
+  fail_override: 'The stage failed, so the run stopped even though the supervisor (AI) said to continue.',
 };
 
 export function fallbackReason(kind: FallbackReasonKind): string {

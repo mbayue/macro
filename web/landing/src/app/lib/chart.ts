@@ -11,7 +11,8 @@
  * All geometry is computed in `buildChartGeometry` (pure, no DOM).
  */
 import type { CapacityReport } from '../../../../../src/report/build.ts';
-import { fmtCount, fmtMs, fmtPct, roundHalfAway } from '../../../../../src/run/format.ts';
+import { fmtPct, roundHalfAway } from '../../../../../src/run/format.ts';
+import { fmtCount, fmtMs } from './format.ts';
 
 // ------------------------------------------------------------ input ----
 
@@ -184,7 +185,7 @@ export function buildChartGeometry(input: ChartInput): ChartGeometry {
     points.push({ position: s.position, cx, cy: yLeft(s.p95Ms) });
     const top = yRight(s.errorRatePct);
     bars.push({ position: s.position, x: r2(cx - barWidth / 2), y: top, width: barWidth, height: r2(baseY - top) });
-    xLabels.push({ x: cx, stage: `Stage ${s.position}`, vus: `${fmtCount(s.vus)} VUs` });
+    xLabels.push({ x: cx, stage: `Stage ${s.position}`, vus: `${fmtCount(s.vus)} users` });
   });
 
   const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx} ${p.cy}`).join(' ');
@@ -211,14 +212,14 @@ export function buildChartGeometry(input: ChartInput): ChartGeometry {
 /** Plain-text summary used for the SVG `<desc>`. Built from stored metrics only. */
 export function chartDescription(input: ChartInput): string {
   const { stages, thresholds } = input;
-  if (stages.length === 0) return 'No Stage has metrics.';
+  if (stages.length === 0) return 'No stage was measured.';
   const parts = stages.map(
     (s) =>
-      `Stage ${s.position} (${fmtCount(s.vus)} VUs): p95 latency ${fmtMs(s.p95Ms)} ms, error rate ${fmtPct(s.errorRatePct)}`,
+      `Stage ${s.position} (${fmtCount(s.vus)} users): response time ${fmtMs(s.p95Ms)} ms, error rate ${fmtPct(s.errorRatePct)}`,
   );
   return (
-    `p95 latency line on the left axis in milliseconds, error rate bars on the right axis in percent. ` +
-    `The p95 limit is ${fmtMs(thresholds.p95Ms)} ms and the error rate limit is ${fmtPct(thresholds.errorRatePct)}. ` +
+    `Response time line on the left axis in milliseconds, error rate bars on the right axis in percent. ` +
+    `The response time limit is ${fmtMs(thresholds.p95Ms)} ms and the error rate limit is ${fmtPct(thresholds.errorRatePct)}. ` +
     `${parts.join('. ')}.`
   );
 }

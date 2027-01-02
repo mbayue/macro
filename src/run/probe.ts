@@ -17,7 +17,7 @@ import type { RunExecutor } from './controller.ts';
 
 export const PROBE_STAGE_IDX = 1;
 export const PROBE_DURATION_SEC = 1;
-export const PROBE_INFRA_REASON = 'The Sandbox or its network could not be created, so the probe did not run.';
+export const PROBE_INFRA_REASON = 'The sandbox or its network could not be created, so the probe did not run.';
 export const PROBE_SCRIPT_REASON = 'The probe script could not be loaded.';
 
 export interface ProbeControllerDeps {

@@ -22,8 +22,8 @@ describe('home page limits & open FAQ', () => {
 
     const table = decode((await select(home, `${LIMITS} table`))[0]?.text ?? '');
     expect(table).toContain('yue.macro.my.id');
-    expect(table).toContain('1 verified HTTPS origin');
-    expect(table).toContain('Domain Connect, DNS TXT, or /.well-known/');
+    expect(table).toContain('One HTTPS site you own');
+    expect(table).toContain('A DNS TXT record, or a small file on the site');
   });
 
   test('renders 4 open product-specific FAQs in a separate section#vd-faq without an accordion', async () => {
@@ -34,9 +34,9 @@ describe('home page limits & open FAQ', () => {
     expect(faq.length).toBe(4);
     expect((await select(home, `${FAQ} details`)).length).toBe(0);
     expect(faq.map((h) => decode(h.text))).toEqual([
-      'How do you prove Macro cannot be pointed at someone else\u2019s site?',
-      'What stops the AI from inventing numbers in the Capacity Report?',
-      'When does Hybrid Inference run on-device versus in the cloud?',
+      'Can someone use Macro against a site that is not theirs?',
+      'Can the AI make up numbers?',
+      'Does the AI run on my device or in the cloud?',
       'Do I need an account or credit card to try it?',
     ]);
   });

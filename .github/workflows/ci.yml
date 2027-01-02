@@ -26,6 +26,19 @@ jobs:
       - run: bun run check
       - run: bun run build:web
 
+  ui:
+    name: layout and accessibility checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build:web
+      # Offline fixtures (scripts/ui): 15 screens at 1440 and 390 px in both themes and at 870 px, axe-core and overflow checks.
+      - run: bun run test:ui
+
   vm:
     name: real-docker containment tests
     runs-on: ubuntu-latest

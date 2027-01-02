@@ -1,5 +1,21 @@
 # Macro
 
+These are the names for code, docs and discussion. On screen, explain instead of naming where a visitor would not know the word:
+
+| Here and in code | On screen |
+| --- | --- |
+| Virtual users, VUs | users |
+| p95 latency | response time, explained once per screen as the time 95% of requests stayed under |
+| First degraded route | First route over a limit |
+| Stop thresholds | stop limits |
+| `halted` | stopped early |
+| Demo Target, Own Site | Demo shop, Your own site |
+| On-Device Model, Cloud Fallback | AI on your device, AI in the cloud |
+| Route ids of the demo shop (`store_home`) | Home page, Catalog, … (`web/landing/src/app/lib/route-names.ts`) |
+| `1500 ms` in on-screen report copy | 1,500 ms (stored reports, exports and prompts keep plain digits) |
+
+Two functions write the sentences: `violationText` (`web/landing/src/app/lib/policy-words.ts`) for policy gate violations, and `plainReason` (`web/landing/src/app/components/run/report-tabs.ts`) for stored status reasons and AI text.
+
 Macro turns a plain-English traffic description into a safe, policy-gated load test and capacity report.
 
 ## Core Load Testing
@@ -101,8 +117,12 @@ The `Ctrl/Cmd+K` menu that jumps to app routes and recent runs and runs a few gl
 _Avoid_: Command palette, search, spotlight
 
 **Top Context Bar**:
-The sticky workspace header displaying the active target host and `Demo` / `Verified` badge, desktop `/api/quota` counters, Quick Jump trigger, theme toggle, and account menu.
+The sticky desktop bar (from `861px`) displaying the screen name, the next test's target host and `Demo` / `Verified` badge on screens that start a test (not on a run, comparison or probe), `/api/quota` counters, Quick Jump trigger, theme toggle, and account link.
 _Avoid_: Navbar, toolbar
+
+**Load Deck**:
+The drawing of a plan or run as a bridge load test: each stage's virtual users stand as blocks on a deck that sinks by the measured p95 latency, against the dashed stop limit.
+_Avoid_: Stage chart, bar chart, bridge graph
 
 **KPI Strip**:
 The compact single-line telemetry summary anchored above tabs when scrolling past the full Capacity Report signature tiles or viewing secondary tabs, preserving source stage and limit notes.

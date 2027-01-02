@@ -13,7 +13,7 @@ export function LimitsFaq() {
             <div>
               <h2 className="lp-h2">Free while in early access</h2>
               <p className="lp-lead mt-3">
-                Run the MIT-licensed code on your own server, or use the hosted app at zero cost on the Demo Target and one verified Own Site.
+                Use the hosted app at no cost on our demo shop and on one site of your own, or run the open-source code on your own server.
               </p>
             </div>
           </div>
@@ -33,7 +33,7 @@ export function LimitsFaq() {
                   <span className="lp-meta-note">~2 cents / run</span>
                 </div>
                 <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-                  Run your own copy and pay only your server and inference costs (about 2 cents per run).
+                  Run your own copy and pay only for your server and the AI calls, about 2 cents per run.
                 </p>
               </div>
               <a
@@ -57,10 +57,10 @@ export function LimitsFaq() {
                 </div>
                 <div className="lp-plan-price mt-3">
                   <span className="lp-kpi-val lp-mono">$0</span>
-                  <span className="lp-meta-note">Demo + 1 Own Site</span>
+                  <span className="lp-meta-note">Demo shop + 1 site</span>
                 </div>
                 <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-                  Test yue.macro.my.id signed out, or sign in to verify one Own Site for private runs.
+                  Test the demo shop without signing in, or sign in and verify one site of your own for private runs.
                 </p>
               </div>
               <a className="lp-btn lp-btn-ink lp-btn-compact mt-5" href="/app/">
@@ -71,35 +71,34 @@ export function LimitsFaq() {
 
           <div className="lp-subpanel lp-limits-panel mt-4" data-reveal data-i="2">
             <div className="lp-subpanel-head">
-              <span>Access modes and verification limits</span>
+              <span>What you can test</span>
             </div>
-            <div className="lp-table-wrap">
-              <table className="lp-table">
-                <thead>
-                  <tr>
-                    <th>Mode</th>
-                    <th>Target</th>
-                    <th>Verification</th>
+            {/* Explicit roles: phones lay the rows out as blocks, which would drop the table semantics. */}
+            <table className="lp-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Site</th>
+                  <th role="columnheader">Address</th>
+                  <th role="columnheader">Proof that it is yours</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {FREE_LIMITS.map((row) => (
+                  <tr key={row.mode} role="row">
+                    <td role="cell">
+                      <span className="lp-mode-cell">
+                        <strong>{row.mode}</strong>
+                        <span className="lp-tag">{row.access}</span>
+                      </span>
+                    </td>
+                    <td role="cell">
+                      <span className="lp-num-chip">{row.target}</span>
+                    </td>
+                    <td role="cell">{row.verification}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {FREE_LIMITS.map((row) => (
-                    <tr key={row.mode}>
-                      <td>
-                        <span className="lp-mode-cell">
-                          <strong>{row.mode}</strong>
-                          <span className="lp-tag">{row.access}</span>
-                        </span>
-                      </td>
-                      <td>
-                        <span className="lp-num-chip">{row.target}</span>
-                      </td>
-                      <td>{row.verification}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -110,7 +109,7 @@ export function LimitsFaq() {
             <div>
               <h2 className="lp-h2">Frequently asked questions</h2>
               <p className="lp-lead mt-3">
-                How target verification, Number Guard, and Hybrid Inference work in practice.
+                Who can be tested, what the AI does, and what it costs.
               </p>
             </div>
           </div>

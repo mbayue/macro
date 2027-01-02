@@ -52,7 +52,7 @@ describe('Property 15: Decision application', () => {
 
 describe('fixed fallback reasons (8.8)', () => {
   test('the two fallback texts are distinct and name their cause', () => {
-    expect(fallbackReason('no_valid_decision')).toContain('No valid Supervisor_Agent decision');
+    expect(fallbackReason('no_valid_decision')).toContain('The supervisor (AI) gave no usable answer');
     expect(fallbackReason('fail_override')).toContain('fail');
     expect(fallbackReason('fail_override')).not.toBe(fallbackReason('no_valid_decision'));
   });

@@ -2,40 +2,86 @@
  * Inline own-site verification: start a token, show DNS + well-known instructions, check, or clear.
  */
 import { type Ref, useEffect, useId, useReducer, useRef, useState } from 'react';
-import { ArrowRightIcon, CheckIcon, CloudIcon, CopyIcon, ExternalLinkIcon, ZapIcon } from 'lucide-react';
+import { ArrowRightIcon, CloudIcon, ExternalLinkIcon, ZapIcon } from 'lucide-react';
 import type { VerifyStartResponse } from '../../../../../src/api-types.ts';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { getVerifyPending, postVerifyCancel, postVerifyCheck, postVerifyClear, postVerifyStart } from '../lib/auth-api.ts';
 import { useApp } from '../context.tsx';
+import { CopyButton } from './CopyButton.tsx';
 import { AlertRegion, Busy, ConfirmButton } from './ui.tsx';
 import { TelemetryPanel } from './studio/TelemetryFrame.tsx';
 
-function CopyButton({ text, onAnnounce }: { text: string; onAnnounce?: ((msg: string) => void) | undefined }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      onAnnounce?.('Copied to clipboard.');
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      onAnnounce?.('Could not copy to clipboard.');
-    }
-  };
+type ProofMethod = 'dns' | 'file';
+
+function ProofRow({ label, value, what }: { label: string; value: string; what: string }) {
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="icon-xs"
-      className="shrink-0 border-bar-hover bg-background"
-      onClick={() => void copy()}
-      title={copied ? 'Copied to clipboard' : 'Copy to clipboard'}
-      aria-label={copied ? 'Copied to clipboard' : 'Copy to clipboard'}
-    >
-      {copied ? <CheckIcon /> : <CopyIcon />}
-    </Button>
+    <div className="grid gap-1">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <div className="flex items-center justify-between gap-2 rounded-md border border-bar bg-surface px-3 py-1.5">
+        <code className="min-w-0 flex-1 font-mono text-xs break-all text-foreground select-all" translate="no">
+          {value}
+        </code>
+        <CopyButton text={value} what={what} />
+      </div>
+    </div>
+  );
+}
+
+/** The two ways to prove control of a site. Only one is needed, so only one is on screen. */
+export function ProofSteps({ pending }: { pending: VerifyStartResponse }) {
+  const [method, setMethod] = useState<ProofMethod>('dns');
+  const name = useId();
+  const options: readonly { id: ProofMethod; label: string; hint: string }[] = [
+    { id: 'dns', label: 'DNS record', hint: 'Best if you manage the domain' },
+    { id: 'file', label: 'File on the site', hint: 'Best if you deploy the site' },
+  ];
+  return (
+    <div className="flex flex-col gap-3.5">
+      <fieldset className="m-0 grid gap-2 border-0 p-0 sm:grid-cols-2">
+        <legend className="mb-2 p-0 text-sm font-medium text-foreground">Choose one way to prove it</legend>
+        {options.map((o) => (
+          <label
+            key={o.id}
+            className={cn(
+              'flex min-h-11 cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2.5 has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-offset-[2px] has-[input:focus-visible]:outline-ring',
+              method === o.id ? 'border-foreground bg-secondary' : 'border-bar bg-surface hover:border-bar-hover',
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.id}
+              checked={method === o.id}
+              onChange={() => setMethod(o.id)}
+              className="mt-0.5 size-4 accent-[var(--accent-text)] outline-none"
+            />
+            <span className="grid gap-0.5">
+              <span className="text-sm font-medium text-foreground">{o.label}</span>
+              <span className="text-xs text-muted-foreground">{o.hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      {method === 'dns' ? (
+        <div className="grid gap-3">
+          <p className="m-0 text-sm text-muted-foreground">
+            Add a <span className="text-foreground">TXT</span> record with this name and value at your DNS provider. New records can take
+            a few minutes to show up.
+          </p>
+          <ProofRow label="Name" value={pending.txtName} what="record name" />
+          <ProofRow label="Value" value={pending.txtValue} what="record value" />
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          <p className="m-0 text-sm text-muted-foreground">Serve a plain text file at this address, with this one line in it.</p>
+          <ProofRow label="Address" value={pending.wellKnownUrl} what="file address" />
+          <ProofRow label="File contents" value={pending.token} what="file contents" />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -68,7 +114,7 @@ function VerifyHostForm({
     <form onSubmit={onSubmit} noValidate className={cn('flex flex-col gap-3', className)}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={inputId} className="text-xs font-medium text-muted-foreground">
-          Host or https origin
+          Site address
         </label>
         <input
           ref={inputRef}
@@ -286,7 +332,7 @@ export function VerifyPanel({
     if (flow.kind !== 'idle') return;
     const trimmed = host.trim();
     if (trimmed === '') {
-      const msg = 'Enter a host or https origin.';
+      const msg = 'Enter the address of your site, for example shop.example.com.';
       dispatch({ type: 'validation_error', message: msg });
       announce(msg);
       hostInput.current?.focus();
@@ -301,7 +347,7 @@ export function VerifyPanel({
     }
     dispatch({ type: 'start_ok', pending: res.data });
     await refreshMe();
-    announce('Verification token ready. Add the DNS record or well-known file, then check.');
+    announce('Your text is ready. Add the DNS record or the file, then check.');
   }
 
   async function onCheck() {
@@ -332,7 +378,7 @@ export function VerifyPanel({
     dispatch({ type: 'cancel_ok' });
     setHost('');
     await refreshMe();
-    announce('Verification reset. The previous token will no longer work.');
+    announce('Started over. The previous text no longer works.');
   }
 
   async function onClear() {
@@ -362,11 +408,11 @@ export function VerifyPanel({
     return (
       <TelemetryPanel ticks="bar" aria-labelledby="verify-panel-heading" className="bg-background">
         <div className="flex flex-col gap-1">
-          <h3 id="verify-panel-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+          <h2 id="verify-panel-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
             Verified domain
-          </h3>
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Your account is limited to one verified HTTPS origin at a time. Remove this domain first if you want to verify a different one.
+            Your account can hold one verified site at a time. Remove this one first if you want to verify another.
           </p>
         </div>
 
@@ -405,12 +451,13 @@ export function VerifyPanel({
   return (
     <TelemetryPanel ticks="bar" aria-labelledby="verify-panel-heading" className="bg-background">
       <div className="flex flex-col gap-1">
-        <h3 id="verify-panel-heading" className="m-0 font-sans text-[1.0625rem] font-medium text-foreground">
+        <h2 id="verify-panel-heading" className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground">
           Verify your site
-        </h3>
+        </h2>
         <p id={verifyHelpId} className="text-sm text-muted-foreground">
-          Macro needs proof you control one HTTPS origin. Add either a DNS TXT record or a{' '}
-          <code className="font-mono text-[0.92em] text-foreground">/.well-known/macro-site-verification</code> file with the token below, then check.
+          {pending === null
+            ? 'Enter the address of the site. Macro then gives you a short text to publish on it, which proves you control it.'
+            : 'Publish the text below on your domain or your site, then check. This page keeps your place if you leave.'}
         </p>
       </div>
 
@@ -439,7 +486,7 @@ export function VerifyPanel({
                   <ZapIcon aria-hidden="true" />
                   {pending.domainConnectProviderName
                     ? `${pending.domainConnectProviderName} detected`
-                    : 'Domain Connect ready'}
+                    : 'Your DNS provider can add it for you'}
                 </Badge>
                 <Button
                   render={
@@ -449,13 +496,13 @@ export function VerifyPanel({
                   variant="default"
                   size="sm"
                 >
-                  Auto-configure DNS
+                  Add the record for me
                   <span className="sr-only"> (opens in new tab)</span>
-                  <ExternalLinkIcon data-icon="inline-end" />
+                  <ExternalLinkIcon data-icon="inline-end" aria-hidden="true" />
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Your DNS provider supports Domain Connect. Authorize Macro to provision the verification TXT record automatically in one click.
+                Your DNS provider can add the TXT record for you. Approve it there, then come back here.
               </p>
             </div>
           ) : pending.isCloudflare ? (
@@ -480,7 +527,7 @@ export function VerifyPanel({
                 >
                   Open Cloudflare DNS
                   <span className="sr-only"> (opens in new tab)</span>
-                  <ExternalLinkIcon data-icon="inline-end" />
+                  <ExternalLinkIcon data-icon="inline-end" aria-hidden="true" />
                 </Button>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -497,35 +544,18 @@ export function VerifyPanel({
                 size="sm"
                 onClick={() => dispatch({ type: 'toggle_manual' })}
               >
-                {showManual ? 'Hide manual DNS records' : 'Or configure DNS records manually'}
+                {showManual ? 'Hide the manual steps' : 'Or add the record yourself'}
               </Button>
             </div>
           ) : null}
 
           {showManual || !pending.domainConnectUrl ? (
-            <div className="grid gap-2.5">
-              {[
-                { label: 'DNS TXT name', value: pending.txtName },
-                { label: 'DNS TXT value', value: pending.txtValue },
-                { label: 'Well-known URL', value: pending.wellKnownUrl },
-                { label: 'File body', value: pending.token },
-              ].map((record) => (
-                <div key={record.label} className="grid gap-1">
-                  <span className="text-xs font-medium text-muted-foreground">{record.label}</span>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-bar-hover bg-secondary px-2.5 py-1.5">
-                    <code className="min-w-0 flex-1 font-mono text-xs break-all text-foreground select-all" translate="no">
-                      {record.value}
-                    </code>
-                    <CopyButton text={record.value} onAnnounce={announce} />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ProofSteps pending={pending} />
           ) : null}
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Button type="button" disabled={busy !== null} onClick={() => void onCheck()}>
-              {busy === 'check' ? <Busy>Checking…</Busy> : 'Check my proof'}
+              {busy === 'check' ? <Busy>Checking…</Busy> : 'Check now'}
             </Button>
             {busy === 'cancel' ? (
               <Button type="button" variant="secondary" disabled>
@@ -534,7 +564,7 @@ export function VerifyPanel({
             ) : (
               <ConfirmButton
                 label="Start over"
-                confirmLabel="Reset token"
+                confirmLabel="Yes, start over"
                 cancelLabel="Keep"
                 className={buttonVariants({ variant: 'secondary' })}
                 confirmClassName={buttonVariants({ variant: 'destructive' })}

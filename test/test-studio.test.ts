@@ -220,7 +220,7 @@ describe('resolveGateStatus', () => {
     const parseErr = resolveGateStatus(makePlanResponse({ parseError: { reason: 'Bad JSON' } }));
     expect(parseErr.state).toBe('parse_error');
     expect(parseErr.tone).toBe('bad');
-    expect(parseErr.label).toBe('Not approvable');
+    expect(parseErr.label).toBe('Cannot be approved');
 
     const noPlan = resolveGateStatus(makePlanResponse({ plan: null, planText: null }));
     expect(noPlan.state).toBe('no_plan');
@@ -236,12 +236,12 @@ describe('resolveGateStatus', () => {
     );
     expect(rejected.state).toBe('rejected');
     expect(rejected.tone).toBe('bad');
-    expect(rejected.label).toBe('Rejected by the policy gate');
+    expect(rejected.label).toBe('Breaks the rules');
 
     const accepted = resolveGateStatus(makePlanResponse());
     expect(accepted.state).toBe('accepted');
     expect(accepted.tone).toBe('ok');
-    expect(accepted.label).toBe('Passed the policy gate');
+    expect(accepted.label).toBe('Passed every check');
 
     const missingGate = resolveGateStatus(makePlanResponse({ gate: null }));
     expect(missingGate.state).toBe('missing_gate');
@@ -357,6 +357,12 @@ describe('TrafficComposer draft button', () => {
     expect(draftButton(render({ busy: 'planning' }))).toContain(' disabled="');
     expect(draftButton(render({ busy: 'approving' }))).toContain(' disabled="');
   });
+
+  test('tells assistive technology its keyboard shortcut; the printed keys are hidden from it', () => {
+    const html = render({});
+    expect(draftButton(html)).toContain('aria-keyshortcuts="Control+Enter"');
+    expect(draftButton(html)).toContain('title="Ctrl+Enter"');
+  });
 });
 describe('TargetPicker verified own site', () => {
   function render(overrides: Partial<TargetPickerProps>): string {
@@ -436,9 +442,10 @@ describe('DemoBaselinePanel', () => {
         },
       }),
     );
-    expect(html).toContain('30-day demo baseline');
-    expect(html).toContain('Observed across public demo runs over the last 30 days.');
-    expect(html).toContain('store_home');
+    expect(html).toContain('The demo shop, last 30 days');
+    expect(html).toContain('Average response time and errors across public demo runs.');
+    expect(html).toContain('Home page');
+    expect(html).not.toContain('store_home');
     expect(html).toContain('42 ms');
     expect(html).toContain('0.0% err');
     expect(html).toContain('steady');
@@ -450,8 +457,28 @@ describe('DemoBaselinePanel', () => {
     expect(html).toContain('degraded');
     expect(html).toContain('font-mono');
     expect(html).toContain('tabular-nums');
+    // The spiky explanation belongs to a route on screen; here it is one of the six shown.
+    expect(html).toContain('Spiky means the slowest request took at least five times the average.');
     expect(html).not.toContain('r7_overflow');
     expect(html).not.toContain('style=');
+  });
+
+  test('does not explain "spiky" when only a hidden route is spiky', () => {
+    const steady = (route: string) => ({ route, avgMs: 10, maxMs: 20, errors: 0, errorRatePct: 0, requests: 10, status: 'steady' as const });
+    const html = renderToStaticMarkup(
+      createElement(DemoBaselinePanel, {
+        demoTrends: {
+          available: true,
+          windowDays: 30,
+          routes: [...['a', 'b', 'c', 'd', 'e', 'f'].map(steady), { ...steady('overflow'), status: 'spiky' as const }],
+        },
+      }),
+    );
+    expect(html).toContain('Average response time and errors across public demo runs.');
+    expect(html).not.toContain('Spiky means');
+    // The seventh route is beyond the six shown, so neither its name nor a spiky badge is rendered.
+    expect(html).not.toContain('>overflow</dt>');
+    expect(html).not.toContain('>spiky</span>');
   });
 });
 
@@ -469,7 +496,7 @@ describe('useFirebaseStudioFeed', () => {
       {
         runId: 'run_abc',
         label: 'View sample report',
-        summary: 'Inspect a completed public demo run with stages, charts, and capacity verdict.',
+        summary: 'See a finished test of the demo shop: every stage, the charts and the answer.',
       },
     ]);
   });
@@ -856,8 +883,8 @@ describe('NewTest Test Studio composition', () => {
   test('renders Test Studio shell, TargetPicker, TrafficComposer, GateSidebar, and zero style= attributes', () => {
     const html = renderStudio();
     expect(html).toContain('Test Studio');
-    expect(html).toContain('Demo Target');
-    expect(html).toContain('Own Site');
+    expect(html).toContain('Demo shop');
+    expect(html).toContain('Your own site');
     expect(html).toContain('Traffic Description');
     expect(html).toContain('Campaign spike');
     expect(html).toContain('Sample report');
@@ -867,7 +894,7 @@ describe('NewTest Test Studio composition', () => {
 
   test('renders runtimeError banner when runtimeError is present', () => {
     const html = renderStudio({ config: { runtimeError: 'Docker socket unavailable' } });
-    expect(html).toContain('Runtime problem');
+    expect(html).toContain('Macro has a problem');
     expect(html).toContain('Runs cannot start until this is fixed: Docker socket unavailable');
     expect(html).not.toContain('style=');
   });

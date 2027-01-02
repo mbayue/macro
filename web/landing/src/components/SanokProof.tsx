@@ -9,27 +9,27 @@ import { sanokDitherSrc } from '../sanok.ts';
 const SANOK_PLATES = [
   {
     name: 'trucks' as const,
-    stage: '01 / Staged Load (1 : 2 : 4 : 8)',
+    stage: '01 / Load in steps',
     title: 'Trucks on the deck',
-    caption: 'Loaded test trucks parked nose to tail across the Sanok bridge span, stepping load up one Stage at a time.',
+    caption: 'Loaded test trucks parked nose to tail across the Sanok bridge span, adding weight one step at a time.',
   },
   {
     name: 'span' as const,
-    stage: '02 / Policy Gate & Plan Lock',
+    stage: '02 / Plan checked first',
     title: 'Engineers under the pylon',
-    caption: 'Engineers in hard hats verify the test plan under the cable-stayed pylon before sending the next truck weight onto the deck.',
+    caption: 'Engineers in hard hats stand under the bridge pylon during the test. Macro also checks every plan before any load is sent.',
   },
   {
     name: 'static' as const,
-    stage: '03 / Measured, Never Invented',
-    title: 'The static instrument test',
-    caption: 'Engineers read deflection instruments directly on the bridge deck beside a loaded truck. Number Guard enforces the same rule on AI prose.',
+    stage: '03 / Measured, never invented',
+    title: 'Reading the instruments',
+    caption: 'Engineers read their instruments on the bridge deck beside a loaded truck. Macro also reports only what it measured.',
   },
   {
     name: 'workers' as const,
-    stage: '04 / Contained Perimeter',
+    stage: '04 / Kept at a safe distance',
     title: 'Workers by the river railing',
-    caption: 'Crew stands behind the riverside perimeter railing while the bridge deck is under load, mirroring gVisor and the egress allowlist.',
+    caption: 'The crew stands by the riverside railing while the bridge is under load. Macro’s tests are also fenced in: they can reach only the site you chose.',
   },
 ] as const;
 
@@ -68,27 +68,26 @@ export function SanokProof() {
         </div>
 
         <div data-reveal data-i="1">
-          <h2 className="lp-h2">On-device AI when available. Measured numbers always.</h2>
+          <h2 className="lp-h2">The AI explains. The numbers are measured.</h2>
           <p className="lp-lead mt-3">
-            Like engineers reading deflection gauges on the Sanok bridge deck during the static test, Macro never invents capacity figures. Hybrid Inference runs Scenario Assistant and Report Q&amp;A on Chrome’s On-Device Model (Gemini Nano) first, switching to Cloud Fallback whenever the On-Device Model is not available.
+            Every result in a report is measured by the test itself, like a gauge on the bridge. The AI drafts your plan and explains the result in words. If its explanation uses a number the test did not measure, Macro holds it back.
           </p>
 
           <div className="lp-quote-box mt-5">
             <p>
-              On Demo Target run <span className="lp-num-chip">d28cacd6</span>, Safe Capacity was <span className="lp-num-chip">200 VUs</span>: overall p95 was{' '}
-              <span className="lp-num-chip">1,044 ms</span> against the <span className="lp-num-chip">1,500 ms</span> stop limit. The first route to slow down was{' '}
-              <span className="lp-num-chip">store_home</span>, at <span className="lp-num-chip">1,611 ms</span>. The Supervisor stopped the run before 300 VUs,
-              so no Breaking Point was reached.
+              In a real run, our demo shop handled <span className="lp-num-chip">200 users</span> at once: 95% of requests were answered within{' '}
+              <span className="lp-num-chip">1,044 ms</span>, under the <span className="lp-num-chip">1,500 ms</span> limit. The home page struggled first, at{' '}
+              <span className="lp-num-chip">1,611 ms</span>. Macro stopped before trying 300 users, so this run did not find the breaking point.
             </p>
             <div className="mt-3">
-              <span className="lp-tag lp-tag-ok">Figures from the run d28cacd6 Capacity Report</span>
+              <span className="lp-tag lp-tag-ok">Figures from run d28cacd6</span>
             </div>
           </div>
 
           <div className="lp-subpanel mt-5">
             <div className="lp-subpanel-head">
-              <span>Per-route p95 in Stage {stage.id} ({stage.vus} VUs)</span>
-              <div className="lp-mini-stages" role="group" aria-label="Select measured stage">
+              <span>Response time per page at {stage.vus} users</span>
+              <div className="lp-mini-stages" role="group" aria-label="Number of users">
                 {SAMPLE_STAGES.map((s, idx) => (
                   <button
                     key={s.id}

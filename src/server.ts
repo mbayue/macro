@@ -265,7 +265,7 @@ export function createApp(deps: AppDeps): App {
     } catch (err) {
       logInternal('queue.status_event', err);
       try {
-        store.setRunStatus(next.id, 'failed', 'The Run could not be started because of an internal error.', now());
+        store.setRunStatus(next.id, 'failed', 'The run could not start because something went wrong in Macro.', now());
       } catch (err2) {
         logInternal('queue.mark_failed', err2);
       }
@@ -313,7 +313,7 @@ export function createApp(deps: AppDeps): App {
         if (admitted.status === 'queued') {
           store.stopQueuedRun(runId, now());
         } else {
-          store.setRunStatus(runId, 'failed', 'The Run could not be started because of an internal error.', now());
+          store.setRunStatus(runId, 'failed', 'The run could not start because something went wrong in Macro.', now());
         }
       } catch (err2) {
         logInternal('start.mark_failed', err2);

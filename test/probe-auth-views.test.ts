@@ -182,7 +182,7 @@ describe('Probe view', () => {
     expect(html).toContain('The five probe actions, in the order they run');
     expect(html).toContain('<time');
     expect(html).toContain('2026-05-21 14:03:08 UTC');
-    expect(html).toContain('Egress blocked: example.com:443');
+    expect(html).toContain('Connection blocked: example.com:443');
     expect(html).not.toContain('probe-result--passed');
     expect(html).not.toContain('feed__list');
     assertNoInlineStyle(html);
@@ -365,7 +365,7 @@ describe('SignIn view (signed out)', () => {
 });
 
 describe('SignIn view (signed in / Account view)', () => {
-  test('displays signed-in githubLogin or email identity, original Session active + Delete account layout, Glossary copy, and zero style= attributes', () => {
+  test('displays signed-in githubLogin or email identity, original You are signed in + Delete account layout, Glossary copy, and zero style= attributes', () => {
     const githubUserHtml = renderWithApp(createElement(SignIn), {
       me: {
         user: { id: 'u_1', email: 'bayu@example.com', githubLogin: 'mbayue' },
@@ -376,7 +376,7 @@ describe('SignIn view (signed in / Account view)', () => {
 
     expect(githubUserHtml).toContain('Account');
     expect(githubUserHtml).toContain('mbayue');
-    expect(githubUserHtml).toContain('Session active');
+    expect(githubUserHtml).toContain('You are signed in');
     expect(githubUserHtml).not.toContain('Signed in');
     expect(githubUserHtml).not.toContain('Verified origin');
     expect(githubUserHtml).not.toContain('shop.example.com');
@@ -430,7 +430,7 @@ describe('SignIn view (signed in / Account view)', () => {
 describe('VerifyPanel view', () => {
   function assertValidHostForm(html: string): void {
     expect(html).toMatch(/<form[^>]*novalidate/i);
-    const forMatch = html.match(/<label[^>]*for="([^"]+)"[^>]*>Host or https origin<\/label>/);
+    const forMatch = html.match(/<label[^>]*for="([^"]+)"[^>]*>Site address<\/label>/);
     expect(forMatch).not.toBeNull();
     const inputId = forMatch?.[1];
     expect(inputId).toBeTruthy();
@@ -467,7 +467,7 @@ describe('VerifyPanel view', () => {
     expect(verifiedHtml).toContain('https://shop.example.com');
     expect(verifiedHtml).toContain('Remove domain');
     expect(verifiedHtml).not.toContain('Verify a different host');
-    expect(verifiedHtml).not.toContain('Host or https origin');
+    expect(verifiedHtml).not.toContain('Site address');
     assertNoInlineStyle(verifiedHtml);
   });
 });

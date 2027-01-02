@@ -1,6 +1,6 @@
 # Production VMs
 
-Macro runs on two AWS Lightsail instances in Singapore (`ap-southeast-1`), both behind Cloudflare.
+Macro runs on two AWS Lightsail instances in Singapore (`ap-southeast-1`). Only the Macro host is behind Cloudflare. The demo target is reached directly, so Cloudflare does not throttle load tests.
 
 | VM | Instance name | Hostname | Purpose |
 | --- | --- | --- | --- |
@@ -34,24 +34,29 @@ Each run also starts short-lived containers: a k6 sandbox under gVisor (`runsc`)
 - [`Caddyfile`](../deploy/macro/Caddyfile): `macro.my.id` is proxied to `macro-api:3000`. Any other Host or direct-IP HTTPS gets `421`. Plain HTTP redirects `macro.my.id` to HTTPS and refuses the rest.
 - Firewall: [`lightsail-firewall.sh`](../deploy/macro/lightsail-firewall.sh) opens 80 and 443 to Cloudflare IP ranges only, so `CF-Connecting-IP` cannot be spoofed. Port 22 is open to `SSH_ALLOW_CIDR` (default `0.0.0.0/0`, key-only SSH). Lightsail filters inbound traffic only. Sandbox outbound control is the egress proxy ([`proxy/proxy.ts`](../proxy/proxy.ts)).
 
+The script needs `curl` and `jq`. Applying the rules also needs AWS CLI v2 with credentials for the Lightsail account; `--dry-run` only prints them.
+
 ```bash
-deploy/macro/lightsail-firewall.sh --dry-run
-deploy/macro/lightsail-firewall.sh
+bash deploy/macro/lightsail-firewall.sh --dry-run
+bash deploy/macro/lightsail-firewall.sh
 ```
 
 `vultr-firewall.sh` is the older script from the earlier Vultr host.
 
 ### First-time setup
 
+Install [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/ubuntu/) first: `install-gvisor.sh` stops if Docker is missing.
+
 ```bash
 git clone https://github.com/mbayue/macro.git /opt/macro && cd /opt/macro
 sudo bash deploy/macro/install-gvisor.sh
 cp .env.example .env && chmod 600 .env   # fill secrets
 # Cloudflare Origin CA cert/key to /etc/macro/tls/origin.pem and origin.key
-deploy/macro/lightsail-firewall.sh --dry-run
 docker compose -f deploy/macro/docker-compose.yml up -d --build
 curl https://macro.my.id/healthz         # {"ok":true}
 ```
+
+Then apply the firewall rules from [TLS and edge](#tls-and-edge).
 
 See the README configuration table and [`.env.example`](../.env.example) for settings. `K6_IMAGE` must be pinned with `@sha256:`.
 
@@ -88,7 +93,7 @@ Orphaned sandbox containers and networks are swept when the API starts.
 
 ## Demo target (`yue-demo`)
 
-Files in [`deploy/yue-demo/`](../deploy/yue-demo/). Code lives in `/opt/yue`.
+Files in [`deploy/yue-demo/`](../deploy/yue-demo/). Code lives in `/opt/yue`. Both hostnames are DNS-only records that point straight at this VM, and Caddy gets its certificates from Let's Encrypt. `lightsail-firewall.sh` refuses to run against it, because Cloudflare-only rules would block the load tests.
 
 | File | Purpose |
 | --- | --- |
@@ -98,7 +103,7 @@ Files in [`deploy/yue-demo/`](../deploy/yue-demo/). Code lives in `/opt/yue`.
 | `rate-limit-allowlist.patch` | Lets the Macro host IP bypass YUE rate limiting so load tests measure the shop and not the limiter |
 | `seed-products.sql`, `cleanup-orders.sql` | Seed the catalog and clean up test orders |
 
-Smoke checks: [`deploy/check.sh`](../deploy/check.sh). Use `--from-macro` to run the 200-request burst on the Macro host and require zero `429`. Use `--no-ssh` to skip SSH-based checks. The script prints variable names and counts only, never values.
+Smoke checks: [`deploy/check.sh`](../deploy/check.sh), run with `bash`. Set `YUE_IP` to the demo VM IP; the Macro IP comes from `MACRO_VM_IP` in `.env`. Use `--from-macro` to run the 200-request burst on the Macro host and require zero `429`. Use `--no-ssh` to skip SSH-based checks. For the YUE `.env` it prints variable names and counts, never values. The rest of the output includes the server IPs, so do not paste it in public.
 
 ## Secrets
 

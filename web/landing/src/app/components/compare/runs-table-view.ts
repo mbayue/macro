@@ -119,6 +119,17 @@ export function rowHasReport(row: Pick<RunsTableRow, 'kind' | 'hasReport'>): boo
   return row.kind !== 'probe' && row.hasReport;
 }
 
+/**
+ * Whether the table offers its selection column (and Run Compare tray). An active selection keeps both, so a
+ * filter that leaves one comparable row in view still lets it be picked as the second run.
+ */
+export function showPickColumn(
+  visibleRows: readonly Pick<RunsTableRow, 'kind' | 'hasReport'>[],
+  pickedCount: number,
+): boolean {
+  return pickedCount > 0 || visibleRows.filter(rowHasReport).length > 1;
+}
+
 export function formatCapacityCell(
   metric: 'safeCapacity' | 'breakingPoint',
   value: number | null,

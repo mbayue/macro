@@ -65,7 +65,7 @@ export const ReportQa = memo(function ReportQa({ report }: { report: CapacityRep
         <HybridStatusBadge reply={reply} availability={availability} cloudModel={remoteConfig.cloudModel} />
       </div>
       <p className="m-0 text-sm text-muted-foreground">
-        Ask about this run. The AI answers from the measurements in this report. The label above says whether it runs on your device or in the cloud.
+        Ask about this run. The AI answers from the measurements in this report. It may run on your device or in the cloud.
       </p>
 
       <div className="flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Suggested report questions">

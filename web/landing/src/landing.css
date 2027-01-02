@@ -303,9 +303,15 @@
   .lp-deck .lp-deck-load { fill: var(--bar); stroke: none; }
   .lp-deck .lp-deck-load[data-on="true"] { fill: var(--accent); stroke: var(--accent-text); stroke-width: 1; }
   .lp-deck .lp-deck-limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 6 5; }
-  .lp-deck-stages { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
-  .lp-deck-stages button { display: grid; place-items: end center; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.72rem; cursor: pointer; }
+  .lp-deck-stages { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .lp-deck-stages :is(button, span) { display: grid; place-items: end center; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.72rem; }
+  .lp-deck-stages button { cursor: pointer; }
   .lp-deck-stages button:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
+  /* Phones: every load label takes two lines, clear of the limit line. */
+  @media (max-width: 640px) {
+    .lp-deck svg { margin-bottom: 42px; }
+    .lp-deck-stages :is(button, span) { grid-template-columns: min-content; justify-content: center; text-align: center; }
+  }
 
   .lp-kv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.8125rem; }
   .lp-kv-list li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }

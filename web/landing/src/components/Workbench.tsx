@@ -10,25 +10,27 @@ type WorkbenchTab = 'report' | 'gate' | 'probe';
 const WORKBENCH_TABS: readonly { id: WorkbenchTab; label: string }[] = [
   { id: 'report', label: 'Capacity Report' },
   { id: 'gate', label: 'Plan check' },
-  { id: 'probe', label: 'Safety test' },
+  { id: 'probe', label: 'Containment Probe' },
 ];
 
 /**
  * The run as the app's Load Deck: a block is 25 VUs, so the Stages stand 1 : 2 : 4 : 8 high, and the deck
  * sinks by overall p95 towards the 1,500 ms stop limit. Flat under each load, a smooth step between them.
+ * The planned fifth Stage (300 VUs) never ran, so its bay stays level and empty.
  */
 const DECK_REST = 98;
 const DECK = SAMPLE_STAGES.map((s, i) => ({
-  x: 65 + 130 * i,
+  x: 52 + 104 * i,
   y: Math.round(DECK_REST + (s.p95Ms / 1500) * 52),
   rows: s.vus / 25,
 }));
-const DECK_LINE = [...DECK, { x: 554, y: DECK_REST }].reduce(
+const BAYS = [...DECK, { x: 468, y: DECK_REST }];
+const DECK_LINE = [...BAYS, { x: 554, y: DECK_REST }].reduce(
   (d, b, i) => {
-    const y0 = DECK[i - 1]?.y ?? DECK_REST;
-    const x0 = i === 0 ? 4 : DECK[i - 1]!.x + 38;
+    const y0 = BAYS[i - 1]?.y ?? DECK_REST;
+    const x0 = i === 0 ? 4 : BAYS[i - 1]!.x + 38;
     const mid = (x0 + b.x - 38) / 2;
-    return `${d}C${mid} ${y0} ${mid} ${b.y} ${b.x - 38} ${b.y}${i < DECK.length ? `h76` : ''}`;
+    return `${d}C${mid} ${y0} ${mid} ${b.y} ${b.x - 38} ${b.y}${i < BAYS.length ? `h76` : ''}`;
   },
   `M4 ${DECK_REST}`,
 );
@@ -60,7 +62,7 @@ export function Workbench() {
         <div className="mb-7" data-reveal>
           <h2 className="lp-h2">See what a finished test tells you</h2>
           <p className="lp-lead mt-3">
-            This is a real run on the demo shop. Switch tabs to see how the plan was checked and how the load stays contained.
+            The Capacity Report is from a real run on the demo shop. The other two tabs are examples of how Macro checks a plan and keeps the load contained.
           </p>
         </div>
 
@@ -107,7 +109,7 @@ export function Workbench() {
             <button
               type="button"
               className={`lp-rail-btn ${activeTab === 'probe' ? 'lp-rail-btn-active' : ''}`}
-              aria-label="Safety test"
+              aria-label="Containment Probe"
               aria-pressed={activeTab === 'probe'}
               onClick={() => setActiveTab('probe')}
             >
@@ -144,7 +146,11 @@ export function Workbench() {
               <div className="lp-row">
                 <span className="lp-tag">yue.macro.my.id</span>
                 <span className="lp-tag">Demo</span>
-                {activeTab === 'report' ? <span className="lp-tag lp-tag-ok">run d28cacd6</span> : null}
+                {activeTab === 'report' ? (
+                  <a className="lp-tag lp-tag-ok" href="/app/#/run/d28cacd6-a637-4306-8484-3413df15e47c">
+                    Open run d28cacd6
+                  </a>
+                ) : null}
               </div>
             </div>
 
@@ -162,7 +168,7 @@ export function Workbench() {
                     <div className="lp-kpi-note">Overall, stayed under 1,500 ms</div>
                   </div>
                   <div className="lp-kpi lp-kpi-warn">
-                    <div className="lp-kpi-label">First page over a limit</div>
+                    <div className="lp-kpi-label">First route over a limit</div>
                     <div className="lp-kpi-val">Home page</div>
                     <div className="lp-kpi-note">Stage 4 · 1,611 ms</div>
                   </div>
@@ -199,6 +205,7 @@ export function Workbench() {
                             {s.vus} users
                           </button>
                         ))}
+                        <span className="lp-mono">300 not{'\u00a0'}run</span>
                       </div>
                     </div>
                     <p className="lp-mono m-0 text-[0.72rem] text-muted">
@@ -230,7 +237,7 @@ export function Workbench() {
                       <li>
                         <div className="lp-event-row">
                           <strong>Sandbox removed</strong>
-                          <span className="lp-tag">Safety</span>
+                          <span className="lp-tag">Containment</span>
                         </div>
                         <span className="lp-event-detail">Each stage runs in its own sandbox, removed when it ends.</span>
                       </li>
@@ -263,7 +270,7 @@ export function Workbench() {
                   </div>
                   <p className="lp-wb-prompt">
                     {preset.id === 'demo-ramp'
-                      ? 'Build up from 25 to 300 shoppers in five steps of one minute. They open the home page, the catalog and a product. Stop if the site takes longer than 1,500 ms.'
+                      ? 'Build up from 25 to 300 shoppers in five steps of one minute. They open the home page, the catalog, a product and recent orders, and about 5% place an order. Stop if the site takes longer than 1,500 ms.'
                       : preset.id === 'over-vu'
                         ? 'Send 750 shoppers at once, straight away, and never stop for slow pages or errors.'
                         : 'Send 50 users to shop.example.com. I have not proved that the site is mine.'}
@@ -330,7 +337,7 @@ export function Workbench() {
                     <span className="lp-tag">Sandbox: gVisor</span>
                     <span className="lp-tag">Ends after 60 s</span>
                     <span className="lp-tag">1 GiB of memory</span>
-                    <span className="lp-tag">Can reach only yue.macro.my.id</span>
+                    <span className="lp-tag">Can reach only the demo shop</span>
                   </div>
                   <span className="lp-tag lp-tag-ok">Nothing got out</span>
                 </div>

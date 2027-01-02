@@ -52,7 +52,7 @@ describe('home page hero & workbench', () => {
     expect(tabs).toEqual([
       ['Capacity Report', 'true', 'wb-panel-report'],
       ['Plan check', 'false', 'wb-panel-gate'],
-      ['Safety test', 'false', 'wb-panel-probe'],
+      ['Containment Probe', 'false', 'wb-panel-probe'],
     ]);
     const panel = await select(home, '[role="tabpanel"]#wb-panel-report[aria-labelledby="wb-tab-report"]');
     expect(panel.length).toBe(1);
@@ -60,7 +60,10 @@ describe('home page hero & workbench', () => {
     expect(railButtons.length).toBe(3);
 
     const workbench = (await select(home, '[aria-label="Example of a finished test"]'))[0]?.text ?? '';
+    expect((await select(home, '#vd-workbench a')).map(href)).toContain('/app/#/run/d28cacd6-a637-4306-8484-3413df15e47c');
     expect(workbench).toContain('run d28cacd6');
+    expect(workbench).toContain('First route over a limit');
+    expect(workbench).toMatch(/300 not\srun/);
     expect(workbench).toMatch(/Safe capacity\s*200 users/);
     expect(workbench).toContain('response time 1,044 ms');
     expect(workbench).toMatch(/Breaking point\s*Not reached/);

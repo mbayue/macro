@@ -27,3 +27,7 @@ For Firebase AI Logic, App Check, Remote Config, Cloud Firestore (`firestore.rul
 ### Windows, screenshots and deploy
 
 Before running shell commands, worktrees, dev servers, screenshots or a deploy on this Windows PC, read `docs/agents/windows.md`.
+
+### Production servers
+
+For the Macro host and the demo shop server (services, firewall, TLS, setup and everyday commands), see `docs/vm.md`.

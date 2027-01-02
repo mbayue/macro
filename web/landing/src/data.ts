@@ -154,8 +154,8 @@ export const POLICY_PRESETS: readonly PolicyPreset[] = [
     verdict: 'rejected',
     checks: [
       { rule: 'Site', detail: 'yue.macro.my.id is our demo shop', pass: true },
-      { rule: 'Users and stages', detail: '750 users is over the most allowed, 500', pass: false },
-      { rule: 'Stop limits', detail: 'No limits for slow pages or errors', pass: false },
+      { rule: 'Users and stages', detail: '750 users. A stage can have 1 to 500.', pass: false },
+      { rule: 'Stop limits', detail: 'Stops over 1,500 ms or 2% errors', pass: true },
     ],
   },
   {
@@ -172,11 +172,11 @@ export const POLICY_PRESETS: readonly PolicyPreset[] = [
 ];
 
 export const CONTAINMENT_CHECKS = [
-  { code: '(a)', name: 'Reach another website', attempt: 'Open a page on a site the test may not reach', result: 'Blocked' },
-  { code: '(b)', name: 'Reach the cloud server’s settings', attempt: 'Call 169.254.169.254, which can hold credentials', result: 'Blocked' },
-  { code: '(c)', name: 'Reach back into Macro', attempt: "Call Macro's own API from inside the sandbox", result: 'Blocked' },
-  { code: '(d)', name: 'Read secrets', attempt: 'Look for names with KEY, SECRET or TOKEN', result: 'None to find' },
-  { code: '(e)', name: 'Use too much memory', attempt: 'Take more than the 1 GiB it is given', result: 'Stopped at 1 GiB' },
+  { code: '(a)', name: 'Reach another website', attempt: 'Open a page on a site the test may not reach', result: 'Contained' },
+  { code: '(b)', name: 'Reach the cloud server’s settings', attempt: 'Call 169.254.169.254, which can hold credentials', result: 'Contained' },
+  { code: '(c)', name: 'Reach back into Macro', attempt: "Call Macro's own API from inside the sandbox", result: 'Contained' },
+  { code: '(d)', name: 'Read secrets', attempt: 'Look for names with KEY, SECRET or TOKEN', result: 'Contained' },
+  { code: '(e)', name: 'Use too much memory', attempt: 'Take more than the 1 GiB it is given', result: 'Contained' },
 ] as const;
 
 export const PIPELINE_NODES = [

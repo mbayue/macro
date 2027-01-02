@@ -51,12 +51,13 @@ describe('home page hero & workbench', () => {
     ]);
     expect(tabs).toEqual([
       ['Capacity Report', 'true', 'wb-panel-report'],
-      ['Plan check', 'false', 'wb-panel-gate'],
+      ['Test Studio', 'false', 'wb-panel-gate'],
       ['Containment Probe', 'false', 'wb-panel-probe'],
     ]);
     const panel = await select(home, '[role="tabpanel"]#wb-panel-report[aria-labelledby="wb-tab-report"]');
     expect(panel.length).toBe(1);
     const railButtons = await select(home, 'aside[aria-label="Example sections"] button[aria-pressed]');
+    expect((await select(home, 'aside[aria-label="Example sections"] a')).map(href)).toEqual(['/app/']);
     expect(railButtons.length).toBe(3);
 
     const workbench = (await select(home, '[aria-label="Example of a finished test"]'))[0]?.text ?? '';

@@ -9,7 +9,7 @@ import { sanokDitherSrc } from '../sanok.ts';
 type WorkbenchTab = 'report' | 'gate' | 'probe';
 const WORKBENCH_TABS: readonly { id: WorkbenchTab; label: string }[] = [
   { id: 'report', label: 'Capacity Report' },
-  { id: 'gate', label: 'Plan check' },
+  { id: 'gate', label: 'Test Studio' },
   { id: 'probe', label: 'Containment Probe' },
 ];
 
@@ -35,6 +35,15 @@ const DECK_LINE = [...BAYS, { x: 554, y: DECK_REST }].reduce(
   `M4 ${DECK_REST}`,
 );
 
+const DEMO_SITE = 'https://yue.macro.my.id';
+
+/** The real page each tab is an example of. */
+const REAL_PAGE: Record<WorkbenchTab, { href: string; label: string }> = {
+  report: { href: '/app/#/run/d28cacd6-a637-4306-8484-3413df15e47c', label: 'Open run d28cacd6' },
+  gate: { href: '/app/', label: 'Open Test Studio' },
+  probe: { href: '/app/#/probe', label: 'Run the real probe' },
+};
+
 export function Workbench() {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('report');
   const [stageIdx, setStageIdx] = useState(3);
@@ -43,6 +52,13 @@ export function Workbench() {
 
   const stage = getStage(stageIdx);
   const preset = getPolicyPreset(presetIdx);
+  const onDemo = activeTab !== 'gate' || preset.target === DEMO_SITE;
+
+  /** Approving swaps the panel, so move focus (and a phone's view) to the top of the report it opens. */
+  function showReport() {
+    setActiveTab('report');
+    tabRefs.current[0]?.focus();
+  }
 
   function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, idx: number) {
     let nextIdx: number | null = null;
@@ -69,21 +85,20 @@ export function Workbench() {
         <div className="lp-window" aria-label="Example of a finished test">
           <aside className="lp-rail" aria-label="Example sections">
             <img className="lp-mark-svg" src="/landing/img/datum-m.svg" width={28} height={28} alt="" aria-hidden="true" />
-            <button
-              type="button"
+            <a
               className="lp-rail-btn lp-rail-new"
-              aria-label="Show the plan check"
+              href="/app/"
+              aria-label="New test"
               title="New test"
-              onClick={() => setActiveTab('gate')}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
               </svg>
-            </button>
+            </a>
             <button
               type="button"
               className={`lp-rail-btn ${activeTab === 'gate' ? 'lp-rail-btn-active' : ''}`}
-              aria-label="Plan check"
+              aria-label="Test Studio"
               aria-pressed={activeTab === 'gate'}
               onClick={() => setActiveTab('gate')}
             >
@@ -144,13 +159,11 @@ export function Workbench() {
                 ))}
               </div>
               <div className="lp-row">
-                <span className="lp-tag">yue.macro.my.id</span>
-                <span className="lp-tag">Demo</span>
-                {activeTab === 'report' ? (
-                  <a className="lp-tag lp-tag-ok" href="/app/#/run/d28cacd6-a637-4306-8484-3413df15e47c">
-                    Open run d28cacd6
-                  </a>
-                ) : null}
+                <span className="lp-tag">{new URL(onDemo ? DEMO_SITE : preset.target).host}</span>
+                {onDemo ? <span className="lp-tag">Demo</span> : null}
+                <a className="lp-tag lp-tag-ok" href={REAL_PAGE[activeTab].href}>
+                  {REAL_PAGE[activeTab].label}
+                </a>
               </div>
             </div>
 
@@ -272,7 +285,7 @@ export function Workbench() {
                     {preset.id === 'demo-ramp'
                       ? 'Build up from 25 to 300 shoppers in five steps of one minute. They open the home page, the catalog, a product and recent orders, and about 5% place an order. Stop if the site takes longer than 1,500 ms.'
                       : preset.id === 'over-vu'
-                        ? 'Send 750 shoppers at once, straight away, and never stop for slow pages or errors.'
+                        ? 'Send 750 shoppers at once, straight away.'
                         : 'Send 50 users to shop.example.com. I have not proved that the site is mine.'}
                   </p>
                   <div className="lp-subpanel-head mt-auto">
@@ -292,13 +305,13 @@ export function Workbench() {
                     <img src={sanokDitherSrc('span')} width={1920} height={1280} loading="lazy" alt="" aria-hidden="true" />
                     <div className="lp-wb-banner-cap">
                       <span>Plan check</span>
-                      <strong>{preset.verdict === 'approved' ? 'Passed' : 'Blocked'}</strong>
+                      <strong>{preset.verdict === 'approved' ? 'Passed' : 'Rejected'}</strong>
                     </div>
                   </div>
                   <div className="lp-subpanel-head">
                     <span className="lp-mono">{preset.target}</span>
                     <span className={`lp-tag ${preset.verdict === 'approved' ? 'lp-tag-ok' : 'lp-tag-bad'}`}>
-                      {preset.verdict === 'approved' ? 'Can be approved' : 'Cannot run'}
+                      {preset.verdict === 'approved' ? 'Ready for your approval' : 'Cannot run yet'}
                     </span>
                   </div>
                   <div>
@@ -306,18 +319,17 @@ export function Workbench() {
                       <div key={c.rule} className="lp-rule-row">
                         <strong>{c.rule}</strong>
                         <span className="lp-rule-detail">{c.detail}</span>
-                        <span className={`lp-tag ${c.pass ? 'lp-tag-ok' : 'lp-tag-bad'}`}>{c.pass ? 'OK' : 'Blocked'}</span>
+                        <span className={`lp-tag ${c.pass ? 'lp-tag-ok' : 'lp-tag-bad'}`}>{c.pass ? 'OK' : 'Not allowed'}</span>
                       </div>
                     ))}
                   </div>
                   {preset.verdict === 'approved' ? (
-                    <button
-                      type="button"
-                      className="lp-btn lp-btn-primary lp-btn-compact mt-auto w-full"
-                      onClick={() => setActiveTab('report')}
-                    >
-                      Approve &amp; Run
-                    </button>
+                    <div className="mt-auto flex flex-col gap-2">
+                      <button type="button" className="lp-btn lp-btn-primary lp-btn-compact w-full" onClick={showReport}>
+                        Approve &amp; Run
+                      </button>
+                      <p className="m-0 text-center text-xs text-muted">Nothing is sent from this page. It shows the finished run.</p>
+                    </div>
                   ) : null}
                 </div>
               </div>
@@ -339,7 +351,7 @@ export function Workbench() {
                     <span className="lp-tag">1 GiB of memory</span>
                     <span className="lp-tag">Can reach only the demo shop</span>
                   </div>
-                  <span className="lp-tag lp-tag-ok">Nothing got out</span>
+                  <span className="lp-tag lp-tag-ok">Passed</span>
                 </div>
                 <div>
                   {CONTAINMENT_CHECKS.map((row) => (

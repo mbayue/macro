@@ -376,7 +376,9 @@ describe('Run Compare answer', () => {
       'No stage stayed within the limits in either run. At 100 users it answered just as fast, in 2,410 ms.',
     );
     expect(compareVerdict(comparison(null, 100, [[100, '2410', '900', '-62.7%']]))).toContain('In the earlier one no stage stayed within the limits.');
-    expect(compareVerdict(comparison(null, null, []))).toBe('No stage was measured in either run.');
+    expect(compareVerdict(comparison(null, null, [[50, 'no reading', 'no reading', null], [100, 'not run', 'not run', null]]))).toBe(
+      'No stage was measured in either run.',
+    );
     expect(compareVerdict(comparison(null, 100, [[50, 'no reading', '31', null]]))).toBe(
       'In the later run the site handled 100 users at once. In the earlier one no stage was measured.',
     );
@@ -603,7 +605,7 @@ describe('text that must not overclaim', () => {
         }),
       ),
     );
-    expect(staleHtml).toContain('Description changed');
+    expect(staleHtml).toContain('Draft again or keep this plan');
     expect(staleHtml).toContain('Out of date');
     expect(staleHtml).not.toContain('Ready for your approval');
     expect(staleHtml).not.toContain('Approve &amp; Run');

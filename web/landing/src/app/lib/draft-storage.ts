@@ -27,6 +27,8 @@ export interface StashedReview {
   lastSubmitted: string | null;
   editing: boolean;
   targetMode: 'demo' | 'own';
+  /** Target the review was drafted for; missing in reviews stashed before it was recorded. */
+  draftedTargetMode?: 'demo' | 'own';
 }
 
 export function stashReviewState(state: StashedReview, storage: DraftStorage | null = sessionStore()): void {

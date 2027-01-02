@@ -25,7 +25,7 @@ const TAG_CLASS = 'px-2 py-[3px] font-mono text-xs leading-[1.2]';
 
 export interface GateSidebarProps {
   review: PlanResponse | null;
-  /** True when the Traffic Description changed after this plan was drafted. */
+  /** True when the Traffic Description or the target changed after this plan was drafted. */
   stale?: boolean | undefined;
   activeOrigin: string;
   targetMode: TargetMode;
@@ -234,7 +234,7 @@ function VerdictAndApprovePanel({
           tabIndex={-1}
           className="m-0 font-display text-[1.125rem] font-semibold tracking-[-0.025em] text-foreground"
         >
-          {readyToApprove ? 'Ready for your approval' : canApprove ? 'Description changed' : 'This plan cannot run yet'}
+          {readyToApprove ? 'Ready for your approval' : canApprove ? 'Draft again or keep this plan' : 'This plan cannot run yet'}
         </h2>
         <Badge variant={canApprove && stale ? 'warn' : verdictTone} className={TAG_CLASS}>
           {readyToApprove ? 'Passed' : canApprove ? 'Out of date' : rejectedCount > 0 ? 'Rejected' : gateStatus.label}
@@ -245,7 +245,7 @@ function VerdictAndApprovePanel({
         {readyToApprove
           ? 'The policy gate checked every rule and this plan passed. Nothing has been sent yet: the load starts when you approve.'
           : canApprove
-            ? 'You changed the description after this plan was drafted. Draft again to update it, or keep the current plan before approving.'
+            ? 'You changed the description or the site after this plan was drafted. Draft again to update it, or keep the current plan before approving.'
             : rejectedCount > 0
               ? `The plan breaks ${rejectedCount} fixed ${rejectedCount === 1 ? 'rule' : 'rules'}, so it cannot be approved. Change the description and draft again.`
               : gateStatus.summary}

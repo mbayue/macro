@@ -63,7 +63,7 @@ export function NewTest() {
 
   const alive = useRef(true);
   const draft = useStudioDraftSync({ me, announce, alive });
-  const { text, lastSubmitted, review, reviewSeq, editing, targetMode } = draft;
+  const { text, lastSubmitted, review, reviewSeq, editing, targetMode, draftedTargetMode } = draft;
   const { examples, featuredRuns, announcement, dismissAnnouncement } = useFirebaseStudioFeed({
     firebase: config.firebase,
     examples: config.examples,
@@ -120,7 +120,9 @@ export function NewTest() {
   const changedSinceDraft = lastSubmitted !== null && text.trim() !== lastSubmitted;
   const showRetry = planError?.code === 'planning_failed' && !changedSinceDraft;
   const approvable = review !== null && isApprovable(review);
-  const staleReview = review !== null && editing && changedSinceDraft;
+  // The plan belongs to the text and the target it was drafted for.
+  const staleReview = review !== null && editing && (changedSinceDraft || targetMode !== draftedTargetMode);
+  const canApproveNow = approvable && !staleReview;
   const showComposer = review === null || editing;
   const { verifiedOrigin, ownNeedsVerify, activeOrigin } = resolveTargetState({
     targetMode,
@@ -210,7 +212,7 @@ export function NewTest() {
   };
 
   return (
-    <div className={cn('mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-5', approvable && !staleReview && 'max-[1179px]:pb-24')}>
+    <div className={cn('mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-5', canApproveNow && 'max-[1179px]:pb-24')}>
       <header className="flex flex-col justify-between gap-4 min-[861px]:flex-row min-[861px]:items-end">
         <div className="grid gap-1.5">
           <StageBand />
@@ -306,7 +308,7 @@ export function NewTest() {
             <PlanReview
               key={reviewSeq}
               res={review}
-              stale={editing && changedSinceDraft}
+              stale={staleReview}
               busy={busy}
               onEdit={editDescription}
               onPendingRoutesChange={setPendingRouteIds}
@@ -342,10 +344,10 @@ export function NewTest() {
 
       {review !== null ? <ModelCalls calls={review.modelCalls} /> : null}
 
-      {approvable && review?.plan ? (
+      {canApproveNow && review?.plan ? (
         <ApproveBar
           plan={review.plan}
-          hidden={panelInView || staleReview}
+          hidden={panelInView}
           disabled={!idle}
           needsRevise={pendingRouteIds !== null}
           onApprove={() => startFromBar.current?.()}
